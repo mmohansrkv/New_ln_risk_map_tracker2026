@@ -1,5 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
-  * Update318: Employee login page - animated activity cards in the background: Data Entry (spreadsheet cells being typed), Data Analysis (live bar + trend chart) and Web Research (search bar typing, results appearing). Pure CSS / SVG; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
+  * Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
   * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
   * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
   * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
@@ -16922,56 +16922,68 @@ def _tw_bg_html():
 
 LOGIN_ACTIVITY_ANIM = os.getenv("LOGIN_ACTIVITY_ANIM", "1") == "1"
 TWA_CSS = r"""<style>
-.lg:has(.twa),.ltw:has(.twa){isolation:isolate}
-.twa{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;perspective:1100px;font-family:Poppins,system-ui,"Segoe UI",sans-serif}
-.twa-c{position:absolute;width:212px;box-sizing:border-box;padding:11px 14px 14px;border-radius:16px;background:#ffffffe0;box-shadow:0 20px 40px -18px #1e1b4b99,0 0 0 1px #ffffffaa inset;color:#312e81;transform-style:preserve-3d;animation:twaF 7s ease-in-out infinite;animation-delay:var(--fd,0s)}
-@keyframes twaF{0%,100%{transform:translateY(0) rotateY(var(--ry,12deg)) rotateX(4deg)}50%{transform:translateY(-10px) rotateY(calc(var(--ry,12deg)*.35)) rotateX(1deg)}}
-.twa-1{left:3%;top:9%;--ry:14deg}.twa-2{right:3%;top:30%;--ry:-14deg;--fd:-2s}.twa-3{left:5%;bottom:11%;--ry:12deg;--fd:-4s}
-.twa-h{display:flex;align-items:center;gap:7px;margin-bottom:9px;font-size:11px;font-weight:700;letter-spacing:.3px}
-.twa-h i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:twaD 1.6s ease-out infinite}
-@keyframes twaD{to{box-shadow:0 0 0 8px #22c55e00}}
-.twa-g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.twa-g b{position:relative;height:17px;border-radius:4px;background:#eef2ff;overflow:hidden}
-.twa-g b.hd{background:#c7d2fe}
-.twa-g b:after{content:"";position:absolute;left:5px;top:6px;height:5px;width:0;border-radius:3px;background:#6366f1;animation:twaT 9s steps(7,end) infinite;animation-delay:calc(var(--i)*.55s)}
-.twa-g b.hd:after{display:none}
-.twa-g b:before{content:"";position:absolute;inset:0;border:2px solid #6366f1;border-radius:4px;opacity:0;animation:twaH 9s linear infinite;animation-delay:calc(var(--i)*.55s)}
-@keyframes twaT{0%{width:0}7%,86%{width:var(--w,30px)}96%,100%{width:0}}
-@keyframes twaH{0%{opacity:1}6%,100%{opacity:0}}
-.twa-s{display:block;width:100%;height:auto;overflow:visible}
-.twa-s rect{transform-box:fill-box;transform-origin:50% 100%;animation:twaB 3.8s ease-in-out infinite;animation-delay:calc(var(--i)*.28s)}
-@keyframes twaB{0%,100%{transform:scaleY(var(--a,.4))}50%{transform:scaleY(var(--b,1))}}
-.twa-s polyline{stroke-dasharray:100;animation:twaL 5s ease-in-out infinite}
-@keyframes twaL{0%{stroke-dashoffset:100}55%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
-.twa-s circle{animation:twaP 5s ease-in-out infinite}
-@keyframes twaP{0%,50%{opacity:0;transform:scale(.4)}60%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
-.twa-s circle{transform-box:fill-box;transform-origin:center}
-.twa-u{display:flex;align-items:center;gap:6px;height:20px;padding:0 7px;border-radius:10px;background:#eef2ff;margin-bottom:8px}
-.twa-u span{display:block;overflow:hidden;white-space:nowrap;width:0;font-size:9.5px;font-weight:500;color:#4338ca;animation:twaU 9s steps(22,end) infinite}
-@keyframes twaU{0%{width:0}22%,88%{width:112px}96%,100%{width:0}}
-.twa-u svg{margin-left:auto;flex:none;animation:twaM 2.4s ease-in-out infinite}
-@keyframes twaM{50%{transform:scale(1.25) rotate(-12deg)}}
-.twa-r{display:grid;gap:3px;margin-bottom:7px;opacity:0;animation:twaR 9s ease infinite;animation-delay:calc(var(--i)*1.3s + 1.8s)}
-.twa-r u{display:block;height:6px;width:70%;border-radius:3px;background:#2563eb;text-decoration:none}.twa-r em{display:block;height:4px;border-radius:2px;background:#cbd5e1}
-@keyframes twaR{0%{opacity:0;transform:translateY(5px)}6%,80%{opacity:1;transform:none}92%,100%{opacity:0}}
-.twa-gl{margin-left:auto}.twa-gl ellipse{transform-box:fill-box;transform-origin:center;animation:twaG 3.2s ease-in-out infinite}
-@keyframes twaG{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.15)}}
-@media(max-width:899px){.twa{display:none}}@media(max-height:660px){.twa-3{display:none}}
-@media(prefers-reduced-motion:reduce){.twa-c,.twa-g b:after,.twa-g b:before,.twa-s rect,.twa-s polyline,.twa-s circle,.twa-u span,.twa-u svg,.twa-r,.twa-gl ellipse,.twa-h i{animation:none!important}.twa-g b:after{width:var(--w,30px)}.twa-s polyline{stroke-dasharray:none}.twa-u span{width:112px}.twa-r{opacity:1}.twa-c{transform:rotateY(var(--ry))}}
+.lg:has(.twx),.ltw:has(.twx){isolation:isolate}
+.twx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;font-family:Poppins,system-ui,"Segoe UI",sans-serif}
+.twx-o{position:absolute;border-radius:50%;filter:blur(46px);opacity:.5;animation:twxO 12s ease-in-out infinite}
+.twx-o1{width:340px;height:340px;left:-60px;top:-40px;background:#6366f1}.twx-o2{width:380px;height:380px;right:-80px;top:26%;background:#ec4899;animation-delay:-4s}.twx-o3{width:320px;height:320px;left:12%;bottom:-90px;background:#06b6d4;animation-delay:-8s}
+@keyframes twxO{50%{transform:scale(1.18);opacity:.32}}
+.twx-t{position:absolute;top:16px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;letter-spacing:.6px;color:#312e81}
+.twx-t b{display:inline-block;margin:0 4px;padding:3px 12px;border-radius:999px;background:#ffffffb8;box-shadow:0 6px 14px -8px #1e1b4b88}
+.twx-p{position:absolute;width:240px;height:236px;perspective:850px;animation:twxF 8s ease-in-out infinite}
+.twx-1{left:4%;top:7%}.twx-2{right:4%;top:27%;animation-delay:-3s}.twx-3{left:7%;bottom:5%;animation-delay:-5s}
+@keyframes twxF{50%{transform:translateY(-12px)}}
+.twx-l{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;padding:4px 14px;border-radius:999px;background:#0f172ad9;color:#fff;font-size:12px;font-weight:700;letter-spacing:.3px;box-shadow:0 10px 20px -10px #000a}
+.twx-l i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:twxD 1.6s ease-out infinite}
+@keyframes twxD{from{box-shadow:0 0 0 0 #22c55e99}to{box-shadow:0 0 0 8px #22c55e00}}
+.de-pl{position:absolute;left:34px;top:36px;width:176px;height:132px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-36deg);animation:twxDe 9s ease-in-out infinite}
+@keyframes twxDe{50%{transform:rotateX(58deg) rotateZ(-26deg)}}
+.de-pl:before{content:"";position:absolute;inset:-9px;border-radius:12px;background:linear-gradient(135deg,#4338ca,#7c3aed);box-shadow:0 0 0 2px #ffffff55 inset,0 24px 30px -8px #1e1b4b;transform:translateZ(-10px)}
+.de-pl b{border-radius:5px;background:#e0e7ff;transform-style:preserve-3d;animation:twxK 6s ease-in-out infinite;animation-delay:calc(var(--i)*.2s)}
+@keyframes twxK{0%,38%,100%{transform:translateZ(0);background:#e0e7ff;box-shadow:0 0 0 #0000}8%,20%{transform:translateZ(22px);background:#818cf8;box-shadow:0 12px 14px -2px #3730a3aa}}
+.de-pl i{position:absolute;left:0;top:0;width:6px;height:26px;border-radius:2px;background:#f472b6;transform:translateZ(26px);animation:twxC 6s steps(1,end) infinite}
+@keyframes twxC{0%{left:6px;top:4px}20%{left:42px;top:4px}40%{left:78px;top:34px}60%{left:114px;top:34px}80%{left:42px;top:64px}}
+.da-w{position:absolute;left:0;top:0;width:240px;height:210px;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(-34deg);animation:twxS 10s ease-in-out infinite}
+@keyframes twxS{50%{transform:rotateX(-20deg) rotateY(-18deg)}}
+.da-f{position:absolute;left:14px;top:96px;width:212px;height:150px;transform:rotateX(90deg);border-radius:8px;background:linear-gradient(#ffffff33 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#ffffff33 1px,transparent 1px) 0 0/22px 22px,#4338ca55;box-shadow:0 0 0 2px #ffffff44 inset}
+.da-b{position:absolute;bottom:42px;width:24px;height:130px;transform-style:preserve-3d;transform-origin:50% 100%;animation:twxB 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*.35s);left:calc(var(--i)*33px + 26px)}
+@keyframes twxB{0%,100%{transform:scaleY(var(--a,.35))}50%{transform:scaleY(var(--b,1))}}
+.da-b i,.da-b b,.da-b u{position:absolute;display:block;background:var(--c)}
+.da-b i{inset:0;transform:translateZ(12px)}
+.da-b b{top:0;left:50%;margin-left:-12px;width:24px;height:100%;transform:rotateY(90deg) translateZ(12px);filter:brightness(.68)}
+.da-b u{left:0;top:-12px;width:24px;height:24px;transform:rotateX(90deg);filter:brightness(1.3)}
+.wr-t{position:absolute;left:60px;top:22px;width:120px;height:120px;transform-style:preserve-3d;transform:rotateX(-18deg) rotateZ(8deg)}
+.wr-c{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#a5b4fccc,#4338caaa 55%,#1e1b4bcc);box-shadow:0 0 36px #6366f1aa}
+.wr-g{position:absolute;inset:0;transform-style:preserve-3d;animation:twxY 14s linear infinite}
+@keyframes twxY{to{transform:rotateY(360deg)}}
+.wr-g i{position:absolute;inset:0;border:1.6px solid #c7d2fee0;border-radius:50%;transform:rotateY(calc(var(--k)*30deg))}
+.wr-g b{position:absolute;left:var(--e,0);top:var(--e,0);right:var(--e,0);bottom:var(--e,0);border:1.6px solid #c7d2fe99;border-radius:50%;transform:rotateX(90deg) translateZ(var(--z,0px))}
+.wr-o{position:absolute;inset:0;transform-style:preserve-3d;animation:twxYr 6.5s linear infinite;animation-delay:var(--d,0s)}
+@keyframes twxYr{from{transform:rotateY(360deg)}to{transform:rotateY(0)}}
+.wr-m{position:absolute;left:50%;top:50%;margin:-15px;width:30px;height:30px;transform:translateX(92px) rotateY(0);animation:twxM 6.5s linear infinite;animation-delay:var(--d,0s)}
+@keyframes twxM{from{transform:translateX(92px) rotateY(0)}to{transform:translateX(92px) rotateY(360deg)}}
+.wr-m svg{display:block;filter:drop-shadow(0 6px 6px #0008)}
+.wr-m.pg{width:34px;height:42px;margin:-21px -17px;border-radius:6px;background:#fff;padding:6px 5px;box-sizing:border-box;box-shadow:0 8px 14px -4px #0008}
+.wr-m.pg u{display:block;height:5px;border-radius:2px;background:#2563eb;margin-bottom:4px;text-decoration:none}.wr-m.pg em{display:block;height:3px;border-radius:2px;background:#cbd5e1;margin-bottom:3px}
+@media(max-width:899px){.twx-p,.twx-t{display:none}}@media(max-height:700px){.twx-3,.twx-t{display:none}}
+@media(prefers-reduced-motion:reduce){.twx *,.twx-p,.twx-o{animation:none!important}}
 </style>"""
-def _twa_cells():
-    ws = [34, 22, 40, 28, 36, 20, 38, 26, 32, 40, 24, 30]
-    return '<b class="hd"></b>' * 3 + "".join('<b style="--i:%d;--w:%dpx"></b>' % (i, w) for i, w in enumerate(ws))
 def _tw_act_html():
-    """Animated 'activity' cards behind the Employee login window: Data Entry (cells being typed), Data Analysis (live chart) and Web Research (search + results). Pure CSS / SVG, no scripts, decorative only."""
-    bars = "".join('<rect x="%d" y="14" width="16" height="56" rx="3" fill="%s" style="--i:%d;--a:%s;--b:%s"/>' % (6 + i * 27, c, i, a, b2) for i, (c, a, b2) in enumerate([("#818cf8", ".35", ".9"), ("#a78bfa", ".8", ".4"), ("#f472b6", ".45", 1), ("#818cf8", 1, ".5"), ("#22d3ee", ".3", ".85"), ("#a78bfa", ".7", ".35")]))
-    res = "".join('<div class="twa-r" style="--i:%d"><u></u><em></em><em style="width:80%%"></em></div>' % i for i in range(3))
-    return (TWA_CSS + '<div class="twa" aria-hidden="true">'
-        '<div class="twa-c twa-1"><div class="twa-h"><i></i>Data Entry</div><div class="twa-g">' + _twa_cells() + '</div></div>'
-        '<div class="twa-c twa-2"><div class="twa-h"><i></i>Data Analysis</div><svg class="twa-s" viewBox="0 0 176 76">' + bars +
-        '<polyline pathLength="100" points="14,52 41,38 68,46 95,24 122,32 149,10 170,16" fill="none" stroke="#db2777" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="170" cy="16" r="4.5" fill="#db2777"/></svg></div>'
-        '<div class="twa-c twa-3"><div class="twa-h"><i></i>Web Research<svg class="twa-gl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18"/></svg></div>'
-        '<div class="twa-u"><span>research.example.com</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div>' + res + '</div></div>')
+    """Update319: 3D activity scenes behind the Employee login window - Data Entry (a 3D keyboard-style sheet whose cells rise as they are typed), Data Analysis (a 3D bar chart that grows and shrinks) and Web Research (a spinning globe with an orbiting magnifier and result pages). Pure CSS 3D, no scripts."""
+    tiles = "".join('<b style="--i:%d"></b>' % i for i in range(20))
+    cols = ["#818cf8", "#a78bfa", "#f472b6", "#38bdf8", "#34d399", "#fbbf24"]
+    hs = [(".4", "1"), ("1", ".45"), (".55", ".95"), ("1", ".6"), (".3", ".85"), (".8", ".4")]
+    bars = "".join('<div class="da-b" style="--i:%d;--c:%s;--a:%s;--b:%s"><i></i><b></b><u></u></div>' % (i, cols[i], hs[i][0], hs[i][1]) for i in range(6))
+    mer = "".join('<i style="--k:%d"></i>' % k for k in range(6))
+    lat = '<b style="--e:0;--z:0px"></b><b style="--e:12px;--z:35px"></b><b style="--e:12px;--z:-35px"></b><b style="--e:30px;--z:50px"></b><b style="--e:30px;--z:-50px"></b>'
+    lens = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" fill="#ffffff55" stroke="#fbbf24" stroke-width="3"/><path d="M19 19l8 8" stroke="#fbbf24" stroke-width="4"/></svg>'
+    page = '<u></u><em></em><em style="width:70%"></em>'
+    return (TWA_CSS + '<div class="twx" aria-hidden="true"><i class="twx-o twx-o1"></i><i class="twx-o twx-o2"></i><i class="twx-o twx-o3"></i>'
+        '<div class="twx-t"><b>Enter</b>&#8226;<b>Analyse</b>&#8226;<b>Research</b></div>'
+        '<div class="twx-p twx-1"><div class="de-pl">' + tiles + '<i></i></div><div class="twx-l"><i></i>Data Entry</div></div>'
+        '<div class="twx-p twx-2"><div class="da-w"><div class="da-f"></div>' + bars + '</div><div class="twx-l"><i></i>Data Analysis</div></div>'
+        '<div class="twx-p twx-3"><div class="wr-t"><div class="wr-c"></div><div class="wr-g">' + mer + lat + '</div>'
+        '<div class="wr-o"><div class="wr-m">' + lens + '</div></div><div class="wr-o" style="--d:-3.2s"><div class="wr-m pg" style="--d:-3.2s">' + page + '</div></div></div><div class="twx-l"><i></i>Web Research</div></div>'
+        '</div>')
 
 _TW_BGRE = re.compile(r'<div class="(?:ltw[ "]|lg")[^>]*>')
 @app.after_request

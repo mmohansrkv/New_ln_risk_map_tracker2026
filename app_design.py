@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
   * Update314: Login team strip - numbering removed; picture + name only, one row sliding continuously LEFT to RIGHT (seamless loop, 3D tilt / float, pauses on hover).
   * Update313: Login team strip - the position counter (e.g. 3 / 12) now sits under each name and is always visible (it was a separate element that could be hidden); pictures enlarged from 64 to 80 px.
   * Update312: Login team strip shows ONE employee at a time (picture + name) above the footer text; every 3 seconds the next employee turns in with a 3D animation, in order through the whole list, then it starts again (no wall of all photos).
@@ -16930,6 +16931,33 @@ def _tw_html(fixed=False):
     cards = "".join(card(p, i) for i, p in enumerate(half))
     return (TW_CSS + '<div class="tws%s%s" id="tws" role="list" aria-label="Our team"><div class="tws-plane"><div class="tws-row" style="--d:%ds">%s</div></div></div>' % (" few" if few else "", " fx" if fixed else "", max(30, len(half) * 2), cards if few else cards + cards)) + TW_JS
 
+TWB_CSS = r"""<style>
+.lg:has(.twb),.ltw:has(.twb){isolation:isolate}
+.twb{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#0000}
+.twb-s{position:absolute;inset:-7%;background-size:cover;background-position:center;opacity:0;filter:blur(16px) saturate(1.15);transform:scale(1.04);transition:opacity 1.8s ease-in-out;will-change:opacity,transform}
+.twb-s.on{opacity:.5}.twb-s.k{animation:twK 9s ease-out forwards}
+@keyframes twK{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.2) translate3d(-1.5%,-1%,0)}}
+.twb:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#0a0d2455 100%)}
+@media(prefers-reduced-motion:reduce){.twb-s.k{animation:none}}
+</style>"""
+TWB_JS = r"""<script>(function(){var w=document.getElementById('twb');if(!w)return;var L=[];try{L=JSON.parse(w.getAttribute('data-p')||'[]')}catch(e){}if(!L.length)return;
+var a=document.createElement('div'),b=document.createElement('div');a.className=b.className='twb-s';w.insertBefore(a,w.firstChild);w.insertBefore(b,w.firstChild);
+var els=[a,b],cur=0,i=-1,t=null;
+function load(u,cb){var im=new Image();im.onload=function(){cb(true)};im.onerror=function(){cb(false)};im.src=u}
+function next(){i=(i+1)%L.length;var u=L[i];load(u,function(ok){if(!ok){if(L.length>1)next();return}
+var n=els[cur^1],o=els[cur];n.style.backgroundImage="url('"+u+"')";n.classList.remove('k');void n.offsetWidth;n.classList.add('on','k');
+o.classList.remove('on');var oo=o;setTimeout(function(){if(!oo.classList.contains('on'))oo.classList.remove('k')},2000);cur^=1;
+if(L.length>1)t=setTimeout(next,4500)})}
+document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(t)}else if(L.length>1){clearTimeout(t);t=setTimeout(next,800)}});
+next()})();</script>"""
+
+def _tw_bg_html():
+    """Update315: employee pictures, one by one, softly cross-fading behind the Employee login page."""
+    urls = ["/login-team/photo/%s?v=%s" % (p["tok"], p["v"]) for p in _tw_people() if p["v"]]
+    if not urls: return ""
+    return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"></div>' % _html309.escape(json.dumps(urls), quote=True) + TWB_JS
+
+_TW_BGRE = re.compile(r'<div class="(?:ltw[ "]|lg")[^>]*>')
 _TW_MARKS = ('<div class="ft">@2026_Mobius365 | LN_Map_AI</div>', '<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>')
 @app.after_request
 def _tw_inject(resp):
@@ -16938,13 +16966,19 @@ def _tw_inject(resp):
         if (LOGIN_TEAM_WALL and request.path.rstrip("/") == "/employee/login" and resp.status_code == 200 and (resp.mimetype or "") == "text/html"
                 and not resp.direct_passthrough and session.get("role") != "admin"):
             body = resp.get_data(as_text=True)
+            m = _TW_BGRE.search(body)
+            if m:
+                g = _tw_bg_html()
+                if g: body = body[:m.end()] + g + body[m.end():]
             hits = [i for i in (body.find(m) for m in _TW_MARKS) if i >= 0]
             if hits:
                 h = _tw_html(); i = min(hits)
-                if h: resp.set_data(body[:i] + h + body[i:])
+                if h: body = body[:i] + h + body[i:]
+                resp.set_data(body)
             else:
                 h = _tw_html(True); i = body.rfind("</body>")
-                if h: resp.set_data(body[:i] + h + body[i:] if i >= 0 else body + h)
+                if h: body = body[:i] + h + body[i:] if i >= 0 else body + h
+                resp.set_data(body)
     except Exception as ex: print("team strip inject skipped:", repr(ex))
     return resp
 

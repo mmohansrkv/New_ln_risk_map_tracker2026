@@ -1,5 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
-  * Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
+  * Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
   * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
   * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
   * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
@@ -16931,7 +16931,8 @@ TWA_CSS = r"""<style>
 .twx-t b{display:inline-block;margin:0 4px;padding:3px 12px;border-radius:999px;background:#ffffffb8;box-shadow:0 6px 14px -8px #1e1b4b88}
 .twx-p{position:absolute;width:240px;height:236px;perspective:850px;animation:twxF 8s ease-in-out infinite}
 .twx-1{left:4%;top:7%}.twx-2{right:4%;top:27%;animation-delay:-3s}.twx-3{left:7%;bottom:5%;animation-delay:-5s}
-@keyframes twxF{50%{transform:translateY(-12px)}}
+@keyframes twxF{0%,100%{transform:translateY(0) scale(var(--k,1))}50%{transform:translateY(-12px) scale(var(--k,1))}}
+.twx-1{transform-origin:0 0}.twx-2{transform-origin:100% 0}.twx-3{transform-origin:0 100%}
 .twx-l{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;padding:4px 14px;border-radius:999px;background:#0f172ad9;color:#fff;font-size:12px;font-weight:700;letter-spacing:.3px;box-shadow:0 10px 20px -10px #000a}
 .twx-l i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:twxD 1.6s ease-out infinite}
 @keyframes twxD{from{box-shadow:0 0 0 0 #22c55e99}to{box-shadow:0 0 0 8px #22c55e00}}
@@ -16964,20 +16965,31 @@ TWA_CSS = r"""<style>
 .wr-m svg{display:block;filter:drop-shadow(0 6px 6px #0008)}
 .wr-m.pg{width:34px;height:42px;margin:-21px -17px;border-radius:6px;background:#fff;padding:6px 5px;box-sizing:border-box;box-shadow:0 8px 14px -4px #0008}
 .wr-m.pg u{display:block;height:5px;border-radius:2px;background:#2563eb;margin-bottom:4px;text-decoration:none}.wr-m.pg em{display:block;height:3px;border-radius:2px;background:#cbd5e1;margin-bottom:3px}
-@media(max-width:899px){.twx-p,.twx-t{display:none}}@media(max-height:700px){.twx-3,.twx-t{display:none}}
+.nx .twx-o{opacity:.34}.nx .twx-o1{background:#d946ef}.nx .twx-o2{background:#22d3ee}.nx .twx-o3{background:#7c3aed}
+.nx .twx-t{color:#f5d0fe}.nx .twx-t b{background:#12062ccc;box-shadow:0 0 0 1px #d946ef99 inset,0 0 16px -2px #d946ef88}
+.nx .twx-l{background:#12062ce6;box-shadow:0 0 0 1px #22d3ee88 inset,0 0 18px -4px #22d3ee}
+.nx .de-pl:before{background:linear-gradient(135deg,#1e0a3c,#5b21b6);box-shadow:0 0 0 2px #e879f9 inset,0 0 34px #d946efaa}
+.nx .de-pl b{background:#2a1250;box-shadow:0 0 0 1px #a855f7aa inset;animation-name:twxKn}
+@keyframes twxKn{0%,38%,100%{transform:translateZ(0);background:#2a1250;box-shadow:0 0 0 1px #a855f7aa inset}8%,20%{transform:translateZ(22px);background:#22d3ee;box-shadow:0 12px 18px -2px #22d3eeaa,0 0 18px #22d3ee}}
+.nx .de-pl i{background:#e879f9;box-shadow:0 0 12px #e879f9}
+.nx .da-f{background:linear-gradient(#e879f9aa 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#e879f9aa 1px,transparent 1px) 0 0/22px 22px,#2e1065aa;box-shadow:0 0 0 2px #e879f9 inset,0 0 28px #d946ef88}
+.nx .da-b i{box-shadow:0 0 18px var(--c)}
+.nx .wr-g i,.nx .wr-g b{border-color:#67e8f9}
+.nx .wr-c{background:radial-gradient(circle at 34% 28%,#7c3aed,#2e1065 60%,#0b0220);box-shadow:0 0 40px #22d3eeaa,0 0 0 1px #67e8f9aa inset}
+@media(max-width:899px){.twx-p,.twx-t{display:none}}@media(max-height:760px){.twx-p{--k:.82}}@media(max-height:640px){.twx-p{--k:.68}.twx-t{display:none}}@media(max-height:500px){.twx-3{display:none}}
 @media(prefers-reduced-motion:reduce){.twx *,.twx-p,.twx-o{animation:none!important}}
 </style>"""
-def _tw_act_html():
+def _tw_act_html(neon=False):
     """Update319: 3D activity scenes behind the Employee login window - Data Entry (a 3D keyboard-style sheet whose cells rise as they are typed), Data Analysis (a 3D bar chart that grows and shrinks) and Web Research (a spinning globe with an orbiting magnifier and result pages). Pure CSS 3D, no scripts."""
     tiles = "".join('<b style="--i:%d"></b>' % i for i in range(20))
-    cols = ["#818cf8", "#a78bfa", "#f472b6", "#38bdf8", "#34d399", "#fbbf24"]
+    cols = ["#22d3ee", "#e879f9", "#a78bfa", "#22d3ee", "#f472b6", "#c084fc"] if neon else ["#818cf8", "#a78bfa", "#f472b6", "#38bdf8", "#34d399", "#fbbf24"]
     hs = [(".4", "1"), ("1", ".45"), (".55", ".95"), ("1", ".6"), (".3", ".85"), (".8", ".4")]
     bars = "".join('<div class="da-b" style="--i:%d;--c:%s;--a:%s;--b:%s"><i></i><b></b><u></u></div>' % (i, cols[i], hs[i][0], hs[i][1]) for i in range(6))
     mer = "".join('<i style="--k:%d"></i>' % k for k in range(6))
     lat = '<b style="--e:0;--z:0px"></b><b style="--e:12px;--z:35px"></b><b style="--e:12px;--z:-35px"></b><b style="--e:30px;--z:50px"></b><b style="--e:30px;--z:-50px"></b>'
     lens = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" fill="#ffffff55" stroke="#fbbf24" stroke-width="3"/><path d="M19 19l8 8" stroke="#fbbf24" stroke-width="4"/></svg>'
     page = '<u></u><em></em><em style="width:70%"></em>'
-    return (TWA_CSS + '<div class="twx" aria-hidden="true"><i class="twx-o twx-o1"></i><i class="twx-o twx-o2"></i><i class="twx-o twx-o3"></i>'
+    return (TWA_CSS + '<div class="twx' + (" nx" if neon else "") + '" aria-hidden="true"><i class="twx-o twx-o1"></i><i class="twx-o twx-o2"></i><i class="twx-o twx-o3"></i>'
         '<div class="twx-t"><b>Enter</b>&#8226;<b>Analyse</b>&#8226;<b>Research</b></div>'
         '<div class="twx-p twx-1"><div class="de-pl">' + tiles + '<i></i></div><div class="twx-l"><i></i>Data Entry</div></div>'
         '<div class="twx-p twx-2"><div class="da-w"><div class="da-f"></div>' + bars + '</div><div class="twx-l"><i></i>Data Analysis</div></div>'
@@ -16994,7 +17006,8 @@ def _tw_inject(resp):
             body = resp.get_data(as_text=True)
             m = _TW_BGRE.search(body)
             if m:
-                g = (_tw_bg_html() if LOGIN_TEAM_WALL else "") + (_tw_act_html() if LOGIN_ACTIVITY_ANIM else "")
+                nx = bool(re.search(r'class="ltw t-(?:neon|aurora|orbit)', body))      # dark / neon login themes get the neon colours
+                g = (_tw_bg_html() if LOGIN_TEAM_WALL else "") + (_tw_act_html(nx) if LOGIN_ACTIVITY_ANIM else "")
                 if g: resp.set_data(body[:m.end()] + g + body[m.end():])
     except Exception as ex: print("login background skipped:", repr(ex))
     return resp

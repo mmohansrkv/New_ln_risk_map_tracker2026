@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update318: Employee login page - animated activity cards in the background: Data Entry (spreadsheet cells being typed), Data Analysis (live bar + trend chart) and Web Research (search bar typing, results appearing). Pure CSS / SVG; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
   * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
   * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
   * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
@@ -16919,16 +16920,69 @@ def _tw_bg_html():
     if not data: return ""
     return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"></div>' % _html309.escape(json.dumps(data), quote=True) + TWB_JS
 
+LOGIN_ACTIVITY_ANIM = os.getenv("LOGIN_ACTIVITY_ANIM", "1") == "1"
+TWA_CSS = r"""<style>
+.lg:has(.twa),.ltw:has(.twa){isolation:isolate}
+.twa{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;perspective:1100px;font-family:Poppins,system-ui,"Segoe UI",sans-serif}
+.twa-c{position:absolute;width:212px;box-sizing:border-box;padding:11px 14px 14px;border-radius:16px;background:#ffffffe0;box-shadow:0 20px 40px -18px #1e1b4b99,0 0 0 1px #ffffffaa inset;color:#312e81;transform-style:preserve-3d;animation:twaF 7s ease-in-out infinite;animation-delay:var(--fd,0s)}
+@keyframes twaF{0%,100%{transform:translateY(0) rotateY(var(--ry,12deg)) rotateX(4deg)}50%{transform:translateY(-10px) rotateY(calc(var(--ry,12deg)*.35)) rotateX(1deg)}}
+.twa-1{left:3%;top:9%;--ry:14deg}.twa-2{right:3%;top:30%;--ry:-14deg;--fd:-2s}.twa-3{left:5%;bottom:11%;--ry:12deg;--fd:-4s}
+.twa-h{display:flex;align-items:center;gap:7px;margin-bottom:9px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.twa-h i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:twaD 1.6s ease-out infinite}
+@keyframes twaD{to{box-shadow:0 0 0 8px #22c55e00}}
+.twa-g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.twa-g b{position:relative;height:17px;border-radius:4px;background:#eef2ff;overflow:hidden}
+.twa-g b.hd{background:#c7d2fe}
+.twa-g b:after{content:"";position:absolute;left:5px;top:6px;height:5px;width:0;border-radius:3px;background:#6366f1;animation:twaT 9s steps(7,end) infinite;animation-delay:calc(var(--i)*.55s)}
+.twa-g b.hd:after{display:none}
+.twa-g b:before{content:"";position:absolute;inset:0;border:2px solid #6366f1;border-radius:4px;opacity:0;animation:twaH 9s linear infinite;animation-delay:calc(var(--i)*.55s)}
+@keyframes twaT{0%{width:0}7%,86%{width:var(--w,30px)}96%,100%{width:0}}
+@keyframes twaH{0%{opacity:1}6%,100%{opacity:0}}
+.twa-s{display:block;width:100%;height:auto;overflow:visible}
+.twa-s rect{transform-box:fill-box;transform-origin:50% 100%;animation:twaB 3.8s ease-in-out infinite;animation-delay:calc(var(--i)*.28s)}
+@keyframes twaB{0%,100%{transform:scaleY(var(--a,.4))}50%{transform:scaleY(var(--b,1))}}
+.twa-s polyline{stroke-dasharray:100;animation:twaL 5s ease-in-out infinite}
+@keyframes twaL{0%{stroke-dashoffset:100}55%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+.twa-s circle{animation:twaP 5s ease-in-out infinite}
+@keyframes twaP{0%,50%{opacity:0;transform:scale(.4)}60%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.twa-s circle{transform-box:fill-box;transform-origin:center}
+.twa-u{display:flex;align-items:center;gap:6px;height:20px;padding:0 7px;border-radius:10px;background:#eef2ff;margin-bottom:8px}
+.twa-u span{display:block;overflow:hidden;white-space:nowrap;width:0;font-size:9.5px;font-weight:500;color:#4338ca;animation:twaU 9s steps(22,end) infinite}
+@keyframes twaU{0%{width:0}22%,88%{width:112px}96%,100%{width:0}}
+.twa-u svg{margin-left:auto;flex:none;animation:twaM 2.4s ease-in-out infinite}
+@keyframes twaM{50%{transform:scale(1.25) rotate(-12deg)}}
+.twa-r{display:grid;gap:3px;margin-bottom:7px;opacity:0;animation:twaR 9s ease infinite;animation-delay:calc(var(--i)*1.3s + 1.8s)}
+.twa-r u{display:block;height:6px;width:70%;border-radius:3px;background:#2563eb;text-decoration:none}.twa-r em{display:block;height:4px;border-radius:2px;background:#cbd5e1}
+@keyframes twaR{0%{opacity:0;transform:translateY(5px)}6%,80%{opacity:1;transform:none}92%,100%{opacity:0}}
+.twa-gl{margin-left:auto}.twa-gl ellipse{transform-box:fill-box;transform-origin:center;animation:twaG 3.2s ease-in-out infinite}
+@keyframes twaG{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.15)}}
+@media(max-width:899px){.twa{display:none}}@media(max-height:660px){.twa-3{display:none}}
+@media(prefers-reduced-motion:reduce){.twa-c,.twa-g b:after,.twa-g b:before,.twa-s rect,.twa-s polyline,.twa-s circle,.twa-u span,.twa-u svg,.twa-r,.twa-gl ellipse,.twa-h i{animation:none!important}.twa-g b:after{width:var(--w,30px)}.twa-s polyline{stroke-dasharray:none}.twa-u span{width:112px}.twa-r{opacity:1}.twa-c{transform:rotateY(var(--ry))}}
+</style>"""
+def _twa_cells():
+    ws = [34, 22, 40, 28, 36, 20, 38, 26, 32, 40, 24, 30]
+    return '<b class="hd"></b>' * 3 + "".join('<b style="--i:%d;--w:%dpx"></b>' % (i, w) for i, w in enumerate(ws))
+def _tw_act_html():
+    """Animated 'activity' cards behind the Employee login window: Data Entry (cells being typed), Data Analysis (live chart) and Web Research (search + results). Pure CSS / SVG, no scripts, decorative only."""
+    bars = "".join('<rect x="%d" y="14" width="16" height="56" rx="3" fill="%s" style="--i:%d;--a:%s;--b:%s"/>' % (6 + i * 27, c, i, a, b2) for i, (c, a, b2) in enumerate([("#818cf8", ".35", ".9"), ("#a78bfa", ".8", ".4"), ("#f472b6", ".45", 1), ("#818cf8", 1, ".5"), ("#22d3ee", ".3", ".85"), ("#a78bfa", ".7", ".35")]))
+    res = "".join('<div class="twa-r" style="--i:%d"><u></u><em></em><em style="width:80%%"></em></div>' % i for i in range(3))
+    return (TWA_CSS + '<div class="twa" aria-hidden="true">'
+        '<div class="twa-c twa-1"><div class="twa-h"><i></i>Data Entry</div><div class="twa-g">' + _twa_cells() + '</div></div>'
+        '<div class="twa-c twa-2"><div class="twa-h"><i></i>Data Analysis</div><svg class="twa-s" viewBox="0 0 176 76">' + bars +
+        '<polyline pathLength="100" points="14,52 41,38 68,46 95,24 122,32 149,10 170,16" fill="none" stroke="#db2777" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="170" cy="16" r="4.5" fill="#db2777"/></svg></div>'
+        '<div class="twa-c twa-3"><div class="twa-h"><i></i>Web Research<svg class="twa-gl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18"/></svg></div>'
+        '<div class="twa-u"><span>research.example.com</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div>' + res + '</div></div>')
+
 _TW_BGRE = re.compile(r'<div class="(?:ltw[ "]|lg")[^>]*>')
 @app.after_request
 def _tw_inject(resp):
     try:
-        if (LOGIN_TEAM_WALL and request.path.rstrip("/") == "/employee/login" and resp.status_code == 200 and (resp.mimetype or "") == "text/html"
+        if ((LOGIN_TEAM_WALL or LOGIN_ACTIVITY_ANIM) and request.path.rstrip("/") == "/employee/login" and resp.status_code == 200 and (resp.mimetype or "") == "text/html"
                 and not resp.direct_passthrough and session.get("role") != "admin"):
             body = resp.get_data(as_text=True)
             m = _TW_BGRE.search(body)
             if m:
-                g = _tw_bg_html()
+                g = (_tw_bg_html() if LOGIN_TEAM_WALL else "") + (_tw_act_html() if LOGIN_ACTIVITY_ANIM else "")
                 if g: resp.set_data(body[:m.end()] + g + body[m.end():])
     except Exception as ex: print("login background skipped:", repr(ex))
     return resp

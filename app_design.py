@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
   * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
   * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
   * Update314: Login team strip - numbering removed; picture + name only, one row sliding continuously LEFT to RIGHT (seamless loop, 3D tilt / float, pauses on hover).
@@ -16893,29 +16894,30 @@ def login_team_photo(tok):
 
 TWB_CSS = r"""<style>
 .lg:has(.twb),.ltw:has(.twb){isolation:isolate}
-.twb{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.twb-s{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:0;filter:blur(5px) saturate(1.1);transition:opacity 1.8s ease-in-out}
-.twb-s.on{opacity:.55}
-.twb:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 40%,#0a0d2466 100%)}
-.twb-n{position:absolute;left:22px;bottom:34px;padding:4px 16px;border-radius:999px;background:#0f172acc;color:#fff;font:600 14px Poppins,system-ui,"Segoe UI",sans-serif;opacity:0;transition:opacity .8s ease}
-.twb-n.on{opacity:1}
+.twb{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 46% 42% at 50% 48%,#0004 0,#0009 55%,#000 100%);mask-image:radial-gradient(ellipse 46% 42% at 50% 48%,#0004 0,#0009 55%,#000 100%)}
+.twb-g{position:absolute;inset:0}
+.twb-t{position:absolute;border-radius:50%;background-size:cover;background-position:center;border:3px solid #ffffffb3;box-sizing:border-box;box-shadow:0 8px 18px -8px #0006;opacity:0;animation:twIn .9s ease forwards,twP var(--p,7s) ease-in-out var(--dl,0s) infinite}
+@keyframes twIn{to{opacity:var(--o,.6)}}
+@keyframes twP{0%,100%{opacity:var(--o,.6)}50%{opacity:calc(var(--o,.6)*.5)}}
+.twb:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#6366f122,#db277722)}
+@media(prefers-reduced-motion:reduce){.twb-t{animation:twIn .01s forwards}}
 </style>"""
 TWB_JS = r"""<script>(function(){var w=document.getElementById('twb');if(!w)return;var L=[];try{L=JSON.parse(w.getAttribute('data-p')||'[]')}catch(e){}if(!L.length)return;
-var a=document.createElement('div'),b=document.createElement('div'),nm=document.createElement('div');a.className=b.className='twb-s';nm.className='twb-n';w.insertBefore(nm,w.firstChild);w.insertBefore(a,w.firstChild);w.insertBefore(b,w.firstChild);
-var els=[a,b],cur=0,i=-1,t=null;
-function load(u,cb){var im=new Image();im.onload=function(){cb(true)};im.onerror=function(){cb(false)};im.src=u}
-function next(){i=(i+1)%L.length;var p=L[i];load(p.u,function(ok){if(!ok){if(L.length>1)next();return}
-var n=els[cur^1],o=els[cur];n.style.backgroundImage="url('"+p.u+"')";n.classList.add('on');o.classList.remove('on');cur^=1;
-nm.classList.remove('on');setTimeout(function(){nm.textContent=p.n;nm.classList.add('on')},900);
-if(L.length>1)t=setTimeout(next,4500)})}
-document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(t)}else if(L.length>1){clearTimeout(t);t=setTimeout(next,800)}});
-next()})();</script>"""
+var g=document.createElement('div');g.className='twb-g';w.appendChild(g);var tm=null;
+function rnd(sd){return function(){sd|=0;sd=sd+0x6D2B79F5|0;var t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function build(){var W=w.clientWidth||innerWidth,H=w.clientHeight||innerHeight,S=W<640?58:80,G=W<640?10:16,st=S+G,R=rnd(7),f=document.createDocumentFragment(),n=0,k=0,order=L.slice();
+for(var q=order.length-1;q>0;q--){var j=Math.floor(R()*(q+1)),x=order[q];order[q]=order[j];order[j]=x}
+g.textContent='';var rows=Math.ceil(H/(st*.87))+1,cols=Math.ceil(W/st)+1;
+for(var r=0;r<rows&&n<420;r++){for(var c=0;c<cols&&n<420;c++,n++){var d=document.createElement('div');d.className='twb-t';
+d.style.cssText='width:'+S+'px;height:'+S+'px;left:'+(c*st+(r%2?st/2:0)-st/2)+'px;top:'+(r*st*.87-st/2)+'px;background-image:url(\''+order[k++%order.length]+'\');--o:'+(.45+R()*.3).toFixed(2)+';--p:'+(6+R()*5).toFixed(1)+'s;--dl:'+(R()*4).toFixed(1)+'s;animation-delay:'+(R()*1.2).toFixed(2)+'s,'+(1+R()*4).toFixed(1)+'s';f.appendChild(d)}}
+g.appendChild(f)}
+build();addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(build,250)})})();</script>"""
 
 def _tw_bg_html():
-    """Employee pictures one by one in the background of the Employee login page: each picture fades in on its own (no sliding / moving), then fades into the next."""
-    data = [dict(u="/login-team/photo/%s?v=%s" % (p["tok"], p["v"]), n=p["name"]) for p in _tw_people() if p["v"]]
+    """Employee pictures as part of the Employee login background design: a soft mosaic of round pictures (static positions, gentle fade in / breathing only) behind the login window."""
+    data = ["/login-team/photo/%s?v=%s" % (p["tok"], p["v"]) for p in _tw_people() if p["v"]]
     if not data: return ""
-    return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"></div>' % _html309.escape(json.dumps(data, ensure_ascii=False), quote=True) + TWB_JS
+    return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"></div>' % _html309.escape(json.dumps(data), quote=True) + TWB_JS
 
 _TW_BGRE = re.compile(r'<div class="(?:ltw[ "]|lg")[^>]*>')
 @app.after_request

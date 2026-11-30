@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
   * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
   * Update314: Login team strip - numbering removed; picture + name only, one row sliding continuously LEFT to RIGHT (seamless loop, 3D tilt / float, pauses on hover).
   * Update313: Login team strip - the position counter (e.g. 3 / 12) now sits under each name and is always visible (it was a separate element that could be hidden); pictures enlarged from 64 to 80 px.
@@ -16890,78 +16891,35 @@ def login_team_photo(tok):
     if not eid: abort(404)
     return _ph_send(eid)
 
-TW_CSS = r"""<style>
-.tws{position:absolute;left:0;right:0;bottom:30px;z-index:6;overflow:hidden;perspective:900px;perspective-origin:50% 35%;padding:8px 0 4px;font-family:Poppins,system-ui,"Segoe UI",sans-serif;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.tws.fx{position:fixed}
-.lg:has(.tws){padding-bottom:168px}.ltw:has(.tws){padding-bottom:160px}
-.tws-plane{transform-style:preserve-3d;transform:rotateX(var(--px,10deg)) rotateY(var(--py,0deg));transition:transform .35s ease-out}
-.tws-row{display:flex;width:max-content;animation:twR var(--d,40s) linear infinite;transform-style:preserve-3d}
-.tws:hover .tws-row{animation-play-state:paused}
-@keyframes twR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-.tws-c{flex:0 0 auto;width:112px;margin:0 6px;text-align:center;transform-style:preserve-3d;animation:twB 4.6s ease-in-out infinite;animation-delay:var(--dl,0s)}
-@keyframes twB{50%{transform:translate3d(0,-5px,12px)}}
-.tws-in{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(var(--tz,0px));transition:transform .18s ease-out}
-.tws-c:hover .tws-in{--tz:36px}
-.tws-ph{position:relative;width:80px;height:80px;margin:0 auto;border-radius:50%;padding:3px;box-sizing:border-box;background:conic-gradient(from var(--a,0deg),#22d3ee,#a78bfa,#f472b6,#fbbf24,#22d3ee);animation:twS 6s linear infinite;box-shadow:0 12px 18px -8px #000a,0 0 16px -4px #a78bfa88}
-@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes twS{to{--a:360deg}}
-.tws-ph>span,.tws-ph>img{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:center;background:linear-gradient(145deg,#6366f1,#ec4899);color:#fff;font-weight:700;font-size:24px;border:2px solid #fff;box-sizing:border-box}
-.tws-n{display:block;max-width:108px;margin:8px auto 0;padding:2px 10px;border-radius:999px;background:#0f172acc;color:#fff;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:max-content;transform:translateZ(14px)}
-.tws.few .tws-row{animation:none;width:auto;justify-content:center;flex-wrap:wrap}
-@media(prefers-reduced-motion:reduce){.tws-row,.tws-c,.tws-ph{animation:none!important}.tws-plane{transform:none}.tws-row{width:auto;flex-wrap:wrap;justify-content:center}}
-</style>"""
-TW_JS = r"""<script>(function(){var w=document.getElementById('tws');if(!w)return;var pl=w.querySelector('.tws-plane');
-w.addEventListener('pointermove',function(e){var r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5;pl.style.setProperty('--py',(x*8)+'deg');
-var c=e.target.closest&&e.target.closest('.tws-c');if(c){var b=c.getBoundingClientRect(),cx=(e.clientX-b.left)/b.width-.5,cy=(e.clientY-b.top)/b.height-.5,i=c.firstElementChild;i.style.setProperty('--ry',(cx*30)+'deg');i.style.setProperty('--rx',(-cy*30)+'deg')}});
-w.addEventListener('pointerleave',function(){pl.style.removeProperty('--py');w.querySelectorAll('.tws-in').forEach(function(i){i.style.removeProperty('--rx');i.style.removeProperty('--ry')})});
-w.addEventListener('pointerout',function(e){var c=e.target.closest&&e.target.closest('.tws-c');if(c&&!c.contains(e.relatedTarget)){c.firstElementChild.style.removeProperty('--rx');c.firstElementChild.style.removeProperty('--ry')}});})();</script>"""
-
-def _tw_html(fixed=False):
-    """Picture + name only, one single row sliding continuously from left to right (seamless loop, 3D tilt and float)."""
-    ppl = _tw_people()
-    if not ppl: return ""
-    def card(p, i):
-        ini = _html309.escape(p["ini"])
-        img = ('<img src="/login-team/photo/%s?v=%s" alt="" loading="lazy" decoding="async" width="74" height="74" onerror="this.outerHTML=\'<span>%s</span>\'">' % (p["tok"], _html309.escape(p["v"]), ini)) if p["v"] else '<span>%s</span>' % ini
-        nm = _html309.escape(p["name"])
-        return '<div class="tws-c" style="--dl:%.1fs"><div class="tws-in"><div class="tws-ph">%s</div><span class="tws-n" title="%s">%s</span></div></div>' % ((i % 7) * .6, img, nm, nm)
-    few = len(ppl) < 8
-    half = ppl[:]
-    while len(half) < 20 and not few: half += ppl      # each half is wider than the screen, so the loop is seamless
-    cards = "".join(card(p, i) for i, p in enumerate(half))
-    return (TW_CSS + '<div class="tws%s%s" id="tws" role="list" aria-label="Our team"><div class="tws-plane"><div class="tws-row" style="--d:%ds">%s</div></div></div>' % (" few" if few else "", " fx" if fixed else "", max(30, len(half) * 2), cards if few else cards + cards)) + TW_JS
-
 TWB_CSS = r"""<style>
 .lg:has(.twb),.ltw:has(.twb){isolation:isolate}
-.twb{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#0000}
-.twb-s{position:absolute;inset:-7%;background-size:cover;background-position:center;opacity:0;filter:blur(16px) saturate(1.15);transform:scale(1.04);transition:opacity 1.8s ease-in-out;will-change:opacity,transform}
-.twb-s.on{opacity:.5}.twb-s.k{animation:twK 9s ease-out forwards}
-@keyframes twK{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.2) translate3d(-1.5%,-1%,0)}}
-.twb:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,#0a0d2455 100%)}
-@media(prefers-reduced-motion:reduce){.twb-s.k{animation:none}}
+.twb{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.twb-s{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:0;filter:blur(5px) saturate(1.1);transition:opacity 1.8s ease-in-out}
+.twb-s.on{opacity:.55}
+.twb:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 40%,#0a0d2466 100%)}
+.twb-n{position:absolute;left:22px;bottom:34px;padding:4px 16px;border-radius:999px;background:#0f172acc;color:#fff;font:600 14px Poppins,system-ui,"Segoe UI",sans-serif;opacity:0;transition:opacity .8s ease}
+.twb-n.on{opacity:1}
 </style>"""
 TWB_JS = r"""<script>(function(){var w=document.getElementById('twb');if(!w)return;var L=[];try{L=JSON.parse(w.getAttribute('data-p')||'[]')}catch(e){}if(!L.length)return;
-var a=document.createElement('div'),b=document.createElement('div');a.className=b.className='twb-s';w.insertBefore(a,w.firstChild);w.insertBefore(b,w.firstChild);
+var a=document.createElement('div'),b=document.createElement('div'),nm=document.createElement('div');a.className=b.className='twb-s';nm.className='twb-n';w.insertBefore(nm,w.firstChild);w.insertBefore(a,w.firstChild);w.insertBefore(b,w.firstChild);
 var els=[a,b],cur=0,i=-1,t=null;
 function load(u,cb){var im=new Image();im.onload=function(){cb(true)};im.onerror=function(){cb(false)};im.src=u}
-function next(){i=(i+1)%L.length;var u=L[i];load(u,function(ok){if(!ok){if(L.length>1)next();return}
-var n=els[cur^1],o=els[cur];n.style.backgroundImage="url('"+u+"')";n.classList.remove('k');void n.offsetWidth;n.classList.add('on','k');
-o.classList.remove('on');var oo=o;setTimeout(function(){if(!oo.classList.contains('on'))oo.classList.remove('k')},2000);cur^=1;
+function next(){i=(i+1)%L.length;var p=L[i];load(p.u,function(ok){if(!ok){if(L.length>1)next();return}
+var n=els[cur^1],o=els[cur];n.style.backgroundImage="url('"+p.u+"')";n.classList.add('on');o.classList.remove('on');cur^=1;
+nm.classList.remove('on');setTimeout(function(){nm.textContent=p.n;nm.classList.add('on')},900);
 if(L.length>1)t=setTimeout(next,4500)})}
 document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(t)}else if(L.length>1){clearTimeout(t);t=setTimeout(next,800)}});
 next()})();</script>"""
 
 def _tw_bg_html():
-    """Update315: employee pictures, one by one, softly cross-fading behind the Employee login page."""
-    urls = ["/login-team/photo/%s?v=%s" % (p["tok"], p["v"]) for p in _tw_people() if p["v"]]
-    if not urls: return ""
-    return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"></div>' % _html309.escape(json.dumps(urls), quote=True) + TWB_JS
+    """Employee pictures one by one in the background of the Employee login page: each picture fades in on its own (no sliding / moving), then fades into the next."""
+    data = [dict(u="/login-team/photo/%s?v=%s" % (p["tok"], p["v"]), n=p["name"]) for p in _tw_people() if p["v"]]
+    if not data: return ""
+    return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"></div>' % _html309.escape(json.dumps(data, ensure_ascii=False), quote=True) + TWB_JS
 
 _TW_BGRE = re.compile(r'<div class="(?:ltw[ "]|lg")[^>]*>')
-_TW_MARKS = ('<div class="ft">@2026_Mobius365 | LN_Map_AI</div>', '<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>')
 @app.after_request
 def _tw_inject(resp):
-    """Put the team strip immediately ABOVE the footer text '@2026_Mobius365 | LN_Map_AI' of the Employee login page."""
     try:
         if (LOGIN_TEAM_WALL and request.path.rstrip("/") == "/employee/login" and resp.status_code == 200 and (resp.mimetype or "") == "text/html"
                 and not resp.direct_passthrough and session.get("role") != "admin"):
@@ -16969,17 +16927,8 @@ def _tw_inject(resp):
             m = _TW_BGRE.search(body)
             if m:
                 g = _tw_bg_html()
-                if g: body = body[:m.end()] + g + body[m.end():]
-            hits = [i for i in (body.find(m) for m in _TW_MARKS) if i >= 0]
-            if hits:
-                h = _tw_html(); i = min(hits)
-                if h: body = body[:i] + h + body[i:]
-                resp.set_data(body)
-            else:
-                h = _tw_html(True); i = body.rfind("</body>")
-                if h: body = body[:i] + h + body[i:] if i >= 0 else body + h
-                resp.set_data(body)
-    except Exception as ex: print("team strip inject skipped:", repr(ex))
+                if g: resp.set_data(body[:m.end()] + g + body[m.end():])
+    except Exception as ex: print("login background skipped:", repr(ex))
     return resp
 
 threading.Thread(target=_ph_sync_boot, daemon=True).start()

@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update324: NEW "Reports Log" (/employee/reports-log) for Manager, Team Lead and Senior Team Lead only (checked live on every route, 403 otherwise; same visibility rule as Employee Report): Weekly / Monthly / Date-range (or single date) reports with views for Summary, Productivity Log (date-wise and process-wise, read from the Productivity log sheet), Leave, Permission and Attendance, each viewable and downloadable as CSV, plus one "Download all" file; Download CSV buttons added to Employee Report. Employee Bio is now Admin-only: bio data is no longer sent to employee accounts (the Meet The Team popup for employees shows photo, name, role and contact only).
   * Update323: Meet The Team - clicking a photo now opens a clean Employee Bio POPUP (photo, name, job role, contact, About, Roles & responsibilities, Daily activities, Type of work, Skills chips) for every employee account; Admin sees an Edit bio button in the popup (new Admin-only route /admin/team/bio/<id>); SECURITY: the manager-level Employee Details edit page can no longer change bio fields (Admin only, enforced on the server).
   * Update322: Meet The Team - Bio section in each details panel: About (short bio), Roles & responsibilities, Daily activities, Type of work and Skills (shown as chips); new Employees columns Bio / Daily Activities / Skills / Type of Work, maintained by Admin in the personal-details edit form; each block is shown only when filled and is searchable. Update321: Meet The Team - new Description section (roles & responsibilities) in each employee's details panel; new Employees column Description, maintained by Admin (textarea in the Admin personal-details edit form, 'Edit description' link on the Admin Team page); shown only when filled, searchable. Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
   * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
@@ -4873,7 +4874,7 @@ def page(body, title="Productivity Tracker", **ctx):
     except Exception: lead_menu = False
     if lead_menu:
         items = [("/employee/team-logs", "Team Logs"), ("/employee/team-audit", "Audit Log"), ("/employee/people", "Employee Details"), ("/employee/profile", "Personal Details"), ("/employee/leave", "Leave & Permission")]
-        if _rep_level(): items.insert(2, ("/employee/emp-report", "Employee Report"))
+        if _rep_level(): items.insert(2, ("/employee/emp-report", "Employee Report")); items.insert(3, ("/employee/reports-log", "Reports Log"))
     elif session.get("role") == "employee":
         try:      # Admin-controlled: the menu item exists only while Audit Log access is enabled for this employee
             if audit_active(audit_access(session.get("emp_id", ""))): items.append(("/employee/audit", "Audit Log"))
@@ -4888,7 +4889,7 @@ def page(body, title="Productivity Tracker", **ctx):
         except Exception as ex_:
             print("Team Logs menu check failed:", repr(ex_))
         try:
-            if _rep_level(): items.append(("/employee/emp-report", "Employee Report"))
+            if _rep_level(): items.append(("/employee/emp-report", "Employee Report")); items.append(("/employee/reports-log", "Reports Log"))
         except Exception as ex_:
             print("Employee Report menu check failed:", repr(ex_))
         try:      # Admin-controlled: Mahizhchi appears only while it is published AND shared with this employee
@@ -13113,7 +13114,7 @@ def _rep_month_arg():
 
 REP_LIST = """<div class="head"><div><h1>Employee Report</h1>
 <p class="mut">{{label}} &middot; read-only &middot; {{scope}}</p></div></div>
-<form class="grid no-print" method="get"><input type="month" name="month" value="{{month}}"><input name="q" placeholder="Employee ID / name" value="{{q}}"><button class="primary">Show</button><a href="/employee/emp-report">This month</a><button type="button" class="btnl pbtn" onclick="window.print()">&#128438; Print</button></form>
+<form class="grid no-print" method="get"><input type="month" name="month" value="{{month}}"><input name="q" placeholder="Employee ID / name" value="{{q}}"><button class="primary">Show</button><a href="/employee/emp-report">This month</a><button type="button" class="btnl pbtn" onclick="window.print()">&#128438; Print</button><a href="/employee/reports-log/download?view=summary&period=month&month={{month}}&q={{q|urlencode}}">&#11015; Download CSV</a><a href="/employee/reports-log?period=month&month={{month}}">Reports Log</a></form>
 <div class="kpis"><div class="kpi"><span>Employees</span><b>{{rows|length}}</b></div><div class="kpi"><span>Leave days (approved / pending)</span><b>{{tot_la|g}} / {{tot_lp|g}}</b></div><div class="kpi"><span>Permissions (approved / pending)</span><b>{{tot_pa}} / {{tot_pp}}</b></div></div>
 <div class="card"><table><tr><th>Employee ID</th><th>Employee Name</th><th>Designation</th><th>Attendance</th><th>Productivity</th><th>Leave</th><th>Permission</th><th class="no-print">Records</th></tr>
 {% for x in rows %}<tr class="{{ x.sep|sepcls }}"><td><a href="/employee/emp-report/{{x.id|urlencode}}?month={{month}}">{{x.id}}</a></td><td><a href="/employee/emp-report/{{x.id|urlencode}}?month={{month}}"><b>{{x.name}}</b></a>{% if x.sep %} <small class="mut">({{x.sep}})</small>{% endif %}</td><td>{{x.desig or '-'}}</td>
@@ -13127,7 +13128,7 @@ REP_LIST = """<div class="head"><div><h1>Employee Report</h1>
 
 REP_DETAIL = """<div class="head"><div><h1>{{e.name}} &mdash; Employee Report</h1>
 <p class="mut">{{e.id}} &middot; {{e.desig or 'No designation'}} &middot; {{label}} &middot; read-only</p></div><a href="/employee/emp-report?month={{month if month!='all' else ''}}">&larr; Employee Report</a></div>
-<form class="grid no-print" method="get"><input type="month" name="month" value="{{month if month!='all' else ''}}"><button class="primary">Show month</button><a href="?month=all">All time</a><button type="button" class="btnl pbtn" onclick="window.print()">&#128438; Print</button></form>
+<form class="grid no-print" method="get"><input type="month" name="month" value="{{month if month!='all' else ''}}"><button class="primary">Show month</button><a href="?month=all">All time</a><button type="button" class="btnl pbtn" onclick="window.print()">&#128438; Print</button>{% if month!='all' %}<a href="/employee/reports-log/download?view=all&period=month&month={{month}}&emp={{e.id|urlencode}}">&#11015; Download all records (CSV)</a>{% endif %}</form>
 <div class="kpis">
 <div class="kpi"><span>Employee ID</span><b style="font-size:18px">{{e.id}}</b></div><div class="kpi"><span>Employee Name</span><b style="font-size:18px">{{e.name}}</b></div>
 <div class="kpi"><span>Attendance</span><b>{% if k.att is none %}-{% else %}{{k.att}}%{% endif %}</b><small class="mut">Present {{k.present|g}} &middot; Leave {{k.leave|g}} &middot; Absent {{k.absent|g}}{% if k.login_based %} &middot; by login{% endif %}</small></div>
@@ -13240,6 +13241,157 @@ def employee_report_detail(eid):
     pc = plog_ctx(eid, "" if month == "all" else month)
     e = dict(id=eid, name=emp.get("Name", ""), desig=emp.get("Designation", ""))      # never pass the whole Employees row (it holds the password column)
     return page(REP_DETAIL, title=e["name"] + " - Employee Report", e=e, month=month, label=label, k=dict(r, vo=bool(r.get("vo"))), t=t, days=days, pdates=pc["dates"], plines=pc["lines"], lv=lv, pm=pm)
+
+# ---------------------------------------------------------------- Update324: Reports Log (Manager / Team Lead / Senior Team Lead)
+# /employee/reports-log (view) and /employee/reports-log/download (CSV). Same access + visibility rule as Employee Report (_rep_level / _rep_visible_emps):
+# checked on EVERY request, so a typed URL from any other employee returns 403. Data is read live from the Google Sheet (Productivity log / Leave / Permissions / Attendance).
+RL_VIEWS = [("summary", "Summary"), ("productivity", "Productivity Log"), ("process", "Process-wise"), ("leave", "Leave"), ("permission", "Permission"), ("attendance", "Attendance")]
+RL_MAX_DAYS = 366
+
+def _rl_period():
+    a = request.args; today = today_local(); period = a.get("period", "month")
+    if period not in ("week", "month", "range"): period = "month"
+    mon = today - dt.timedelta(days=today.weekday())
+    if period == "week":
+        m = re.match(r"^(\d{4})-W(\d{2})$", a.get("week", "").strip())
+        try: d0 = dt.date.fromisocalendar(int(m.group(1)), int(m.group(2)), 1) if m else mon
+        except ValueError: d0 = mon
+        d1 = d0 + dt.timedelta(days=6)
+    elif period == "range":
+        def pd_(v):
+            try: return dt.date.fromisoformat(_iso_date(v))
+            except Exception: return None
+        f, t = pd_(a.get("from")), pd_(a.get("to"))
+        if f is None and t is None: f = t = today
+        d0, d1 = (f or t), (t or f)
+        if d0 > d1: d0, d1 = d1, d0
+        if (d1 - d0).days >= RL_MAX_DAYS: d1 = d0 + dt.timedelta(days=RL_MAX_DAYS - 1)
+    else:
+        d0, d1 = month_range(a.get("month", "").strip() or today.strftime("%Y-%m"))
+        d1 = (d0.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+    iso = d0.isocalendar()
+    label = ("%s" % d0.strftime("%d %b %Y")) if d0 == d1 else ("%s to %s" % (d0.strftime("%d %b %Y"), d1.strftime("%d %b %Y")))
+    return dict(period=period, d0=d0, d1=d1, end=min(d1, today), label=label, week="%d-W%02d" % (iso[0], iso[1]), month=d0.strftime("%Y-%m"))
+
+def _rl_cell(v):
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"): return "'" + v      # stop spreadsheet formula injection
+    return v
+
+def _rl_emps(level):
+    emps = _rep_visible_emps(level)      # access rule applied BEFORE anything is read or shown
+    q = request.args.get("q", "").strip().lower(); one = request.args.get("emp", "").strip()
+    if one: emps = [e for e in emps if _key(e["Employee ID"]) == _key(one)]
+    if q: emps = [e for e in emps if q in str(e["Employee ID"]).lower() or q in str(e.get("Name", "")).lower()]
+    emps.sort(key=lambda e: (sep_rank(e), str(e.get("Name", "")).lower()))
+    return emps
+
+def _rl_data(level, view, P):
+    """-> (headers, data rows) for one view. Everything comes from the live sheets through the existing helpers."""
+    prefetch("Employees", "Productivity log", "Leave", "Permissions", "Holidays", "Processes", "Attendance")
+    emps = _rl_emps(level); d0, d1, end = P["d0"], P["d1"], P["end"]; ids = {_key(e["Employee ID"]): e for e in emps}
+    nm = lambda e: (str(e["Employee ID"]).strip(), e.get("Name", ""), e.get("Designation", ""))
+    dname = lambda d: (dt.date.fromisoformat(d).strftime("%a") if re.match(r"^\d{4}-\d{2}-\d{2}$", str(d)) else "")
+    out = []
+    if view == "summary":
+        H = ["Employee ID", "Name", "Designation", "Attendance %", "Present", "Leave", "Absent", "Productivity %", "Productive hrs", "Entries", "Missed entries",
+             "Leave approved (days)", "Leave pending (days)", "Leave rejected (days)", "Permission approved", "Permission approved (hrs)", "Permission pending", "Permission rejected"]
+        if end < d0 or not emps: return H, out
+        subs, leaves = load_subs(), rows("Leave"); live = live_leaves(leaves); att = rows("Attendance"); today = today_local()
+        reps = {_key(r["id"]): r for r in report(emps, subs, leaves, d0, end)}
+        by_emp = {}
+        for x in subs: by_emp.setdefault(_key(x["emp_id"]), []).append(x)
+        lv_by = {}
+        for l in leaves: lv_by.setdefault(_key(l["Employee ID"]), []).append(l)
+        end_m = min(end, today - dt.timedelta(days=1))
+        for e in emps:
+            eid = str(e["Employee ID"]).strip(); k = _key(eid); r = reps.get(k, {}); jd = join_date(eid)
+            if r.get("vo"): r = _rep_attendance(e, r, _rep_login_days(k, d0, end, att), live, d0, end)
+            lv, pm = _rep_leave_perm(eid, d0, end); t = _rep_totals(lv, pm); mine = by_emp.get(k, [])
+            ea = max(d0, jd) if jd else d0
+            entries = len({x["date"] for x in mine if not x["off"] and str(ea) <= x["date"] <= str(end)})
+            missed = len(missing_dates(eid, mine, lv_by.get(k, []), d0, end_m)) if (end_m >= d0 and not r.get("vo")) else 0
+            ns = bool(jd and jd > end)
+            out.append([eid, e.get("Name", ""), e.get("Designation", ""), "Not started" if ns else r.get("att", 0), r.get("present", 0), r.get("leave", 0), r.get("absent", 0),
+                        "View only" if r.get("vo") else r.get("pct", 0), r.get("prod", 0), entries, missed, t["lv_a"], t["lv_p"], t["lv_r"], t["pm_a"], t["pm_ah"], t["pm_p"], t["pm_r"]])
+        return H, out
+    if view in ("productivity", "process"):
+        H = (["Employee ID", "Name", "Designation", "Date", "Day", "Processes worked", "Productive hrs", "Non-productive hrs", "Total hrs", "Target count", "Completed count", "Target status", "Productivity %", "Submitted at"]
+             if view == "productivity" else ["Employee ID", "Name", "Designation", "Date", "Day", "Process", "Description", "Hours", "Target count", "Completed count", "Result", "Productivity %"])
+        tph = process_rates() if view == "process" else {}
+        for x in sorted((x for x in load_subs() if _key(x["emp_id"]) in ids and str(d0) <= str(x["date"]) <= str(d1)), key=lambda z: (str(z["date"]), str(z["emp_id"]))):
+            e = ids[_key(x["emp_id"])]
+            if view == "productivity":
+                out.append([*nm(e), x["date"], dname(x["date"]), ", ".join(dict.fromkeys(pp["name"] for pp in x["procs"])), x["prod"], x["non"], x["total"], x["tgt_total"], x["cnt_total"],
+                            x["tgt_state"] or "", ("%s%%" % x["pct"]) if x["pct"] is not None else "not counted", x["subat"]])
+            else:
+                for pp in x["procs"]:
+                    rate = tph.get(pp["name"], 0) or 0; tgt = pp["hour"] * rate; met = bool(rate) and pp["count"] + 1e-9 >= tgt
+                    out.append([*nm(e), x["date"], dname(x["date"]), pp["name"], pp.get("desc", ""), pp["hour"], round(tgt, 2), pp["count"], "Achieved" if met else "Not achieved",
+                                ("%s%%" % pp["pct"]) if pp["pct"] is not None else ""])
+        return H, out
+    if view in ("leave", "permission"):
+        H = (["Employee ID", "Name", "Designation", "Date", "Day", "Type", "Reason", "Status", "Applied at", "Reviewed at", "Reviewed by"] if view == "leave"
+             else ["Employee ID", "Name", "Designation", "Date", "Day", "Hours", "Reason", "Status", "Applied at", "Reviewed at", "Reviewed by"])
+        for e in emps:
+            lv, pm = _rep_leave_perm(e["Employee ID"], d0, d1)
+            for r in sorted(lv if view == "leave" else pm, key=lambda z: z["date"]):
+                out.append([*nm(e), r["date"], r["day"], r["dtype"] if view == "leave" else r["hours"], r["reason"], r["status"], r["applied"], r["reviewed"], r["by"]])
+        return H, out
+    H = ["Employee ID", "Name", "Designation", "Date", "Day", "Login time", "Logout time", "Duration"]
+    for a in sorted((a for a in rows("Attendance") if _key(a.get("Employee ID", "")) in ids), key=lambda z: (_iso_date(z.get("Date")), str(z.get("Login time", "")))):
+        d = _iso_date(a.get("Date"))
+        if d and str(d0) <= d <= str(d1): out.append([*nm(ids[_key(a.get("Employee ID", ""))]), d, dname(d), a.get("Login time", ""), a.get("Logout time", ""), a.get("Duration", "")])
+    return H, out
+
+RL_PAGE = """<div class="head"><div><h1>Reports Log</h1><p class="mut">{{P.label}} &middot; read-only &middot; {{scope}}</p></div></div>
+<form class="grid no-print" method="get" id="rl-f">
+<select name="period" id="rl-p"><option value="week" {{'selected' if P.period=='week'}}>Weekly</option><option value="month" {{'selected' if P.period=='month'}}>Monthly</option><option value="range" {{'selected' if P.period=='range'}}>Date / date range</option></select>
+<input type="week" name="week" id="rl-w" value="{{P.week}}"><input type="month" name="month" id="rl-m" value="{{P.month}}">
+<input type="date" name="from" id="rl-a" value="{{P.d0}}" title="From date"><input type="date" name="to" id="rl-b" value="{{P.d1}}" title="To date (same as From for a single date)">
+<input name="q" placeholder="Employee ID / name" value="{{q}}"><input type="hidden" name="view" value="{{view}}"><button class="primary">Show</button>
+<a href="/employee/reports-log?period=week&view={{view}}">This week</a><a href="/employee/reports-log?period=month&view={{view}}">This month</a></form>
+<div class="tabs no-print">{% for k, l in views %}<a href="?{{qs}}&view={{k}}" class="{{'on' if k==view else ''}}">{{l}}</a>{% endfor %}</div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">{{vlabel}} <small class="mut">({{n}} row{{'' if n==1 else 's'}})</small></h2>
+<span class="no-print"><a class="btnl" href="/employee/reports-log/download?{{qs}}&view={{view}}">&#11015; Download this view (CSV)</a> <a class="btnl" href="/employee/reports-log/download?{{qs}}&view=all">&#11015; Download all (CSV)</a> <button type="button" class="btnl pbtn" onclick="window.print()">&#128438; Print</button></span></div>
+<div style="overflow-x:auto"><table><tr>{% for h in H %}<th>{{h}}</th>{% endfor %}</tr>
+{% for r in data %}<tr>{% for c in r %}<td>{% if loop.first %}<a href="/employee/emp-report/{{c|urlencode}}?month={{P.month}}">{{c}}</a>{% else %}{{c}}{% endif %}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{H|length}}">No records for this period.</td></tr>{% endfor %}</table></div>
+{% if more %}<p class="mut">Showing the first {{data|length}} rows - download the CSV for everything.</p>{% endif %}</div>
+<p class="mut">Figures use the same rules as the Admin Overview and Employee Report. Data is read from the connected Google Sheet. Future dates are not counted. A date range is limited to 366 days.</p>
+<script>(function(){var p=document.getElementById('rl-p');function u(){var v=p.value;document.getElementById('rl-w').style.display=v==='week'?'':'none';document.getElementById('rl-m').style.display=v==='month'?'':'none';document.getElementById('rl-a').style.display=document.getElementById('rl-b').style.display=v==='range'?'':'none'}p.addEventListener('change',u);u()})();</script>"""
+
+def _rl_qs(P):
+    a = {"period": P["period"], "week": P["week"], "month": P["month"], "from": str(P["d0"]), "to": str(P["d1"])}
+    for k in ("q", "emp"):
+        if request.args.get(k): a[k] = request.args.get(k)
+    return urllib.parse.urlencode(a)
+
+@app.route("/employee/reports-log")
+@need("employee")
+@rep_need
+def employee_reports_log():
+    level = _rep_level(); P = _rl_period()
+    view = request.args.get("view", "summary")
+    if view not in dict(RL_VIEWS): view = "summary"
+    H, data = _rl_data(level, view, P); n = len(data)
+    scope = "Managers see Team Leads, Senior Team Leads and employees" if level == "manager" else "Team Leads / Senior Team Leads see employees (Manager data is not shown here)"
+    return page(RL_PAGE, title="Reports Log", P=P, q=request.args.get("q", ""), view=view, views=RL_VIEWS, vlabel=dict(RL_VIEWS)[view], qs=_rl_qs(P), H=H, data=data[:1000], n=n, more=n > 1000, scope=scope)
+
+@app.route("/employee/reports-log/download")
+@need("employee")
+@rep_need
+def employee_reports_log_download():
+    level = _rep_level(); P = _rl_period(); view = request.args.get("view", "summary")
+    if view != "all" and view not in dict(RL_VIEWS): view = "summary"
+    buf = io.StringIO(); w = csv.writer(buf)
+    for v, lab in (RL_VIEWS if view == "all" else [(view, dict(RL_VIEWS)[view])]):
+        H, data = _rl_data(level, v, P)
+        if view == "all": w.writerow([lab + " - " + P["label"]])
+        w.writerow(H)
+        for r in data: w.writerow([_rl_cell(c) for c in r])
+        if view == "all": w.writerow([])
+    fname = "reports_log_%s_%s_to_%s" % (view, P["d0"], P["d1"])
+    return Response("\ufeff" + buf.getvalue(), mimetype="text/csv", headers={"Content-Disposition": 'attachment; filename="%s.csv"' % fname, "Cache-Control": "no-store"})
 
 @app.route("/employee/team-logs")
 @need("employee")
@@ -16856,7 +17008,7 @@ document.getElementById('tmo-ct').textContent=[A('data-m'),A('data-ph'),A('data-
 var bo=document.getElementById('tmo-b');bo.textContent='';bo.hidden=false;var any=false;
 [['About','data-bio'],['Job role',''],['Roles & responsibilities','data-desc'],['Daily activities','data-act'],['Type of work','data-wk'],['Skills','data-sk']].forEach(function(x){var v=x[1]?A(x[1]):A('data-d');if(!v)return;if(x[1])any=true;var q=document.createElement('section'),h=document.createElement('small');h.textContent=x[0];q.appendChild(h);
 if(x[1]==='data-sk'){var c=document.createElement('div');c.className='tmo-ch';v.split(/[,;\n|]+/).forEach(function(s){s=s.trim();if(!s)return;var e=document.createElement('span');e.textContent=s;c.appendChild(e)});q.appendChild(c)}else{var p=document.createElement('p');p.textContent=v;q.appendChild(p)}bo.appendChild(q)});
-if(!any){var em=document.createElement('div');em.className='tmo-em';em.textContent='No bio has been added for this employee yet.';bo.appendChild(em)}
+if(!any&&{{is_admin|tojson}}){var em=document.createElement('div');em.className='tmo-em';em.textContent='No bio has been added for this employee yet.';bo.appendChild(em)}
 var fm=document.getElementById('tmo-fm');if(fm){fm.hidden=true;document.getElementById('tmo-ad').hidden=false;fm.action='/admin/team/bio/'+encodeURIComponent(A('data-id'));
 [['Bio','data-bio'],['Description','data-desc'],['Daily Activities','data-act'],['Type of Work','data-wk'],['Skills','data-sk']].forEach(function(f){fm.elements[f[0]].value=A(f[1])})}
 M.classList.add('on');document.body.style.overflow='hidden'}
@@ -16871,7 +17023,7 @@ q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();g.query
 def _bf(e, k, n):
     return str(e.get(k, "") or "").strip()[:n]
 
-def _team_people(base, active_only=False):
+def _team_people(base, active_only=False, show_bio=True):
     prefetch("Employees")
     people = []
     for e in rows("Employees"):
@@ -16885,6 +17037,7 @@ def _team_people(base, active_only=False):
         d = dict(eid=eid, name=str(e.get("Name", "") or eid).strip(), desig=str(e.get("Designation", "") or "").strip(),
                  mail=str(e.get("Office Email ID", "") or e.get("Email", "") or "").strip(), phone=str(e.get("Phone Number", "") or "").strip(),
                  desc=_bf(e, "Description", 800), bio=_bf(e, "Bio", 400), act=_bf(e, "Daily Activities", 600), sk=_bf(e, "Skills", 400), wk=_bf(e, "Type of Work", 400), photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e))
+        if not show_bio: d.update(desc="", bio="", act="", sk="", wk="")      # Update324: Employee Bio is Admin-only - never sent to employee accounts
         for k, f in (("ig", "Instagram"), ("fb", "Facebook"), ("li", "LinkedIn"), ("x", "Twitter (X)"), ("web", "Website")):
             u = social_clean(f, e.get(f, ""))
             d[k] = u if re.match(r"^https?://", u, re.I) else ""
@@ -16900,7 +17053,7 @@ def admin_team():
 @app.route("/employee/team")
 @need("employee")
 def employee_team():
-    return page(TEAM_PAGE, title="Meet The Team", people=_team_people("/employee/team/photo/", True), is_admin=False, sel="", opn=False)
+    return page(TEAM_PAGE, title="Meet The Team", people=_team_people("/employee/team/photo/", True, show_bio=False), is_admin=False, sel="", opn=False)
 
 @app.route("/admin/team/bio/<eid>", methods=["POST"])
 @need("admin")

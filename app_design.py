@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update323: Meet The Team - clicking a photo now opens a clean Employee Bio POPUP (photo, name, job role, contact, About, Roles & responsibilities, Daily activities, Type of work, Skills chips) for every employee account; Admin sees an Edit bio button in the popup (new Admin-only route /admin/team/bio/<id>); SECURITY: the manager-level Employee Details edit page can no longer change bio fields (Admin only, enforced on the server).
   * Update322: Meet The Team - Bio section in each details panel: About (short bio), Roles & responsibilities, Daily activities, Type of work and Skills (shown as chips); new Employees columns Bio / Daily Activities / Skills / Type of Work, maintained by Admin in the personal-details edit form; each block is shown only when filled and is searchable. Update321: Meet The Team - new Description section (roles & responsibilities) in each employee's details panel; new Employees column Description, maintained by Admin (textarea in the Admin personal-details edit form, 'Edit description' link on the Admin Team page); shown only when filled, searchable. Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
   * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
   * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
@@ -247,6 +248,7 @@ EDITABLE_PERSONAL = [f for f in PERSONAL_FIELDS if f != "Office Email ID"]
 # Address Line_2 (flat / landmark / area) is genuinely optional, so a blank one must not make a profile
 # "incomplete". Everything else the employee can edit is required.
 SOCIAL_FIELDS = ["Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website"]
+BIO_FIELDS = ["Bio", "Description", "Daily Activities", "Type of Work", "Skills"]      # Update323: Admin-only
 OPTIONAL_PERSONAL = {"Address Line_2", "Profile Name", "Description", "Bio", "Daily Activities", "Skills", "Type of Work"} | set(SOCIAL_FIELDS)
 REQUIRED_PERSONAL = [f for f in EDITABLE_PERSONAL if f not in OPTIONAL_PERSONAL]
 # Gender is admin-only: employees never see or submit it on their own Personal details page,
@@ -12907,8 +12909,9 @@ def employee_people_edit(row):
     emp = next((e for e in rows("Employees") if e["_row"] == row), None)
     if not emp: abort(404)
     if request.method == "POST":
-        changes = {f: request.form.get(f, "").strip() for f in EDITABLE_PERSONAL}
-        lines = [field_change(f.replace("_", " "), emp.get(f, ""), changes[f]) for f in EDITABLE_PERSONAL if changes[f] != str(emp.get(f, "") or "").strip()]
+        _pf = [f for f in EDITABLE_PERSONAL if f not in BIO_FIELDS]      # Update323: bio fields are Admin-only
+        changes = {f: request.form.get(f, "").strip() for f in _pf}
+        lines = [field_change(f.replace("_", " "), emp.get(f, ""), changes[f]) for f in _pf if changes[f] != str(emp.get(f, "") or "").strip()]
         ok = save_employee_row(row, emp["Employee ID"], changes)
         if ok:
             if lines: log_change(SEC_PERSONAL, "Updated", "Edited %s (%s): %s" % (emp["Name"], emp["Employee ID"], "; ".join(lines)))
@@ -12916,7 +12919,7 @@ def employee_people_edit(row):
         else:
             flash("Could not save - the employee list changed. Please reopen and try again.")
         return redirect("/employee/people")
-    return page(PEOPLE_EDIT, title="Personal details", emp=emp, fields=EDITABLE_PERSONAL)
+    return page(PEOPLE_EDIT, title="Personal details", emp=emp, fields=[f for f in EDITABLE_PERSONAL if f not in BIO_FIELDS])
 
 def plog_user():
     """Update237: Associate Manager / Team Lead / Senior Team Lead (live Designation) get the new Team Logs - Productivity Log."""
@@ -16781,6 +16784,17 @@ TEAM_PAGE = r"""<style>
 .tm-p b{display:block;margin-top:12px;font-size:14px;color:#7b7b7b;font-weight:700}.tm-p small{display:block;font-size:13px;color:#8d8d8d;margin-top:2px}
 .tm-e{grid-column:1/-1;text-align:center;color:#8d8d8d;padding:30px 0}
 @media(max-width:860px){.tm{grid-template-columns:1fr}.tm-r{padding:20px 16px 26px}.tm-big{flex-basis:150px;width:150px;height:150px;min-width:150px;font-size:46px}.tm-big img{width:150px;height:150px}.tm-s{width:100%}.tm-hd{flex-direction:column-reverse;align-items:stretch}.tm-t{text-align:right}}
+.tmo{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:#0f172a99;backdrop-filter:blur(3px)}.tmo.on{display:flex}
+.tmo-c{position:relative;width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;background:#fff;box-shadow:0 30px 70px -20px #000a;font-family:Poppins,system-ui,"Segoe UI",sans-serif;color:#1f2937}
+.tmo-x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff33;color:#fff;font-size:20px;line-height:1;cursor:pointer}.tmo-x:hover{background:#ffffff66}
+.tmo-h{display:flex;gap:20px;align-items:center;padding:26px 30px;color:#fff;background:linear-gradient(135deg,#b4527a 0%,#7d4a9e 50%,#2b3fa1 100%)}
+.tmo-ph{flex:0 0 110px;width:110px;height:110px;border-radius:50%;overflow:hidden;border:4px solid #fff;background:#ffffff26;display:grid;place-items:center;font-size:36px;font-weight:600}.tmo-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tmo-h h3{margin:0 0 4px;font-size:22px;color:#fff}.tmo-rl{font-size:15px;font-weight:600;opacity:.95}.tmo-id{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#ffffff2e;font-size:12px;font-weight:600}.tmo-ct{margin-top:8px;font-size:12.5px;opacity:.92;word-break:break-word}
+.tmo-b{padding:20px 30px 26px;display:grid;gap:12px}.tmo-b section{padding:12px 16px;border-radius:12px;background:#f5f6fc;border-left:4px solid #7d4a9e}.tmo-b small{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#6b4a9e;margin-bottom:4px}.tmo-b p{margin:0;font-size:14px;line-height:1.6;white-space:pre-line}
+.tmo-ch{display:flex;flex-wrap:wrap;gap:6px}.tmo-ch span{padding:3px 12px;border-radius:999px;background:#e8e4f7;color:#4a2f86;font-size:12.5px;font-weight:600}.tmo-em{text-align:center;color:#8d8d8d;padding:18px 0}
+.tmo-ad{display:flex;justify-content:flex-end;padding:0 30px 22px}.tmo-ad button,.tmo-fm button{cursor:pointer;border:0;border-radius:9px;padding:9px 18px;font:600 13px Poppins,system-ui,sans-serif;background:#4a4aa8;color:#fff}.tmo-fm .cn{background:#e5e7eb;color:#374151}
+.tmo-fm{padding:20px 30px 26px;display:grid;gap:10px}.tmo-fm[hidden],.tmo-b[hidden],.tmo-ad[hidden]{display:none}.tmo-fm label{font-size:12px;font-weight:700;color:#4b5563}.tmo-fm textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px;resize:vertical}.tmo-fm .bt{display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:560px){.tmo-h{flex-direction:column;text-align:center;padding:24px 18px}.tmo-b,.tmo-fm{padding-left:16px;padding-right:16px}.tmo-ad{padding:0 16px 18px}}
 </style>
 <div class="head"><div><h1>{{ 'Team' if is_admin else 'Meet The Team' }}</h1><p class="mut">All employees with their profile pictures. Click a picture to see that employee's details.{% if is_admin %} Admin only.{% endif %}</p></div></div>
 <div class="tm">
@@ -16797,6 +16811,18 @@ TEAM_PAGE = r"""<style>
 <div class="tm-g" id="tm-g">{% for p in people %}<button type="button" class="tm-p{{' sepd' if p.sep else ''}}" data-id="{{p.eid|e}}" data-n="{{p.name|e}}" data-d="{{p.desig|e}}" data-m="{{p.mail|e}}" data-ph="{{p.phone|e}}" data-st="{{p.sep|e}}" data-desc="{{p.desc|e}}" data-bio="{{p.bio|e}}" data-act="{{p.act|e}}" data-sk="{{p.sk|e}}" data-wk="{{p.wk|e}}" data-ig="{{p.ig|e}}" data-fb="{{p.fb|e}}" data-li="{{p.li|e}}" data-x="{{p.x|e}}" data-web="{{p.web|e}}" data-img="{{p.photo|e}}" data-s="{{(p.name ~ ' ' ~ p.desig ~ ' ' ~ p.eid ~ ' ' ~ p.sep ~ ' ' ~ p.desc ~ ' ' ~ p.bio ~ ' ' ~ p.sk ~ ' ' ~ p.wk)|lower|e}}" aria-label="{{p.name|e}} - details">
 <span class="rg"><span>{% if p.photo %}<img src="{{p.photo|e}}" alt="" loading="lazy">{% else %}{{p.ini}}{% endif %}</span></span><b>{{p.name}}</b><span class="tm-ci">{{p.eid}}</span>{% if p.desig %}<small>{{p.desig}}</small>{% endif %}{% if p.sep %}<span class="tm-bd {{'res' if p.sep=='Resigned' else 'ncns'}}">{{p.sep}}</span>{% endif %}</button>
 {% else %}<div class="tm-e">No employees found.</div>{% endfor %}</div></div></div>
+<div class="tmo" id="tmo" role="dialog" aria-modal="true" aria-labelledby="tmo-n"><div class="tmo-c"><button type="button" class="tmo-x" id="tmo-x" aria-label="Close">&times;</button>
+<div class="tmo-h"><div class="tmo-ph" id="tmo-ph"></div><div><h3 id="tmo-n"></h3><div class="tmo-rl" id="tmo-rl"></div><div class="tmo-id" id="tmo-id"></div><div class="tmo-ct" id="tmo-ct"></div></div></div>
+<div class="tmo-b" id="tmo-b"></div>
+{% if is_admin %}<div class="tmo-ad" id="tmo-ad"><button type="button" id="tmo-eb">Edit bio</button></div>
+<form class="tmo-fm" id="tmo-fm" method="post" hidden>
+<label>Short bio (what the employee does)<textarea name="Bio" rows="3" maxlength="400"></textarea></label>
+<label>Roles &amp; responsibilities<textarea name="Description" rows="4" maxlength="800"></textarea></label>
+<label>Daily activities<textarea name="Daily Activities" rows="3" maxlength="600"></textarea></label>
+<label>Type of work handled<textarea name="Type of Work" rows="3" maxlength="400"></textarea></label>
+<label>Skills (comma separated)<textarea name="Skills" rows="2" maxlength="400"></textarea></label>
+<div class="bt"><button type="button" class="cn" id="tmo-cn">Cancel</button><button type="submit">Save bio</button></div></form>{% endif %}
+</div></div>
 <script>(function(){var g=document.getElementById('tm-g'),q=document.getElementById('tm-q'),L=document.getElementById('tm-l');if(!g)return;
 function set(b){g.querySelectorAll('.tm-p.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
 var i=document.getElementById('tm-i'),im=b.getAttribute('data-img');i.textContent='';if(im){var t=document.createElement('img');t.src=im;t.alt='';i.appendChild(t)}else{i.textContent=b.querySelector('.rg span').textContent.trim()}
@@ -16820,10 +16846,26 @@ if(x[1]==='data-sk'){var c=document.createElement('div');c.className='tm-ch';v.s
 document.getElementById('tm-x').hidden=!(A('data-m')||A('data-ph')||A('data-st'));document.getElementById('tm-h').hidden=true;
 var ad=document.getElementById('tm-adm');if(ad){var u='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'/photo';document.getElementById('tm-fu').action=u;document.getElementById('tm-fr').action=u;document.getElementById('tm-ed').href='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'?tab=personal';
 var hp=!!A('data-img');document.getElementById('tm-fr').hidden=!hp;document.getElementById('tm-ul').firstChild.nodeValue=hp?'Replace picture':'Upload picture';ad.hidden=false}
-if(matchMedia('(max-width:860px)').matches)L.scrollIntoView({behavior:'smooth',block:'start'})}
-g.addEventListener('click',function(e){var b=e.target.closest('.tm-p');if(b)set(b)});
+}
+var M=document.getElementById('tmo'),cur=null;
+function openM(b){cur=b;function A(k){return b.getAttribute(k)||''}
+var ph=document.getElementById('tmo-ph');ph.textContent='';var im=A('data-img');if(im){var t=document.createElement('img');t.src=im;t.alt='';ph.appendChild(t)}else{ph.textContent=b.querySelector('.rg span').textContent.trim()}
+document.getElementById('tmo-n').textContent=A('data-n');document.getElementById('tmo-rl').textContent=A('data-d');
+var id=document.getElementById('tmo-id');id.textContent='EMP_ID: '+A('data-id');
+document.getElementById('tmo-ct').textContent=[A('data-m'),A('data-ph'),A('data-st')].filter(Boolean).join('  |  ');
+var bo=document.getElementById('tmo-b');bo.textContent='';bo.hidden=false;var any=false;
+[['About','data-bio'],['Job role',''],['Roles & responsibilities','data-desc'],['Daily activities','data-act'],['Type of work','data-wk'],['Skills','data-sk']].forEach(function(x){var v=x[1]?A(x[1]):A('data-d');if(!v)return;if(x[1])any=true;var q=document.createElement('section'),h=document.createElement('small');h.textContent=x[0];q.appendChild(h);
+if(x[1]==='data-sk'){var c=document.createElement('div');c.className='tmo-ch';v.split(/[,;\n|]+/).forEach(function(s){s=s.trim();if(!s)return;var e=document.createElement('span');e.textContent=s;c.appendChild(e)});q.appendChild(c)}else{var p=document.createElement('p');p.textContent=v;q.appendChild(p)}bo.appendChild(q)});
+if(!any){var em=document.createElement('div');em.className='tmo-em';em.textContent='No bio has been added for this employee yet.';bo.appendChild(em)}
+var fm=document.getElementById('tmo-fm');if(fm){fm.hidden=true;document.getElementById('tmo-ad').hidden=false;fm.action='/admin/team/bio/'+encodeURIComponent(A('data-id'));
+[['Bio','data-bio'],['Description','data-desc'],['Daily Activities','data-act'],['Type of Work','data-wk'],['Skills','data-sk']].forEach(function(f){fm.elements[f[0]].value=A(f[1])})}
+M.classList.add('on');document.body.style.overflow='hidden'}
+function closeM(){M.classList.remove('on');document.body.style.overflow=''}
+document.getElementById('tmo-x').addEventListener('click',closeM);M.addEventListener('click',function(e){if(e.target===M)closeM()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeM()});
+var eb=document.getElementById('tmo-eb');if(eb){eb.addEventListener('click',function(){document.getElementById('tmo-b').hidden=true;document.getElementById('tmo-ad').hidden=true;document.getElementById('tmo-fm').hidden=false});document.getElementById('tmo-cn').addEventListener('click',function(){openM(cur)})}
+g.addEventListener('click',function(e){var b=e.target.closest('.tm-p');if(b){set(b);openM(b)}});
 var fi=document.getElementById('tm-file');if(fi)fi.addEventListener('change',function(){var f=fi.files[0];if(!f)return;if(f.size>4*1024*1024){alert('The picture is larger than 4 MB.');fi.value='';return}if(!/^image\/(jpeg|png|webp)$/.test(f.type)){alert('Only JPG, PNG or WebP pictures are accepted.');fi.value='';return}document.getElementById('tm-fu').submit()});
-var sel={{sel|tojson}};if(sel){var c=g.querySelectorAll('.tm-p');for(var i=0;i<c.length;i++){if(c[i].getAttribute('data-id')===sel){set(c[i]);break}}}
+var sel={{sel|tojson}};if(sel){var c=g.querySelectorAll('.tm-p');for(var i=0;i<c.length;i++){if(c[i].getAttribute('data-id')===sel){set(c[i]);if({{opn|tojson}})openM(c[i]);break}}}
 q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();g.querySelectorAll('.tm-p').forEach(function(b){b.style.display=(!v||b.getAttribute('data-s').indexOf(v)>=0)?'':'none'})});})();</script>"""
 
 def _bf(e, k, n):
@@ -16853,12 +16895,22 @@ def _team_people(base, active_only=False):
 @app.route("/admin/team")
 @need("admin")
 def admin_team():
-    return page(TEAM_PAGE, title="Team", people=_team_people("/admin/team/photo/"), is_admin=True, sel=request.args.get("sel", ""))
+    return page(TEAM_PAGE, title="Team", people=_team_people("/admin/team/photo/"), is_admin=True, sel=request.args.get("sel", ""), opn=request.args.get("open") == "1")
 
 @app.route("/employee/team")
 @need("employee")
 def employee_team():
-    return page(TEAM_PAGE, title="Meet The Team", people=_team_people("/employee/team/photo/", True), is_admin=False, sel="")
+    return page(TEAM_PAGE, title="Meet The Team", people=_team_people("/employee/team/photo/", True), is_admin=False, sel="", opn=False)
+
+@app.route("/admin/team/bio/<eid>", methods=["POST"])
+@need("admin")
+def admin_team_bio(eid):
+    """Update323: ONLY the Admin can add / edit employee bios (popup form on the Team page)."""
+    emp = emp_or_404(eid); eid = str(emp["Employee ID"])
+    changes = {f: request.form.get(f, "") for f in BIO_FIELDS}
+    ok = save_employee_row(emp["_row"], eid, changes)
+    flash("Bio saved for %s." % emp.get("Name", eid) if ok else "Could not save - please reload the page and try again.")
+    return redirect("/admin/team?sel=%s&open=1" % urllib.parse.quote(eid, safe=""))
 
 @app.route("/employee/team/photo/<eid>")
 @need("employee")

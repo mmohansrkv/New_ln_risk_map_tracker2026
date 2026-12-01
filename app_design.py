@@ -1,5 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
-  * Update321: Meet The Team - new Description section (roles & responsibilities) in each employee's details panel; new Employees column Description, maintained by Admin (textarea in the Admin personal-details edit form, 'Edit description' link on the Admin Team page); shown only when filled, searchable. Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
+  * Update322: Meet The Team - Bio section in each details panel: About (short bio), Roles & responsibilities, Daily activities, Type of work and Skills (shown as chips); new Employees columns Bio / Daily Activities / Skills / Type of Work, maintained by Admin in the personal-details edit form; each block is shown only when filled and is searchable. Update321: Meet The Team - new Description section (roles & responsibilities) in each employee's details panel; new Employees column Description, maintained by Admin (textarea in the Admin personal-details edit form, 'Edit description' link on the Admin Team page); shown only when filled, searchable. Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
   * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
   * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
   * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
@@ -181,7 +181,8 @@ HEADERS = {
                   "Address Line_1", "Address Line_2", "City", "PIN", "Phone Number",
                   "Emergency no", "Personal Email ID", "Office Email ID", "Designation", "Profile updated at", "Gender",
                   "Account locked", "Joining date", "Profile Name", "Separation status", "Relieving date",
-                  "Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website", "Description"],
+                  "Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website", "Description",
+                  "Bio", "Daily Activities", "Skills", "Type of Work"],
     "Processes": ["Process name", "Target hours", "Target 100%", "Target count / hour", "Target count / 8 hrs"],
     "Productivity log": ["Submission ID", "Date", "Band", "Employee ID", "Employee name",
                          "Type", "Process / Description", "Hour", "Count", "Target Count", "Productivity %",
@@ -239,17 +240,18 @@ HEADERS = {
 }
 PERSONAL_FIELDS = ["Gender", "Address Line_1", "Address Line_2", "City", "PIN", "Phone Number",
                     "Emergency no", "Personal Email ID", "Office Email ID", "Profile Name",
-                    "Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website", "Description"]
+                    "Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website", "Description",
+                    "Bio", "Daily Activities", "Skills", "Type of Work"]
 # Office Email ID is not typed by anyone: it always mirrors the employee's login Email.
 EDITABLE_PERSONAL = [f for f in PERSONAL_FIELDS if f != "Office Email ID"]
 # Address Line_2 (flat / landmark / area) is genuinely optional, so a blank one must not make a profile
 # "incomplete". Everything else the employee can edit is required.
 SOCIAL_FIELDS = ["Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website"]
-OPTIONAL_PERSONAL = {"Address Line_2", "Profile Name", "Description"} | set(SOCIAL_FIELDS)
+OPTIONAL_PERSONAL = {"Address Line_2", "Profile Name", "Description", "Bio", "Daily Activities", "Skills", "Type of Work"} | set(SOCIAL_FIELDS)
 REQUIRED_PERSONAL = [f for f in EDITABLE_PERSONAL if f not in OPTIONAL_PERSONAL]
 # Gender is admin-only: employees never see or submit it on their own Personal details page,
 # so it must not appear as an editable/required field there.
-EMP_EDITABLE_PERSONAL = [f for f in EDITABLE_PERSONAL if f not in ("Gender", "Description")]      # Gender and Description (roles & responsibilities) are maintained by Admin only
+EMP_EDITABLE_PERSONAL = [f for f in EDITABLE_PERSONAL if f not in ("Gender", "Description", "Bio", "Daily Activities", "Skills", "Type of Work")]      # Gender and Description (roles & responsibilities) are maintained by Admin only
 EMP_REQUIRED_PERSONAL = [f for f in REQUIRED_PERSONAL if f != "Gender"]
 
 def missing_personal(emp_row):
@@ -10150,7 +10152,7 @@ PERSONAL_EDIT = """<div class="card"><h2>Edit personal details</h2>
 <form method="post" class="grid">
 <label>Emp ID<input value="{{emp['Employee ID']}}" readonly></label>
 <label>Name<input value="{{emp['Name']}}" readonly></label>
-{% for f in fields %}{% if f=='Gender' %}<label>Gender<select name="Gender"><option value="">Select</option>{% for g in ['Male','Female'] %}<option {{'selected' if (emp.get('Gender') or '')|lower==g|lower else ''}}>{{g}}</option>{% endfor %}</select></label>{% elif f=='Description' %}<label>Description - roles &amp; responsibilities (shown in Meet The Team)<textarea name="Description" rows="5" maxlength="800" placeholder="What this person does, their role and responsibilities" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;resize:vertical">{{emp[f]}}</textarea></label>{% else %}<label>{{f}}<input {% if f.endswith('Email ID') %}type="email" {% endif %}name="{{f}}" value="{{emp[f]}}"></label>{% endif %}{% endfor %}
+{% for f in fields %}{% if f=='Gender' %}<label>Gender<select name="Gender"><option value="">Select</option>{% for g in ['Male','Female'] %}<option {{'selected' if (emp.get('Gender') or '')|lower==g|lower else ''}}>{{g}}</option>{% endfor %}</select></label>{% elif f in ['Description','Bio','Daily Activities','Skills','Type of Work'] %}<label>{{ {'Description':'Roles &amp; responsibilities','Bio':'Short bio','Daily Activities':'Daily activities','Skills':'Skills (comma separated)','Type of Work':'Type of work handled'}[f]|safe }} (shown in Meet The Team)<textarea name="{{f}}" rows="{{ 5 if f=='Description' else 3 }}" maxlength="{{ 800 if f=='Description' else (600 if f=='Daily Activities' else 400) }}" placeholder="{{ {'Description':'Role and key responsibilities','Bio':'A short introduction: who they are and what they do','Daily Activities':'What a normal day looks like','Skills':'e.g. Data entry, Excel, Web research','Type of Work':'The kind of work handled'}[f] }}" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;resize:vertical">{{emp[f]}}</textarea></label>{% else %}<label>{{f}}<input {% if f.endswith('Email ID') %}type="email" {% endif %}name="{{f}}" value="{{emp[f]}}"></label>{% endif %}{% endfor %}
 <label>Office Email ID<input value="{{emp['Email']}}" readonly></label>
 <button class="primary sm">Save</button> <button type="button" class="back sm" onclick="if(history.length>1)history.back();else location.href='/admin/personal'">Back</button></form>
 <p class="mut">Office Email ID is linked to the employee's login email. To change it, edit the Email on the Employees page.</p></div>"""
@@ -10552,7 +10554,7 @@ def save_employee_row(row, emp_id, changes):
     for k, v in changes.items():
         if k == "Profile Name": v = re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f<>]", " ", str(v))).strip()[:40]
         if k in SOCIAL_FIELDS: v = social_clean(k, v)
-        if k == "Description": v = re.sub(r"\n{3,}", "\n\n", re.sub(r"[\x00-\x09\x0b-\x1f\x7f]", "", str(v).replace("\r\n", "\n").replace("\r", "\n"))).strip()[:800]
+        if k in ("Description", "Bio", "Daily Activities", "Skills", "Type of Work"): v = re.sub(r"\n{3,}", "\n\n", re.sub(r"[\x00-\x09\x0b-\x1f\x7f]", "", str(v).replace("\r\n", "\n").replace("\r", "\n"))).strip()[:{"Description": 800, "Daily Activities": 600}.get(k, 400)]
         cur[heads.index(k)] = v
     cur[heads.index("Office Email ID")] = cur[heads.index("Email")]      # always mirrors the login email
     cur[heads.index("Profile updated at")] = now_local().strftime("%Y-%m-%d %H:%M:%S")
@@ -12883,7 +12885,7 @@ PEOPLE_EDIT = """<div class="card"><h2>Personal details &mdash; {{emp['Name']}}<
 <label>Emp ID<input value="{{emp['Employee ID']}}" readonly></label>
 <label>Name<input value="{{emp['Name']}}" readonly></label>
 <label>Designation<input value="{{emp['Designation']}}" readonly></label>
-{% for f in fields %}{% if f=='Gender' %}<label>Gender<select name="Gender"><option value="">Select</option>{% for g in ['Male','Female'] %}<option {{'selected' if (emp.get('Gender') or '')|lower==g|lower else ''}}>{{g}}</option>{% endfor %}</select></label>{% elif f=='Description' %}<label>Description - roles &amp; responsibilities (shown in Meet The Team)<textarea name="Description" rows="5" maxlength="800" placeholder="What this person does, their role and responsibilities" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;resize:vertical">{{emp[f]}}</textarea></label>{% else %}<label>{{f}}<input {% if f.endswith('Email ID') %}type="email" {% endif %}name="{{f}}" value="{{emp[f]}}"></label>{% endif %}{% endfor %}
+{% for f in fields %}{% if f=='Gender' %}<label>Gender<select name="Gender"><option value="">Select</option>{% for g in ['Male','Female'] %}<option {{'selected' if (emp.get('Gender') or '')|lower==g|lower else ''}}>{{g}}</option>{% endfor %}</select></label>{% elif f in ['Description','Bio','Daily Activities','Skills','Type of Work'] %}<label>{{ {'Description':'Roles &amp; responsibilities','Bio':'Short bio','Daily Activities':'Daily activities','Skills':'Skills (comma separated)','Type of Work':'Type of work handled'}[f]|safe }} (shown in Meet The Team)<textarea name="{{f}}" rows="{{ 5 if f=='Description' else 3 }}" maxlength="{{ 800 if f=='Description' else (600 if f=='Daily Activities' else 400) }}" placeholder="{{ {'Description':'Role and key responsibilities','Bio':'A short introduction: who they are and what they do','Daily Activities':'What a normal day looks like','Skills':'e.g. Data entry, Excel, Web research','Type of Work':'The kind of work handled'}[f] }}" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;resize:vertical">{{emp[f]}}</textarea></label>{% else %}<label>{{f}}<input {% if f.endswith('Email ID') %}type="email" {% endif %}name="{{f}}" value="{{emp[f]}}"></label>{% endif %}{% endfor %}
 <label>Office Email ID<input value="{{emp['Email']}}" readonly></label>
 <button class="primary sm">Save</button> <a class="back sm" href="/employee/people">Back</a></form>
 <p class="mut">Employee ID, name, designation and Office Email ID (login email) are set by the Admin. Last updated: {{(emp['Profile updated at'] or '-')|t12}}</p></div>"""
@@ -16763,7 +16765,7 @@ TEAM_PAGE = r"""<style>
 .tm-big{flex:0 0 200px;width:200px;height:200px;min-width:200px;aspect-ratio:1/1}.tm-big img{width:200px;height:200px;object-fit:cover;object-position:center}
 .tm-p .rg{flex:0 0 96px;width:96px;height:96px;min-width:96px;aspect-ratio:1/1;box-sizing:border-box}.tm-p .rg img{width:100%;height:100%;object-fit:cover;object-position:center}
 .tm-adm{width:100%;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff44;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tm-adm form{margin:0}.tm-adm label,.tm-adm button{cursor:pointer;border:0;border-radius:8px;padding:7px 14px;font:600 13px Poppins,system-ui,sans-serif;color:#fff;background:#ffffff33}.tm-adm label:hover,.tm-adm button:hover{background:#ffffff59}.tm-adm .rm{background:#dc2626cc}.tm-adm input[type=file]{display:none}.tm-adm small{flex-basis:100%;font-size:11px;opacity:.8}
-.tm-ds:empty{display:none}.tm-rd{width:100%;box-sizing:border-box;margin-top:14px;padding:10px 14px;border-radius:12px;background:#ffffff26;text-align:left}.tm-rd small{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.85;margin-bottom:4px}.tm-rd p{margin:0;font-size:13px;line-height:1.55;white-space:pre-line;max-height:170px;overflow:auto}.tm-ed{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:8px;background:#ffffff33;color:#fff;font:600 12px Poppins,system-ui,sans-serif;text-decoration:none}.tm-eid{display:inline-block;margin-top:2px;padding:2px 10px;border-radius:999px;background:#ffffff2e;font-size:12px;font-weight:600;letter-spacing:.4px}
+.tm-ds:empty{display:none}.tm-bio{width:100%;box-sizing:border-box;margin-top:14px;max-height:430px;overflow:auto;text-align:left;display:grid;gap:8px}.tm-bio[hidden]{display:none}.tm-bio section{padding:9px 14px;border-radius:12px;background:#ffffff26}.tm-bio small{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.85;margin-bottom:3px}.tm-bio p{margin:0;font-size:13px;line-height:1.55;white-space:pre-line}.tm-ch{display:flex;flex-wrap:wrap;gap:6px}.tm-ch span{padding:2px 10px;border-radius:999px;background:#ffffff38;font-size:12px;font-weight:600}tm-rd small{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.85;margin-bottom:4px}.tm-ed{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:8px;background:#ffffff33;color:#fff;font:600 12px Poppins,system-ui,sans-serif;text-decoration:none}.tm-eid{display:inline-block;margin-top:2px;padding:2px 10px;border-radius:999px;background:#ffffff2e;font-size:12px;font-weight:600;letter-spacing:.4px}
 .tm-soc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}.tm-soc a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff2e;color:#fff;transition:transform .15s,background .15s}.tm-soc a:hover{transform:translateY(-2px);background:#ffffff55}.tm-soc svg{width:18px;height:18px;fill:currentColor}
 .tm-ci{display:block;font-size:12px;color:#9a9a9a;margin-top:2px;letter-spacing:.3px}.tm-bd{display:inline-block;margin-top:5px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700}.tm-bd.res{background:#fde2e2;color:#b91c1c}.tm-bd.ncns{background:#ffefd2;color:#b45309}.tm-p.sepd .rg img,.tm-p.sepd .rg span{filter:grayscale(.85);opacity:.8}
 .tm-r{padding:26px 34px 34px}
@@ -16785,14 +16787,14 @@ TEAM_PAGE = r"""<style>
 <div class="tm-l" id="tm-l" aria-live="polite"><div class="tm-big" id="tm-i">&#128100;</div><h2 id="tm-n">Select a team member</h2><div class="tm-eid" id="tm-id" hidden></div><div class="tm-ds" id="tm-d"></div>
 <div class="tm-dl" id="tm-x" hidden><div id="tm-rm"><small>Office Email ID</small><span id="tm-m"></span></div><div id="tm-rp"><small>Phone Number</small><span id="tm-ph"></span></div><div id="tm-rs"><small>Status</small><span id="tm-st"></span></div></div>
 <div class="tm-soc" id="tm-soc"></div>
-<div class="tm-rd" id="tm-rd" hidden><small>Description - role &amp; responsibilities</small><p id="tm-desc"></p></div>
+<div class="tm-bio" id="tm-bio" hidden></div>
 {% if is_admin %}<div class="tm-adm" id="tm-adm" hidden>
 <form method="post" id="tm-fu" enctype="multipart/form-data"><input type="hidden" name="back" value="team"><label id="tm-ul">Upload picture<input type="file" name="photo" id="tm-file" accept="image/jpeg,image/png,image/webp"></label></form>
 <form method="post" id="tm-fr" onsubmit="return confirm('Remove this profile picture?')" hidden><input type="hidden" name="back" value="team"><input type="hidden" name="remove" value="1"><button class="rm" type="submit">Remove picture</button></form>
-<small>JPG, PNG or WebP, up to 4 MB. Saved as a square picture.</small><a class="tm-ed" id="tm-ed" href="#">Edit description</a></div>{% endif %}
+<small>JPG, PNG or WebP, up to 4 MB. Saved as a square picture.</small><a class="tm-ed" id="tm-ed" href="#">Edit bio / description</a></div>{% endif %}
 <p class="tm-hint" id="tm-h">Click any profile picture to view the employee's details here.</p></div>
 <div class="tm-r"><div class="tm-hd"><input class="tm-s" id="tm-q" type="search" placeholder="Search name / designation" aria-label="Search team"><div class="tm-t"><b>Meet The Team</b><i></i></div></div>
-<div class="tm-g" id="tm-g">{% for p in people %}<button type="button" class="tm-p{{' sepd' if p.sep else ''}}" data-id="{{p.eid|e}}" data-n="{{p.name|e}}" data-d="{{p.desig|e}}" data-m="{{p.mail|e}}" data-ph="{{p.phone|e}}" data-st="{{p.sep|e}}" data-desc="{{p.desc|e}}" data-ig="{{p.ig|e}}" data-fb="{{p.fb|e}}" data-li="{{p.li|e}}" data-x="{{p.x|e}}" data-web="{{p.web|e}}" data-img="{{p.photo|e}}" data-s="{{(p.name ~ ' ' ~ p.desig ~ ' ' ~ p.eid ~ ' ' ~ p.sep ~ ' ' ~ p.desc)|lower|e}}" aria-label="{{p.name|e}} - details">
+<div class="tm-g" id="tm-g">{% for p in people %}<button type="button" class="tm-p{{' sepd' if p.sep else ''}}" data-id="{{p.eid|e}}" data-n="{{p.name|e}}" data-d="{{p.desig|e}}" data-m="{{p.mail|e}}" data-ph="{{p.phone|e}}" data-st="{{p.sep|e}}" data-desc="{{p.desc|e}}" data-bio="{{p.bio|e}}" data-act="{{p.act|e}}" data-sk="{{p.sk|e}}" data-wk="{{p.wk|e}}" data-ig="{{p.ig|e}}" data-fb="{{p.fb|e}}" data-li="{{p.li|e}}" data-x="{{p.x|e}}" data-web="{{p.web|e}}" data-img="{{p.photo|e}}" data-s="{{(p.name ~ ' ' ~ p.desig ~ ' ' ~ p.eid ~ ' ' ~ p.sep ~ ' ' ~ p.desc ~ ' ' ~ p.bio ~ ' ' ~ p.sk ~ ' ' ~ p.wk)|lower|e}}" aria-label="{{p.name|e}} - details">
 <span class="rg"><span>{% if p.photo %}<img src="{{p.photo|e}}" alt="" loading="lazy">{% else %}{{p.ini}}{% endif %}</span></span><b>{{p.name}}</b><span class="tm-ci">{{p.eid}}</span>{% if p.desig %}<small>{{p.desig}}</small>{% endif %}{% if p.sep %}<span class="tm-bd {{'res' if p.sep=='Resigned' else 'ncns'}}">{{p.sep}}</span>{% endif %}</button>
 {% else %}<div class="tm-e">No employees found.</div>{% endfor %}</div></div></div>
 <script>(function(){var g=document.getElementById('tm-g'),q=document.getElementById('tm-q'),L=document.getElementById('tm-l');if(!g)return;
@@ -16812,7 +16814,9 @@ web:['Website','M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22
 ['ig','fb','li','x','web'].forEach(function(k){var u=A('data-'+k);if(!/^https?:\/\//i.test(u))return;
 var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.title=IC[k][0];a.setAttribute('aria-label',IC[k][0]);
 var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',IC[k][1]);sv.appendChild(p);a.appendChild(sv);soc.appendChild(a)});
-var dc=A('data-desc');document.getElementById('tm-desc').textContent=dc;document.getElementById('tm-rd').hidden=!dc;
+var bi=document.getElementById('tm-bio'),any=false;bi.textContent='';
+[['About','data-bio'],['Roles & responsibilities','data-desc'],['Daily activities','data-act'],['Type of work','data-wk'],['Skills','data-sk']].forEach(function(x){var v=A(x[1]);if(!v)return;any=true;var q=document.createElement('section'),h=document.createElement('small');h.textContent=x[0];q.appendChild(h);
+if(x[1]==='data-sk'){var c=document.createElement('div');c.className='tm-ch';v.split(/[,;\n|]+/).forEach(function(t){t=t.trim();if(!t)return;var e=document.createElement('span');e.textContent=t;c.appendChild(e)});q.appendChild(c)}else{var p=document.createElement('p');p.textContent=v;q.appendChild(p)}bi.appendChild(q)});bi.hidden=!any;
 document.getElementById('tm-x').hidden=!(A('data-m')||A('data-ph')||A('data-st'));document.getElementById('tm-h').hidden=true;
 var ad=document.getElementById('tm-adm');if(ad){var u='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'/photo';document.getElementById('tm-fu').action=u;document.getElementById('tm-fr').action=u;document.getElementById('tm-ed').href='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'?tab=personal';
 var hp=!!A('data-img');document.getElementById('tm-fr').hidden=!hp;document.getElementById('tm-ul').firstChild.nodeValue=hp?'Replace picture':'Upload picture';ad.hidden=false}
@@ -16821,6 +16825,9 @@ g.addEventListener('click',function(e){var b=e.target.closest('.tm-p');if(b)set(
 var fi=document.getElementById('tm-file');if(fi)fi.addEventListener('change',function(){var f=fi.files[0];if(!f)return;if(f.size>4*1024*1024){alert('The picture is larger than 4 MB.');fi.value='';return}if(!/^image\/(jpeg|png|webp)$/.test(f.type)){alert('Only JPG, PNG or WebP pictures are accepted.');fi.value='';return}document.getElementById('tm-fu').submit()});
 var sel={{sel|tojson}};if(sel){var c=g.querySelectorAll('.tm-p');for(var i=0;i<c.length;i++){if(c[i].getAttribute('data-id')===sel){set(c[i]);break}}}
 q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();g.querySelectorAll('.tm-p').forEach(function(b){b.style.display=(!v||b.getAttribute('data-s').indexOf(v)>=0)?'':'none'})});})();</script>"""
+
+def _bf(e, k, n):
+    return str(e.get(k, "") or "").strip()[:n]
 
 def _team_people(base, active_only=False):
     prefetch("Employees")
@@ -16835,7 +16842,7 @@ def _team_people(base, active_only=False):
             except Exception: pass
         d = dict(eid=eid, name=str(e.get("Name", "") or eid).strip(), desig=str(e.get("Designation", "") or "").strip(),
                  mail=str(e.get("Office Email ID", "") or e.get("Email", "") or "").strip(), phone=str(e.get("Phone Number", "") or "").strip(),
-                 desc=str(e.get("Description", "") or "").strip()[:800], photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e))
+                 desc=_bf(e, "Description", 800), bio=_bf(e, "Bio", 400), act=_bf(e, "Daily Activities", 600), sk=_bf(e, "Skills", 400), wk=_bf(e, "Type of Work", 400), photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e))
         for k, f in (("ig", "Instagram"), ("fb", "Facebook"), ("li", "LinkedIn"), ("x", "Twitter (X)"), ("web", "Website")):
             u = social_clean(f, e.get(f, ""))
             d[k] = u if re.match(r"^https?://", u, re.I) else ""

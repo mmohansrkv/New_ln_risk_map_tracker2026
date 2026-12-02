@@ -1,4 +1,6 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update327: Meet The Team - nobody drops out of the list any more just because their LOGIN is disabled / not yet enabled (the old filter hid every "Account locked" employee from colleagues, so people disappeared when the Admin changed login access). Resigned / NCNS still show at the bottom with their badge. Removal is now an explicit, Admin-only decision: Admin Team page > details panel > "Remove from Meet The Team" / "Show in Meet The Team" (new sheet "Team Visibility", created automatically; the employee's data is kept; a hidden person is marked on the Admin page). If that sheet cannot be read, everybody is shown.
+  * Update326: Meet The Team FIX - the section and every uploaded employee detail (photo, designation, contact, bio, responsibilities, daily activities, type of work, skills) stay visible to ALL employee accounts again (read-only). Update324 had wrongly stopped sending bio data to employee accounts, which made the popup look empty. Only the Admin can add / edit / DELETE bios (new Admin-only "Delete bio" button + server check) or remove a picture; nothing is ever removed automatically. If Google Sheets has a hiccup, the last good Team list is shown instead of an empty / failed page, and the Meet The Team menu item is always present for every signed-in employee.
   * Update325: Group Chat alerts - every new message from another employee now triggers a ping: soft two-tone sound, ringing chat button with a red unread badge, an in-page "new message" popup (click opens the chat), a browser desktop notification when the tab is in the background (permission asked once), a flashing tab title and a highlighted bubble inside the open chat. A bell button in the chat header mutes / unmutes it (remembered per browser). History loaded on page open never pings.
   * Update324: NEW "Reports Log" (/employee/reports-log) for Manager, Team Lead and Senior Team Lead only (checked live on every route, 403 otherwise; same visibility rule as Employee Report): Weekly / Monthly / Date-range (or single date) reports with views for Summary, Productivity Log (date-wise and process-wise, read from the Productivity log sheet), Leave, Permission and Attendance, each viewable and downloadable as CSV, plus one "Download all" file; Download CSV buttons added to Employee Report. Employee Bio is now Admin-only: bio data is no longer sent to employee accounts (the Meet The Team popup for employees shows photo, name, role and contact only).
   * Update323: Meet The Team - clicking a photo now opens a clean Employee Bio POPUP (photo, name, job role, contact, About, Roles & responsibilities, Daily activities, Type of work, Skills chips) for every employee account; Admin sees an Edit bio button in the popup (new Admin-only route /admin/team/bio/<id>); SECURITY: the manager-level Employee Details edit page can no longer change bio fields (Admin only, enforced on the server).
@@ -186,6 +188,7 @@ HEADERS = {
                   "Account locked", "Joining date", "Profile Name", "Separation status", "Relieving date",
                   "Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website", "Description",
                   "Bio", "Daily Activities", "Skills", "Type of Work"],
+    "Team Visibility": ["Employee ID", "Status", "Updated at", "Updated by"],
     "Processes": ["Process name", "Target hours", "Target 100%", "Target count / hour", "Target count / 8 hrs"],
     "Productivity log": ["Submission ID", "Date", "Band", "Employee ID", "Employee name",
                          "Type", "Process / Description", "Hour", "Count", "Target Count", "Productivity %",
@@ -4936,7 +4939,7 @@ def page(body, title="Productivity Tracker", **ctx):
             if gm_allowed(session.get("emp_id", "")): items.append(("/employee/game", GM_TITLE))
         except Exception as e:
             print("Multiplayer Game menu check failed:", repr(e))
-    if session.get("role") == "employee": items.append(("/employee/team", "Meet The Team"))
+    if session.get("role") == "employee" and not any(h == "/employee/team" for h, _l in items): items.append(("/employee/team", "Meet The Team"))      # Update326: never dropped by any menu rule
     nav = [(h, l, p == h or (h != "/employee" and p.startswith(h + "/")), []) for h, l in items]
     if session.get("role") == "admin":
         view = request.args.get("view", "")
@@ -16960,6 +16963,7 @@ TEAM_PAGE = r"""<style>
 .tm-soc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}.tm-soc a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff2e;color:#fff;transition:transform .15s,background .15s}.tm-soc a:hover{transform:translateY(-2px);background:#ffffff55}.tm-soc svg{width:18px;height:18px;fill:currentColor}
 .tm-ci{display:block;font-size:12px;color:#9a9a9a;margin-top:2px;letter-spacing:.3px}.tm-bd{display:inline-block;margin-top:5px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700}.tm-bd.res{background:#fde2e2;color:#b91c1c}.tm-bd.ncns{background:#ffefd2;color:#b45309}.tm-p.sepd .rg img,.tm-p.sepd .rg span{filter:grayscale(.85);opacity:.8}
 .tm-r{padding:26px 34px 34px}
+.tm-p.hidn .rg{opacity:.5}
 .tm-hd{display:flex;justify-content:flex-end;align-items:flex-start;gap:12px;flex-wrap:wrap}.tm-t{text-align:right}.tm-t b{display:block;font-size:22px;color:#7b7b7b;padding:0 0 6px}.tm-t i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,#4a4aa8,#b4527a)}
 .tm-s{margin:0 auto 0 0;padding:9px 12px;border:1px solid #d5d8f0;border-radius:10px;font:inherit;font-size:14px;min-width:200px}
 .tm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:34px 18px;margin-top:30px}
@@ -16980,7 +16984,7 @@ TEAM_PAGE = r"""<style>
 .tmo-h h3{margin:0 0 4px;font-size:22px;color:#fff}.tmo-rl{font-size:15px;font-weight:600;opacity:.95}.tmo-id{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#ffffff2e;font-size:12px;font-weight:600}.tmo-ct{margin-top:8px;font-size:12.5px;opacity:.92;word-break:break-word}
 .tmo-b{padding:20px 30px 26px;display:grid;gap:12px}.tmo-b section{padding:12px 16px;border-radius:12px;background:#f5f6fc;border-left:4px solid #7d4a9e}.tmo-b small{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#6b4a9e;margin-bottom:4px}.tmo-b p{margin:0;font-size:14px;line-height:1.6;white-space:pre-line}
 .tmo-ch{display:flex;flex-wrap:wrap;gap:6px}.tmo-ch span{padding:3px 12px;border-radius:999px;background:#e8e4f7;color:#4a2f86;font-size:12.5px;font-weight:600}.tmo-em{text-align:center;color:#8d8d8d;padding:18px 0}
-.tmo-ad{display:flex;justify-content:flex-end;padding:0 30px 22px}.tmo-ad button,.tmo-fm button{cursor:pointer;border:0;border-radius:9px;padding:9px 18px;font:600 13px Poppins,system-ui,sans-serif;background:#4a4aa8;color:#fff}.tmo-fm .cn{background:#e5e7eb;color:#374151}
+.tmo-ad{display:flex;justify-content:flex-end;gap:10px;padding:0 30px 22px}.tmo-ad form{margin:0}.tmo-ad .dl{background:#c62828}.tmo-ad button,.tmo-fm button{cursor:pointer;border:0;border-radius:9px;padding:9px 18px;font:600 13px Poppins,system-ui,sans-serif;background:#4a4aa8;color:#fff}.tmo-fm .cn{background:#e5e7eb;color:#374151}
 .tmo-fm{padding:20px 30px 26px;display:grid;gap:10px}.tmo-fm[hidden],.tmo-b[hidden],.tmo-ad[hidden]{display:none}.tmo-fm label{font-size:12px;font-weight:700;color:#4b5563}.tmo-fm textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px;resize:vertical}.tmo-fm .bt{display:flex;gap:10px;justify-content:flex-end}
 @media(max-width:560px){.tmo-h{flex-direction:column;text-align:center;padding:24px 18px}.tmo-b,.tmo-fm{padding-left:16px;padding-right:16px}.tmo-ad{padding:0 16px 18px}}
 </style>
@@ -16993,16 +16997,17 @@ TEAM_PAGE = r"""<style>
 {% if is_admin %}<div class="tm-adm" id="tm-adm" hidden>
 <form method="post" id="tm-fu" enctype="multipart/form-data"><input type="hidden" name="back" value="team"><label id="tm-ul">Upload picture<input type="file" name="photo" id="tm-file" accept="image/jpeg,image/png,image/webp"></label></form>
 <form method="post" id="tm-fr" onsubmit="return confirm('Remove this profile picture?')" hidden><input type="hidden" name="back" value="team"><input type="hidden" name="remove" value="1"><button class="rm" type="submit">Remove picture</button></form>
+<form method="post" id="tm-fv" onsubmit="return confirm(this.getAttribute('data-c'))"><input type="hidden" name="do" id="tm-dv" value="hide"><button class="rm" id="tm-bv" type="submit">Remove from Meet The Team</button></form>
 <small>JPG, PNG or WebP, up to 4 MB. Saved as a square picture.</small><a class="tm-ed" id="tm-ed" href="#">Edit bio / description</a></div>{% endif %}
 <p class="tm-hint" id="tm-h">Click any profile picture to view the employee's details here.</p></div>
 <div class="tm-r"><div class="tm-hd"><input class="tm-s" id="tm-q" type="search" placeholder="Search name / designation" aria-label="Search team"><div class="tm-t"><b>Meet The Team</b><i></i></div></div>
-<div class="tm-g" id="tm-g">{% for p in people %}<button type="button" class="tm-p{{' sepd' if p.sep else ''}}" data-id="{{p.eid|e}}" data-n="{{p.name|e}}" data-d="{{p.desig|e}}" data-m="{{p.mail|e}}" data-ph="{{p.phone|e}}" data-st="{{p.sep|e}}" data-desc="{{p.desc|e}}" data-bio="{{p.bio|e}}" data-act="{{p.act|e}}" data-sk="{{p.sk|e}}" data-wk="{{p.wk|e}}" data-ig="{{p.ig|e}}" data-fb="{{p.fb|e}}" data-li="{{p.li|e}}" data-x="{{p.x|e}}" data-web="{{p.web|e}}" data-img="{{p.photo|e}}" data-s="{{(p.name ~ ' ' ~ p.desig ~ ' ' ~ p.eid ~ ' ' ~ p.sep ~ ' ' ~ p.desc ~ ' ' ~ p.bio ~ ' ' ~ p.sk ~ ' ' ~ p.wk)|lower|e}}" aria-label="{{p.name|e}} - details">
-<span class="rg"><span>{% if p.photo %}<img src="{{p.photo|e}}" alt="" loading="lazy">{% else %}{{p.ini}}{% endif %}</span></span><b>{{p.name}}</b><span class="tm-ci">{{p.eid}}</span>{% if p.desig %}<small>{{p.desig}}</small>{% endif %}{% if p.sep %}<span class="tm-bd {{'res' if p.sep=='Resigned' else 'ncns'}}">{{p.sep}}</span>{% endif %}</button>
+<div class="tm-g" id="tm-g">{% for p in people %}<button type="button" class="tm-p{{' sepd' if p.sep else ''}}{{' hidn' if p.hid else ''}}" data-hid="{{'1' if p.hid else ''}}" data-id="{{p.eid|e}}" data-n="{{p.name|e}}" data-d="{{p.desig|e}}" data-m="{{p.mail|e}}" data-ph="{{p.phone|e}}" data-st="{{p.sep|e}}" data-desc="{{p.desc|e}}" data-bio="{{p.bio|e}}" data-act="{{p.act|e}}" data-sk="{{p.sk|e}}" data-wk="{{p.wk|e}}" data-ig="{{p.ig|e}}" data-fb="{{p.fb|e}}" data-li="{{p.li|e}}" data-x="{{p.x|e}}" data-web="{{p.web|e}}" data-img="{{p.photo|e}}" data-s="{{(p.name ~ ' ' ~ p.desig ~ ' ' ~ p.eid ~ ' ' ~ p.sep ~ ' ' ~ p.desc ~ ' ' ~ p.bio ~ ' ' ~ p.sk ~ ' ' ~ p.wk)|lower|e}}" aria-label="{{p.name|e}} - details">
+<span class="rg"><span>{% if p.photo %}<img src="{{p.photo|e}}" alt="" loading="lazy">{% else %}{{p.ini}}{% endif %}</span></span><b>{{p.name}}</b><span class="tm-ci">{{p.eid}}</span>{% if p.desig %}<small>{{p.desig}}</small>{% endif %}{% if p.sep %}<span class="tm-bd {{'res' if p.sep=='Resigned' else 'ncns'}}">{{p.sep}}</span>{% endif %}{% if p.hid and is_admin %}<span class="tm-bd res">Hidden from employees</span>{% endif %}</button>
 {% else %}<div class="tm-e">No employees found.</div>{% endfor %}</div></div></div>
 <div class="tmo" id="tmo" role="dialog" aria-modal="true" aria-labelledby="tmo-n"><div class="tmo-c"><button type="button" class="tmo-x" id="tmo-x" aria-label="Close">&times;</button>
 <div class="tmo-h"><div class="tmo-ph" id="tmo-ph"></div><div><h3 id="tmo-n"></h3><div class="tmo-rl" id="tmo-rl"></div><div class="tmo-id" id="tmo-id"></div><div class="tmo-ct" id="tmo-ct"></div></div></div>
 <div class="tmo-b" id="tmo-b"></div>
-{% if is_admin %}<div class="tmo-ad" id="tmo-ad"><button type="button" id="tmo-eb">Edit bio</button></div>
+{% if is_admin %}<div class="tmo-ad" id="tmo-ad"><button type="button" id="tmo-eb">Edit bio</button><form id="tmo-df" method="post" onsubmit="return confirm('Delete this bio? This cannot be undone.')"><input type="hidden" name="action" value="delete"><button type="submit" class="dl">Delete bio</button></form></div>
 <form class="tmo-fm" id="tmo-fm" method="post" hidden>
 <label>Short bio (what the employee does)<textarea name="Bio" rows="3" maxlength="400"></textarea></label>
 <label>Roles &amp; responsibilities<textarea name="Description" rows="4" maxlength="800"></textarea></label>
@@ -17033,7 +17038,8 @@ var bi=document.getElementById('tm-bio'),any=false;bi.textContent='';
 if(x[1]==='data-sk'){var c=document.createElement('div');c.className='tm-ch';v.split(/[,;\n|]+/).forEach(function(t){t=t.trim();if(!t)return;var e=document.createElement('span');e.textContent=t;c.appendChild(e)});q.appendChild(c)}else{var p=document.createElement('p');p.textContent=v;q.appendChild(p)}bi.appendChild(q)});bi.hidden=!any;
 document.getElementById('tm-x').hidden=!(A('data-m')||A('data-ph')||A('data-st'));document.getElementById('tm-h').hidden=true;
 var ad=document.getElementById('tm-adm');if(ad){var u='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'/photo';document.getElementById('tm-fu').action=u;document.getElementById('tm-fr').action=u;document.getElementById('tm-ed').href='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'?tab=personal';
-var hp=!!A('data-img');document.getElementById('tm-fr').hidden=!hp;document.getElementById('tm-ul').firstChild.nodeValue=hp?'Replace picture':'Upload picture';ad.hidden=false}
+var hp=!!A('data-img');document.getElementById('tm-fr').hidden=!hp;document.getElementById('tm-ul').firstChild.nodeValue=hp?'Replace picture':'Upload picture';
+var fv=document.getElementById('tm-fv'),hd=!!A('data-hid');fv.action='/admin/team/visibility/'+encodeURIComponent(A('data-id'));document.getElementById('tm-dv').value=hd?'show':'hide';document.getElementById('tm-bv').textContent=hd?'Show in Meet The Team':'Remove from Meet The Team';document.getElementById('tm-bv').className=hd?'':'rm';fv.setAttribute('data-c',hd?'Show this employee in Meet The Team again?':'Remove this employee from Meet The Team? Employees will no longer see them. Their data is kept and you can show them again.');ad.hidden=false}
 }
 var M=document.getElementById('tmo'),cur=null;
 function openM(b){cur=b;function A(k){return b.getAttribute(k)||''}
@@ -17044,8 +17050,8 @@ document.getElementById('tmo-ct').textContent=[A('data-m'),A('data-ph'),A('data-
 var bo=document.getElementById('tmo-b');bo.textContent='';bo.hidden=false;var any=false;
 [['About','data-bio'],['Job role',''],['Roles & responsibilities','data-desc'],['Daily activities','data-act'],['Type of work','data-wk'],['Skills','data-sk']].forEach(function(x){var v=x[1]?A(x[1]):A('data-d');if(!v)return;if(x[1])any=true;var q=document.createElement('section'),h=document.createElement('small');h.textContent=x[0];q.appendChild(h);
 if(x[1]==='data-sk'){var c=document.createElement('div');c.className='tmo-ch';v.split(/[,;\n|]+/).forEach(function(s){s=s.trim();if(!s)return;var e=document.createElement('span');e.textContent=s;c.appendChild(e)});q.appendChild(c)}else{var p=document.createElement('p');p.textContent=v;q.appendChild(p)}bo.appendChild(q)});
-if(!any&&{{is_admin|tojson}}){var em=document.createElement('div');em.className='tmo-em';em.textContent='No bio has been added for this employee yet.';bo.appendChild(em)}
-var fm=document.getElementById('tmo-fm');if(fm){fm.hidden=true;document.getElementById('tmo-ad').hidden=false;fm.action='/admin/team/bio/'+encodeURIComponent(A('data-id'));
+if(!any){var em=document.createElement('div');em.className='tmo-em';em.textContent='No bio has been added for this employee yet.';bo.appendChild(em)}
+var fm=document.getElementById('tmo-fm');if(fm){fm.hidden=true;document.getElementById('tmo-ad').hidden=false;fm.action='/admin/team/bio/'+encodeURIComponent(A('data-id'));document.getElementById('tmo-df').action=fm.action;
 [['Bio','data-bio'],['Description','data-desc'],['Daily Activities','data-act'],['Type of Work','data-wk'],['Skills','data-sk']].forEach(function(f){fm.elements[f[0]].value=A(f[1])})}
 M.classList.add('on');document.body.style.overflow='hidden'}
 function closeM(){M.classList.remove('on');document.body.style.overflow=''}
@@ -17059,20 +17065,32 @@ q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();g.query
 def _bf(e, k, n):
     return str(e.get(k, "") or "").strip()[:n]
 
+TV_SHEET = "Team Visibility"
+def _team_hidden_ids():
+    """Update327: normalised Employee IDs the Admin has explicitly removed from Meet The Team (newest row per employee wins). Fails open: on any error nobody is hidden."""
+    out = set()
+    try:
+        for r in rows(TV_SHEET):
+            k = _key(r.get("Employee ID", ""))
+            if not k: continue
+            if str(r.get("Status", "")).strip().lower() == "hidden": out.add(k)
+            else: out.discard(k)
+    except Exception as ex:
+        print("Team Visibility read failed - showing everybody:", repr(ex)); return set()
+    return out
+
 def _team_people(base, active_only=False, show_bio=True):
     prefetch("Employees")
+    hidden = _team_hidden_ids()
     people = []
     for e in rows("Employees"):
         eid = str(e.get("Employee ID", "")).strip()
         if not eid: continue
         sep = emp_sep(e)
-        if active_only and not sep:
-            try:
-                if emp_locked(e): continue      # a plainly locked (not Resigned / NCNS) account stays hidden from colleagues
-            except Exception: pass
+        if active_only and _key(eid) in hidden: continue      # Update327: only an explicit Admin removal hides someone (a disabled login no longer does)
         d = dict(eid=eid, name=str(e.get("Name", "") or eid).strip(), desig=str(e.get("Designation", "") or "").strip(),
                  mail=str(e.get("Office Email ID", "") or e.get("Email", "") or "").strip(), phone=str(e.get("Phone Number", "") or "").strip(),
-                 desc=_bf(e, "Description", 800), bio=_bf(e, "Bio", 400), act=_bf(e, "Daily Activities", 600), sk=_bf(e, "Skills", 400), wk=_bf(e, "Type of Work", 400), photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e))
+                 desc=_bf(e, "Description", 800), bio=_bf(e, "Bio", 400), act=_bf(e, "Daily Activities", 600), sk=_bf(e, "Skills", 400), wk=_bf(e, "Type of Work", 400), photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e), hid=(_key(eid) in hidden))
         if not show_bio: d.update(desc="", bio="", act="", sk="", wk="")      # Update324: Employee Bio is Admin-only - never sent to employee accounts
         for k, f in (("ig", "Instagram"), ("fb", "Facebook"), ("li", "LinkedIn"), ("x", "Twitter (X)"), ("web", "Website")):
             u = social_clean(f, e.get(f, ""))
@@ -17080,6 +17098,20 @@ def _team_people(base, active_only=False, show_bio=True):
         people.append(d)
     people.sort(key=lambda x: (x["rank"], x["name"].lower()))
     return people
+
+_TEAM_LAST = {}
+def _team_people_safe(base, active_only=False):
+    """Update326: the Meet The Team list must never vanish because of a temporary Google Sheets error (or an empty read): fall back to the last good list."""
+    key = (base, bool(active_only))
+    try:
+        people = _team_people(base, active_only)
+        if people: _TEAM_LAST[key] = people; return people
+        if _TEAM_LAST.get(key): print("Meet The Team: empty Employees read - showing the last good list"); return _TEAM_LAST[key]
+        return people
+    except Exception as ex:
+        print("Meet The Team read failed - showing the last good list:", repr(ex))
+        if _TEAM_LAST.get(key): return _TEAM_LAST[key]
+        raise
 
 @app.route("/admin/team")
 @need("admin")
@@ -17089,16 +17121,31 @@ def admin_team():
 @app.route("/employee/team")
 @need("employee")
 def employee_team():
-    return page(TEAM_PAGE, title="Meet The Team", people=_team_people("/employee/team/photo/", True, show_bio=False), is_admin=False, sel="", opn=False)
+    return page(TEAM_PAGE, title="Meet The Team", people=_team_people_safe("/employee/team/photo/", True), is_admin=False, sel="", opn=False)
+
+@app.route("/admin/team/visibility/<eid>", methods=["POST"])
+@need("admin")
+def admin_team_visibility(eid):
+    """Update327: ONLY the Admin can remove an employee from Meet The Team (or show them again). Nothing else hides anyone; the employee's data is never deleted."""
+    emp = emp_or_404(eid); eid = str(emp["Employee ID"]).strip()
+    hide = request.form.get("do") == "hide"
+    try:
+        _with_retry(ws_of(TV_SHEET).append_row, [eid, "Hidden" if hide else "Shown", now_local().strftime("%Y-%m-%d %H:%M:%S"), str(session.get("name", "Admin"))], value_input_option="RAW")
+        invalidate_cache(TV_SHEET)
+        flash("%s removed from Meet The Team (employees no longer see them; their data is kept)." % emp.get("Name", eid) if hide else "%s is shown in Meet The Team again." % emp.get("Name", eid))
+    except Exception as ex:
+        print("team visibility save failed:", repr(ex)); flash("Could not save - please try again.", "error")
+    return redirect("/admin/team?sel=%s" % urllib.parse.quote(eid, safe=""))
 
 @app.route("/admin/team/bio/<eid>", methods=["POST"])
 @need("admin")
 def admin_team_bio(eid):
     """Update323: ONLY the Admin can add / edit employee bios (popup form on the Team page)."""
     emp = emp_or_404(eid); eid = str(emp["Employee ID"])
-    changes = {f: request.form.get(f, "") for f in BIO_FIELDS}
+    deleting = request.form.get("action") == "delete"
+    changes = {f: ("" if deleting else request.form.get(f, "")) for f in BIO_FIELDS}
     ok = save_employee_row(emp["_row"], eid, changes)
-    flash("Bio saved for %s." % emp.get("Name", eid) if ok else "Could not save - please reload the page and try again.")
+    flash(("Bio deleted for %s." if deleting else "Bio saved for %s.") % emp.get("Name", eid) if ok else "Could not save - please reload the page and try again.")
     return redirect("/admin/team?sel=%s&open=1" % urllib.parse.quote(eid, safe=""))
 
 @app.route("/employee/team/photo/<eid>")

@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update328: Meet The Team status - a green dot next to every Active employee (name card, details panel and popup); clicking a photo shows the current Status (Active / Resigned / NCNS); Resigned / NCNS employees get a blurred photo (or blurred initials when there is no photo) with a Resigned / NCNS label across it, and the date and month they were marked (the Relieving date the Admin enters) on the card, in the details panel and in the popup. Employee names use a professional indigo that matches the theme instead of grey / red; red is kept only for the Resigned status.
   * Update327: Meet The Team - nobody drops out of the list any more just because their LOGIN is disabled / not yet enabled (the old filter hid every "Account locked" employee from colleagues, so people disappeared when the Admin changed login access). Resigned / NCNS still show at the bottom with their badge. Removal is now an explicit, Admin-only decision: Admin Team page > details panel > "Remove from Meet The Team" / "Show in Meet The Team" (new sheet "Team Visibility", created automatically; the employee's data is kept; a hidden person is marked on the Admin page). If that sheet cannot be read, everybody is shown.
   * Update326: Meet The Team FIX - the section and every uploaded employee detail (photo, designation, contact, bio, responsibilities, daily activities, type of work, skills) stay visible to ALL employee accounts again (read-only). Update324 had wrongly stopped sending bio data to employee accounts, which made the popup look empty. Only the Admin can add / edit / DELETE bios (new Admin-only "Delete bio" button + server check) or remove a picture; nothing is ever removed automatically. If Google Sheets has a hiccup, the last good Team list is shown instead of an empty / failed page, and the Meet The Team menu item is always present for every signed-in employee.
   * Update325: Group Chat alerts - every new message from another employee now triggers a ping: soft two-tone sound, ringing chat button with a red unread badge, an in-page "new message" popup (click opens the chat), a browser desktop notification when the tab is in the background (permission asked once), a flashing tab title and a highlighted bubble inside the open chat. A bell button in the chat header mutes / unmutes it (remembered per browser). History loaded on page open never pings.
@@ -16961,7 +16962,13 @@ TEAM_PAGE = r"""<style>
 .tm-adm{width:100%;margin-top:16px;padding-top:12px;border-top:1px solid #ffffff44;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tm-adm form{margin:0}.tm-adm label,.tm-adm button{cursor:pointer;border:0;border-radius:8px;padding:7px 14px;font:600 13px Poppins,system-ui,sans-serif;color:#fff;background:#ffffff33}.tm-adm label:hover,.tm-adm button:hover{background:#ffffff59}.tm-adm .rm{background:#dc2626cc}.tm-adm input[type=file]{display:none}.tm-adm small{flex-basis:100%;font-size:11px;opacity:.8}
 .tm-ds:empty{display:none}.tm-bio{width:100%;box-sizing:border-box;margin-top:14px;max-height:430px;overflow:auto;text-align:left;display:grid;gap:8px}.tm-bio[hidden]{display:none}.tm-bio section{padding:9px 14px;border-radius:12px;background:#ffffff26}.tm-bio small{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.85;margin-bottom:3px}.tm-bio p{margin:0;font-size:13px;line-height:1.55;white-space:pre-line}.tm-ch{display:flex;flex-wrap:wrap;gap:6px}.tm-ch span{padding:2px 10px;border-radius:999px;background:#ffffff38;font-size:12px;font-weight:600}tm-rd small{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.85;margin-bottom:4px}.tm-ed{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:8px;background:#ffffff33;color:#fff;font:600 12px Poppins,system-ui,sans-serif;text-decoration:none}.tm-eid{display:inline-block;margin-top:2px;padding:2px 10px;border-radius:999px;background:#ffffff2e;font-size:12px;font-weight:600;letter-spacing:.4px}
 .tm-soc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}.tm-soc a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff2e;color:#fff;transition:transform .15s,background .15s}.tm-soc a:hover{transform:translateY(-2px);background:#ffffff55}.tm-soc svg{width:18px;height:18px;fill:currentColor}
-.tm-ci{display:block;font-size:12px;color:#9a9a9a;margin-top:2px;letter-spacing:.3px}.tm-bd{display:inline-block;margin-top:5px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700}.tm-bd.res{background:#fde2e2;color:#b91c1c}.tm-bd.ncns{background:#ffefd2;color:#b45309}.tm-p.sepd .rg img,.tm-p.sepd .rg span{filter:grayscale(.85);opacity:.8}
+.tm-ci{display:block;font-size:12px;color:#9a9a9a;margin-top:2px;letter-spacing:.3px}.tm-bd{display:inline-block;margin-top:5px;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700}.tm-bd.res{background:#fde2e2;color:#b91c1c}.tm-bd.ncns{background:#ffefd2;color:#b45309}.tm-p .rg{position:relative}.tm-p.sepd .rg>span{filter:blur(3px) grayscale(.7);transform:scale(1.04)}
+.tm-lb{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:3px 0;font:700 10.5px/1.15 Poppins,system-ui,sans-serif;font-style:normal;letter-spacing:.7px;text-transform:uppercase;text-align:center;color:#fff;background:#b91c1ce6;z-index:2;pointer-events:none}.tm-lb.ncns{background:#b45309e6}
+.tm-g .tm-p b,.tm-g .tm-p.sepd b{color:#2d3a8c !important}
+.tm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px #22c55e40;margin-right:6px;vertical-align:middle;font-style:normal}
+.tm-sc{display:inline-flex;align-items:center;padding:2px 11px;border-radius:999px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534}.tm-sc.res{background:#fde2e2;color:#b91c1c}.tm-sc.ncns{background:#ffefd2;color:#b45309}.tm-sc .tm-dot{margin-right:6px}
+.tm-big{position:relative}.tm-bi{width:100%;height:100%;display:grid;place-items:center}.tm-bi.blur{filter:blur(5px) grayscale(.6);transform:scale(1.1)}.tm-big .tm-lb{font-size:16px;padding:7px 0;letter-spacing:1px}
+.tmo-ph{position:relative}.tmo-ph .tm-bi.blur{filter:blur(4px) grayscale(.6)}.tmo-ph .tm-lb{font-size:11px;padding:4px 0}.tmo-sts{margin-top:8px}
 .tm-r{padding:26px 34px 34px}
 .tm-p.hidn .rg{opacity:.5}
 .tm-hd{display:flex;justify-content:flex-end;align-items:flex-start;gap:12px;flex-wrap:wrap}.tm-t{text-align:right}.tm-t b{display:block;font-size:22px;color:#7b7b7b;padding:0 0 6px}.tm-t i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,#4a4aa8,#b4527a)}
@@ -16991,7 +16998,7 @@ TEAM_PAGE = r"""<style>
 <div class="head"><div><h1>{{ 'Team' if is_admin else 'Meet The Team' }}</h1><p class="mut">All employees with their profile pictures. Click a picture to see that employee's details.{% if is_admin %} Admin only.{% endif %}</p></div></div>
 <div class="tm">
 <div class="tm-l" id="tm-l" aria-live="polite"><div class="tm-big" id="tm-i">&#128100;</div><h2 id="tm-n">Select a team member</h2><div class="tm-eid" id="tm-id" hidden></div><div class="tm-ds" id="tm-d"></div>
-<div class="tm-dl" id="tm-x" hidden><div id="tm-rm"><small>Office Email ID</small><span id="tm-m"></span></div><div id="tm-rp"><small>Phone Number</small><span id="tm-ph"></span></div><div id="tm-rs"><small>Status</small><span id="tm-st"></span></div></div>
+<div class="tm-dl" id="tm-x" hidden><div id="tm-rm"><small>Office Email ID</small><span id="tm-m"></span></div><div id="tm-rp"><small>Phone Number</small><span id="tm-ph"></span></div><div id="tm-rs"><small>Status</small><span id="tm-st"></span></div><div id="tm-rd" hidden><small id="tm-rdl">Relieving date</small><span id="tm-rl"></span></div></div>
 <div class="tm-soc" id="tm-soc"></div>
 <div class="tm-bio" id="tm-bio" hidden></div>
 {% if is_admin %}<div class="tm-adm" id="tm-adm" hidden>
@@ -17001,11 +17008,11 @@ TEAM_PAGE = r"""<style>
 <small>JPG, PNG or WebP, up to 4 MB. Saved as a square picture.</small><a class="tm-ed" id="tm-ed" href="#">Edit bio / description</a></div>{% endif %}
 <p class="tm-hint" id="tm-h">Click any profile picture to view the employee's details here.</p></div>
 <div class="tm-r"><div class="tm-hd"><input class="tm-s" id="tm-q" type="search" placeholder="Search name / designation" aria-label="Search team"><div class="tm-t"><b>Meet The Team</b><i></i></div></div>
-<div class="tm-g" id="tm-g">{% for p in people %}<button type="button" class="tm-p{{' sepd' if p.sep else ''}}{{' hidn' if p.hid else ''}}" data-hid="{{'1' if p.hid else ''}}" data-id="{{p.eid|e}}" data-n="{{p.name|e}}" data-d="{{p.desig|e}}" data-m="{{p.mail|e}}" data-ph="{{p.phone|e}}" data-st="{{p.sep|e}}" data-desc="{{p.desc|e}}" data-bio="{{p.bio|e}}" data-act="{{p.act|e}}" data-sk="{{p.sk|e}}" data-wk="{{p.wk|e}}" data-ig="{{p.ig|e}}" data-fb="{{p.fb|e}}" data-li="{{p.li|e}}" data-x="{{p.x|e}}" data-web="{{p.web|e}}" data-img="{{p.photo|e}}" data-s="{{(p.name ~ ' ' ~ p.desig ~ ' ' ~ p.eid ~ ' ' ~ p.sep ~ ' ' ~ p.desc ~ ' ' ~ p.bio ~ ' ' ~ p.sk ~ ' ' ~ p.wk)|lower|e}}" aria-label="{{p.name|e}} - details">
-<span class="rg"><span>{% if p.photo %}<img src="{{p.photo|e}}" alt="" loading="lazy">{% else %}{{p.ini}}{% endif %}</span></span><b>{{p.name}}</b><span class="tm-ci">{{p.eid}}</span>{% if p.desig %}<small>{{p.desig}}</small>{% endif %}{% if p.sep %}<span class="tm-bd {{'res' if p.sep=='Resigned' else 'ncns'}}">{{p.sep}}</span>{% endif %}{% if p.hid and is_admin %}<span class="tm-bd res">Hidden from employees</span>{% endif %}</button>
+<div class="tm-g" id="tm-g">{% for p in people %}<button type="button" class="tm-p{{' sepd' if p.sep else ''}}{{' hidn' if p.hid else ''}}" data-hid="{{'1' if p.hid else ''}}" data-id="{{p.eid|e}}" data-n="{{p.name|e}}" data-d="{{p.desig|e}}" data-m="{{p.mail|e}}" data-ph="{{p.phone|e}}" data-st="{{p.sep|e}}" data-rel="{{p.rel|e}}" data-desc="{{p.desc|e}}" data-bio="{{p.bio|e}}" data-act="{{p.act|e}}" data-sk="{{p.sk|e}}" data-wk="{{p.wk|e}}" data-ig="{{p.ig|e}}" data-fb="{{p.fb|e}}" data-li="{{p.li|e}}" data-x="{{p.x|e}}" data-web="{{p.web|e}}" data-img="{{p.photo|e}}" data-s="{{(p.name ~ ' ' ~ p.desig ~ ' ' ~ p.eid ~ ' ' ~ p.sep ~ ' ' ~ p.desc ~ ' ' ~ p.bio ~ ' ' ~ p.sk ~ ' ' ~ p.wk)|lower|e}}" aria-label="{{p.name|e}} - details">
+<span class="rg"><span>{% if p.photo %}<img src="{{p.photo|e}}" alt="" loading="lazy">{% else %}{{p.ini}}{% endif %}</span>{% if p.sep %}<em class="tm-lb {{'res' if p.sep=='Resigned' else 'ncns'}}">{{p.sep}}</em>{% endif %}</span><b>{% if not p.sep %}<i class="tm-dot" title="Active" aria-label="Active"></i>{% endif %}{{p.name}}</b><span class="tm-ci">{{p.eid}}</span>{% if p.desig %}<small>{{p.desig}}</small>{% endif %}{% if p.sep %}<span class="tm-bd {{'res' if p.sep=='Resigned' else 'ncns'}}">{{p.sep}}{% if p.rel %} &middot; {{p.rel}}{% endif %}</span>{% endif %}{% if p.hid and is_admin %}<span class="tm-bd res">Hidden from employees</span>{% endif %}</button>
 {% else %}<div class="tm-e">No employees found.</div>{% endfor %}</div></div></div>
 <div class="tmo" id="tmo" role="dialog" aria-modal="true" aria-labelledby="tmo-n"><div class="tmo-c"><button type="button" class="tmo-x" id="tmo-x" aria-label="Close">&times;</button>
-<div class="tmo-h"><div class="tmo-ph" id="tmo-ph"></div><div><h3 id="tmo-n"></h3><div class="tmo-rl" id="tmo-rl"></div><div class="tmo-id" id="tmo-id"></div><div class="tmo-ct" id="tmo-ct"></div></div></div>
+<div class="tmo-h"><div class="tmo-ph" id="tmo-ph"></div><div><h3 id="tmo-n"></h3><div class="tmo-rl" id="tmo-rl"></div><div class="tmo-id" id="tmo-id"></div><div class="tmo-sts" id="tmo-sts"></div><div class="tmo-ct" id="tmo-ct"></div></div></div>
 <div class="tmo-b" id="tmo-b"></div>
 {% if is_admin %}<div class="tmo-ad" id="tmo-ad"><button type="button" id="tmo-eb">Edit bio</button><form id="tmo-df" method="post" onsubmit="return confirm('Delete this bio? This cannot be undone.')"><input type="hidden" name="action" value="delete"><button type="submit" class="dl">Delete bio</button></form></div>
 <form class="tmo-fm" id="tmo-fm" method="post" hidden>
@@ -17018,12 +17025,16 @@ TEAM_PAGE = r"""<style>
 </div></div>
 <script>(function(){var g=document.getElementById('tm-g'),q=document.getElementById('tm-q'),L=document.getElementById('tm-l');if(!g)return;
 function set(b){g.querySelectorAll('.tm-p.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
-var i=document.getElementById('tm-i'),im=b.getAttribute('data-img');i.textContent='';if(im){var t=document.createElement('img');t.src=im;t.alt='';i.appendChild(t)}else{i.textContent=b.querySelector('.rg span').textContent.trim()}
+var i=document.getElementById('tm-i'),im=b.getAttribute('data-img'),sp=b.getAttribute('data-st')||'';i.textContent='';var w=document.createElement('div');w.className='tm-bi'+(sp?' blur':'');
+if(im){var t=document.createElement('img');t.src=im;t.alt='';w.appendChild(t)}else{w.textContent=b.querySelector('.rg span').textContent.trim()}
+i.appendChild(w);if(sp){var lb=document.createElement('em');lb.className='tm-lb '+(sp==='Resigned'?'res':'ncns');lb.textContent=sp;i.appendChild(lb)}
 function A(k){return b.getAttribute(k)||''}
 document.getElementById('tm-n').textContent=A('data-n');document.getElementById('tm-d').textContent=A('data-d');
 var ei=document.getElementById('tm-id');ei.textContent='EMP_ID: '+A('data-id');ei.hidden=!A('data-id');
 function row(r,s,v){document.getElementById(s).textContent=v;document.getElementById(r).hidden=!v}
-row('tm-rm','tm-m',A('data-m'));row('tm-rp','tm-ph',A('data-ph'));row('tm-rs','tm-st',A('data-st'));
+row('tm-rm','tm-m',A('data-m'));row('tm-rp','tm-ph',A('data-ph'));
+var stv=A('data-st'),se=document.getElementById('tm-st');se.textContent='';var sc=document.createElement('span');sc.className='tm-sc '+(stv?(stv==='Resigned'?'res':'ncns'):'');if(!stv){var dd=document.createElement('i');dd.className='tm-dot';sc.appendChild(dd)}sc.appendChild(document.createTextNode(stv||'Active'));se.appendChild(sc);document.getElementById('tm-rs').hidden=false;
+document.getElementById('tm-rdl').textContent=stv==='Resigned'?'Resigned on':'NCNS on';row('tm-rd','tm-rl',stv?A('data-rel'):'');
 var soc=document.getElementById('tm-soc');soc.textContent='';
 var IC={ig:['Instagram','M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 1.8A4 4 0 0 0 3.8 7.8v8.4a4 4 0 0 0 4 4h8.4a4 4 0 0 0 4-4V7.8a4 4 0 0 0-4-4H7.8zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM17.3 5.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z'],
 fb:['Facebook','M13.5 22v-8.2h2.8l.5-3.3h-3.3V8.4c0-.9.3-1.6 1.7-1.6h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.5H7.5v3.3h2.8V22h3.2z'],
@@ -17036,14 +17047,16 @@ var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttrib
 var bi=document.getElementById('tm-bio'),any=false;bi.textContent='';
 [['About','data-bio'],['Roles & responsibilities','data-desc'],['Daily activities','data-act'],['Type of work','data-wk'],['Skills','data-sk']].forEach(function(x){var v=A(x[1]);if(!v)return;any=true;var q=document.createElement('section'),h=document.createElement('small');h.textContent=x[0];q.appendChild(h);
 if(x[1]==='data-sk'){var c=document.createElement('div');c.className='tm-ch';v.split(/[,;\n|]+/).forEach(function(t){t=t.trim();if(!t)return;var e=document.createElement('span');e.textContent=t;c.appendChild(e)});q.appendChild(c)}else{var p=document.createElement('p');p.textContent=v;q.appendChild(p)}bi.appendChild(q)});bi.hidden=!any;
-document.getElementById('tm-x').hidden=!(A('data-m')||A('data-ph')||A('data-st'));document.getElementById('tm-h').hidden=true;
+document.getElementById('tm-x').hidden=false;document.getElementById('tm-h').hidden=true;
 var ad=document.getElementById('tm-adm');if(ad){var u='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'/photo';document.getElementById('tm-fu').action=u;document.getElementById('tm-fr').action=u;document.getElementById('tm-ed').href='/admin/employee-info/'+encodeURIComponent(A('data-id'))+'?tab=personal';
 var hp=!!A('data-img');document.getElementById('tm-fr').hidden=!hp;document.getElementById('tm-ul').firstChild.nodeValue=hp?'Replace picture':'Upload picture';
 var fv=document.getElementById('tm-fv'),hd=!!A('data-hid');fv.action='/admin/team/visibility/'+encodeURIComponent(A('data-id'));document.getElementById('tm-dv').value=hd?'show':'hide';document.getElementById('tm-bv').textContent=hd?'Show in Meet The Team':'Remove from Meet The Team';document.getElementById('tm-bv').className=hd?'':'rm';fv.setAttribute('data-c',hd?'Show this employee in Meet The Team again?':'Remove this employee from Meet The Team? Employees will no longer see them. Their data is kept and you can show them again.');ad.hidden=false}
 }
 var M=document.getElementById('tmo'),cur=null;
 function openM(b){cur=b;function A(k){return b.getAttribute(k)||''}
-var ph=document.getElementById('tmo-ph');ph.textContent='';var im=A('data-img');if(im){var t=document.createElement('img');t.src=im;t.alt='';ph.appendChild(t)}else{ph.textContent=b.querySelector('.rg span').textContent.trim()}
+var ph=document.getElementById('tmo-ph'),st=A('data-st');ph.textContent='';var im=A('data-img'),w=document.createElement('div');w.className='tm-bi'+(st?' blur':'');if(im){var t=document.createElement('img');t.src=im;t.alt='';w.appendChild(t)}else{w.textContent=b.querySelector('.rg span').textContent.trim()}
+ph.appendChild(w);if(st){var lb=document.createElement('em');lb.className='tm-lb '+(st==='Resigned'?'res':'ncns');lb.textContent=st;ph.appendChild(lb)}
+var ss=document.getElementById('tmo-sts');ss.textContent='';var sc=document.createElement('span');sc.className='tm-sc '+(st?(st==='Resigned'?'res':'ncns'):'');if(!st){var dd=document.createElement('i');dd.className='tm-dot';sc.appendChild(dd)}sc.appendChild(document.createTextNode(st?(st+(A('data-rel')?' \u00B7 '+A('data-rel'):'')):'Active'));ss.appendChild(sc);
 document.getElementById('tmo-n').textContent=A('data-n');document.getElementById('tmo-rl').textContent=A('data-d');
 var id=document.getElementById('tmo-id');id.textContent='EMP_ID: '+A('data-id');
 document.getElementById('tmo-ct').textContent=[A('data-m'),A('data-ph'),A('data-st')].filter(Boolean).join('  |  ');
@@ -17079,6 +17092,13 @@ def _team_hidden_ids():
         print("Team Visibility read failed - showing everybody:", repr(ex)); return set()
     return out
 
+def _rel_txt(v):
+    """Update328: the Admin's Relieving date as '12 Nov 2026' (date, month, year); unreadable text is shown as typed."""
+    t = str(v or "").strip()
+    if not t: return ""
+    try: return dt.date.fromisoformat(str(_iso_date(t))[:10]).strftime("%d %b %Y")
+    except Exception: return t[:20]
+
 def _team_people(base, active_only=False, show_bio=True):
     prefetch("Employees")
     hidden = _team_hidden_ids()
@@ -17090,7 +17110,7 @@ def _team_people(base, active_only=False, show_bio=True):
         if active_only and _key(eid) in hidden: continue      # Update327: only an explicit Admin removal hides someone (a disabled login no longer does)
         d = dict(eid=eid, name=str(e.get("Name", "") or eid).strip(), desig=str(e.get("Designation", "") or "").strip(),
                  mail=str(e.get("Office Email ID", "") or e.get("Email", "") or "").strip(), phone=str(e.get("Phone Number", "") or "").strip(),
-                 desc=_bf(e, "Description", 800), bio=_bf(e, "Bio", 400), act=_bf(e, "Daily Activities", 600), sk=_bf(e, "Skills", 400), wk=_bf(e, "Type of Work", 400), photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e), hid=(_key(eid) in hidden))
+                 desc=_bf(e, "Description", 800), bio=_bf(e, "Bio", 400), act=_bf(e, "Daily Activities", 600), sk=_bf(e, "Skills", 400), wk=_bf(e, "Type of Work", 400), photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e), hid=(_key(eid) in hidden), rel=(_rel_txt(e.get("Relieving date", "")) if sep else ""))
         if not show_bio: d.update(desc="", bio="", act="", sk="", wk="")      # Update324: Employee Bio is Admin-only - never sent to employee accounts
         for k, f in (("ig", "Instagram"), ("fb", "Facebook"), ("li", "LinkedIn"), ("x", "Twitter (X)"), ("web", "Website")):
             u = social_clean(f, e.get(f, ""))

@@ -1,5 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
-  * Update325: FIX - Meet The Team on the Employee page showed less than the Admin page. The Employee route called _team_people(..., True, show_bio=False): (1) active_only=True hid every locked employee, and (2) show_bio=False blanked About / Roles & responsibilities / Daily activities / Type of work / Skills. Both pages now call _team_people the same way, so the same people and the same data appear on both; Admin keeps its own upload / replace / remove picture and Edit bio controls.
+  * Update325: Group Chat alerts - every new message from another employee now triggers a ping: soft two-tone sound, ringing chat button with a red unread badge, an in-page "new message" popup (click opens the chat), a browser desktop notification when the tab is in the background (permission asked once), a flashing tab title and a highlighted bubble inside the open chat. A bell button in the chat header mutes / unmutes it (remembered per browser). History loaded on page open never pings.
   * Update324: NEW "Reports Log" (/employee/reports-log) for Manager, Team Lead and Senior Team Lead only (checked live on every route, 403 otherwise; same visibility rule as Employee Report): Weekly / Monthly / Date-range (or single date) reports with views for Summary, Productivity Log (date-wise and process-wise, read from the Productivity log sheet), Leave, Permission and Attendance, each viewable and downloadable as CSV, plus one "Download all" file; Download CSV buttons added to Employee Report. Employee Bio is now Admin-only: bio data is no longer sent to employee accounts (the Meet The Team popup for employees shows photo, name, role and contact only).
   * Update323: Meet The Team - clicking a photo now opens a clean Employee Bio POPUP (photo, name, job role, contact, About, Roles & responsibilities, Daily activities, Type of work, Skills chips) for every employee account; Admin sees an Edit bio button in the popup (new Admin-only route /admin/team/bio/<id>); SECURITY: the manager-level Employee Details edit page can no longer change bio fields (Admin only, enforced on the server).
   * Update322: Meet The Team - Bio section in each details panel: About (short bio), Roles & responsibilities, Daily activities, Type of work and Skills (shown as chips); new Employees columns Bio / Daily Activities / Skills / Type of Work, maintained by Admin in the personal-details edit form; each block is shown only when filled and is searchable. Update321: Meet The Team - new Description section (roles & responsibilities) in each employee's details panel; new Employees column Description, maintained by Admin (textarea in the Admin personal-details edit form, 'Edit description' link on the Admin Team page); shown only when filled, searchable. Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
@@ -3568,11 +3568,22 @@ if(navigator.permissions&&navigator.permissions.query){navigator.permissions.que
 #gcp .gc-f #gcs{padding:9px 13px;border:0;border-radius:10px;background:#4a3fd0;color:#fff;font-weight:600;cursor:pointer;flex:none}
 #gcp .gc-f #gcs:disabled{opacity:.6;cursor:default}
 #gcp.gc-drop{outline:3px dashed #4a3fd0;outline-offset:-6px}
-@media print{ #gcb,#gcp{display:none}}
+#gcp .gc-h #gcbell{font-size:15px;opacity:.95}#gcp .gc-h #gcbell.off{opacity:.55}
+#gcb.gc-ring{animation:gcRing .9s ease-in-out 3,gcGlow 1s ease-out 3}
+@keyframes gcRing{0%,100%{transform:rotate(0)}15%{transform:rotate(-14deg)}30%{transform:rotate(14deg)}45%{transform:rotate(-10deg)}60%{transform:rotate(8deg)}75%{transform:rotate(-4deg)}}
+@keyframes gcGlow{0%{box-shadow:0 0 0 0 #4a8dffaa}100%{box-shadow:0 0 0 20px #4a8dff00}}
+#gct{position:fixed;right:20px;bottom:92px;z-index:100;max-width:min(300px,calc(100vw - 28px));background:#1f2433;color:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 12px 30px #0005;cursor:pointer;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;animation:gcPop .25s ease-out}
+#gct[hidden]{display:none}#gct b{display:block;font-size:11px;color:#9bb4ff;margin-bottom:2px}#gct span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes gcPop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+#gcl .gc-b.gc-new{animation:gcNew 2.4s ease-out}
+@keyframes gcNew{0%{box-shadow:0 0 0 3px #ffb02e;background:#fff3d1}100%{box-shadow:0 0 0 0 #ffb02e00}}
+@media(max-width:600px){ #gct{right:14px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
+@media print{ #gcb,#gcp,#gct{display:none}}
 </style>
 <button id="gcb" type="button" title="Group Chat - employees online now" aria-label="Group Chat" aria-expanded="false"><svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true" focusable="false"><defs><linearGradient id="gc_l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe0ff"/></linearGradient></defs><circle cx="17" cy="26" r="5.500" fill="#d6ecff" opacity="0.85"/><path d="M5 47Q5 35 17 35Q21 35 24 37L24 47Z" fill="#d6ecff" opacity="0.85"/><circle cx="47" cy="26" r="5.500" fill="#d6ecff" opacity="0.85"/><path d="M59 47Q59 35 47 35Q43 35 40 37L40 47Z" fill="#d6ecff" opacity="0.85"/><circle cx="32" cy="23" r="8" fill="url(#gc_l)"/><path d="M18 49Q18 34 32 34Q46 34 46 49Z" fill="url(#gc_l)"/></svg><span id="gcn"></span></button>
+<div id="gct" hidden role="status" aria-live="polite"></div>
 <div id="gcp" hidden role="dialog" aria-label="Group Chat">
- <div class="gc-h"><b>Group Chat</b><span id="gcc">0 online</span><button id="gcx" type="button" aria-label="Close">&times;</button></div>
+ <div class="gc-h"><b>Group Chat</b><span id="gcc">0 online</span><button id="gcbell" type="button" title="Message alerts: on" aria-label="Turn message alerts off">&#128276;</button><button id="gcx" type="button" aria-label="Close">&times;</button></div>
  <div id="gcm"></div>
  <div id="gcl"><div class="gc-e">No messages yet - say hello to everyone who is online.</div></div>
  <div id="gcpv" hidden></div>
@@ -3597,7 +3608,30 @@ var btn=$('gcb'),pan=$('gcp'),listEl=$('gcl'),memEl=$('gcm'),inp=$('gci'),cnt=$(
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function cp(n){return String.fromCodePoint(n)}
 function fmt(n){return n<1024?n+' B':(n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB')}
-function badge(n){bdg.style.display='none';document.title=base}   /* Update129: no unread badge / tab-title alert for employees */
+var unreadN=0,tT=null,tOn=false,primed=false,actx=null,toastT=null,muted=false;
+try{muted=localStorage.getItem('gcMute')==='1'}catch(e){}
+/* Update325: unread badge, flashing tab title, ping sound, desktop notification and in-page popup for new group chat messages */
+function titleAlert(){var need=unreadN>0&&(!open||document.hidden);
+ if(!need){if(tT){clearInterval(tT);tT=null}document.title=base;return}
+ if(tT)return;tT=setInterval(function(){tOn=!tOn;document.title=tOn?'('+unreadN+') New group chat message':base},1200)}
+function badge(n){unreadN=n;if(n>0&&(!open||document.hidden)){bdg.textContent=n>99?'99+':String(n);bdg.style.display='block'}else bdg.style.display='none';titleAlert()}
+function audioOn(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!actx)actx=new AC();if(actx.state==='suspended')actx.resume()}catch(e){}}
+['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,audioOn,{passive:true})});
+function ding(){if(muted)return;try{audioOn();if(!actx||actx.state!=='running')return;var t=actx.currentTime;
+ [[880,0],[1320,0.14]].forEach(function(f){var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f[0];o.connect(g);g.connect(actx.destination);
+  g.gain.setValueAtTime(0.0001,t+f[1]);g.gain.exponentialRampToValueAtTime(0.18,t+f[1]+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+f[1]+0.28);o.start(t+f[1]);o.stop(t+f[1]+0.3)})}catch(e){}}
+function preview(x){var t=x.text||'';if(!t&&x.att)t=(x.att.kind==='image'?cp(0x1F5BC)+' Photo: ':cp(0x1F4C4)+' File: ')+x.att.name;return t.length>90?t.slice(0,90)+'\u2026':t}
+function popup(x){var t=$('gct');t.textContent='';t.appendChild(el('b','',x.name+' \u00B7 Group Chat'));t.appendChild(el('span','',preview(x)));t.hidden=false;
+ clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},7000)}
+$('gct').onclick=function(){$('gct').hidden=true;setOpen(true)};
+function desktopNote(x){try{if(muted||!('Notification' in window)||Notification.permission!=='granted')return;
+ if(!document.hidden&&document.hasFocus())return;
+ var n=new Notification('Group Chat \u2013 '+x.name,{body:preview(x),tag:'gc-msg',renotify:true});n.onclick=function(){try{window.focus()}catch(e){}setOpen(true);n.close()};setTimeout(function(){try{n.close()}catch(e){}},8000)}catch(e){}}
+function alertNew(fresh){var last=fresh[fresh.length-1];ding();desktopNote(last);
+ if(!open||document.hidden){btn.classList.remove('gc-ring');void btn.offsetWidth;btn.classList.add('gc-ring');setTimeout(function(){btn.classList.remove('gc-ring')},3200);if(!open)popup(last)}}
+function askPerm(){try{if('Notification' in window&&Notification.permission==='default'&&!muted)Notification.requestPermission()}catch(e){}}
+var bell=$('gcbell');function bellUi(){bell.classList.toggle('off',muted);bell.title='Message alerts: '+(muted?'off':'on');bell.setAttribute('aria-label',muted?'Turn message alerts on':'Turn message alerts off')}
+bell.onclick=function(){muted=!muted;try{localStorage.setItem('gcMute',muted?'1':'0')}catch(e){}bellUi();if(!muted){askPerm();ding()}};bellUi();
 function note(t){var e=el('div','gc-e',t);listEl.appendChild(e);listEl.scrollTop=listEl.scrollHeight;setTimeout(function(){e.remove()},4500)}
 function members(list){memEl.textContent='';cnt.textContent=list.length+' online';
  list.forEach(function(m){memEl.appendChild(el('i',m.status==='Away'?'away':'',m.name+(m.me?' (You)':'')))})}
@@ -3621,18 +3655,19 @@ function msgs(list,now){
  if(!list.length)return;
  var e0=listEl.querySelector('.gc-e');if(e0)e0.remove();
  var down=listEl.scrollHeight-listEl.scrollTop-listEl.clientHeight<80||after<0;
- list.forEach(function(x){if(shown[x.id])return;shown[x.id]=1;var b=el('div','gc-b '+(x.mine?'me':'th'));b.setAttribute('data-ts',x.ts);
+ var fresh=[];
+ list.forEach(function(x){if(shown[x.id])return;shown[x.id]=1;var b=el('div','gc-b '+(x.mine?'me':'th'));b.setAttribute('data-ts',x.ts);if(primed&&!x.mine){b.classList.add('gc-new');fresh.push(x)}
   if(!x.mine)b.appendChild(el('b','',x.name));
   if(x.att)b.appendChild(attach(x.att,function(){return down}));
   if(x.text){var tx=el('div',emojiOnly(x.text)&&!x.att?'gc-big':'',x.text);b.appendChild(tx)}
   b.appendChild(el('small','',x.t));listEl.appendChild(b);after=Math.max(after,x.id)});
- if(down)listEl.scrollTop=listEl.scrollHeight}
+ if(down)listEl.scrollTop=listEl.scrollHeight;if(fresh.length)alertNew(fresh)}
 
 /* ---------- polling ---------- */
 function done(){busy=false;if(again){again=false;poll()}}
 function poll(){if(busy){again=true;return}busy=true;
  fetch('/employee/gc/state?after='+after+'&open='+(open&&!document.hidden?1:0),{credentials:'same-origin',cache:'no-store'})
- .then(function(r){return r.json()}).then(function(j){badge(open?0:j.unread);members(j.members);msgs(j.messages,j.now);done()}).catch(function(){done()})}
+ .then(function(r){return r.json()}).then(function(j){members(j.members);msgs(j.messages,j.now);primed=true;badge(open&&!document.hidden?0:j.unread);done()}).catch(function(){done()})}
 function setOpen(v){open=v;pan.hidden=!v;btn.setAttribute('aria-expanded',v?'true':'false');if(!v)emp.hidden=true;
  if(v){badge(0);poll();setTimeout(function(){listEl.scrollTop=listEl.scrollHeight;inp.focus()},50)}}
 
@@ -3677,7 +3712,7 @@ function buildEmoji(){if(emBuilt)return;emBuilt=true;var tabs=el('div','gc-tabs'
 $('gcemb').onclick=function(){buildEmoji();emp.hidden=!emp.hidden;if(!emp.hidden)inp.focus()};
 
 /* ---------- wiring ---------- */
-btn.onclick=function(){setOpen(!open)};
+btn.onclick=function(){askPerm();setOpen(!open)};
 $('gcx').onclick=function(){setOpen(false)};
 $('gcat').onclick=function(){fileIn.click()};
 $('gcim').onclick=function(){imgIn.click()};
@@ -3693,7 +3728,7 @@ pan.addEventListener('drop',function(e){e.preventDefault();pan.classList.remove(
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){if(!emp.hidden)emp.hidden=true;else setOpen(false)}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});
 poll();
-(function loop(){setTimeout(function(){if(!document.hidden||open)poll();loop()},open?2000:6000)})();
+(function loop(){setTimeout(function(){poll();loop()},open&&!document.hidden?2000:(document.hidden?8000:4000))})();      /* Update325: keep polling in a background tab so alerts still arrive (chat polling does not reset the idle timer) */
 })();
 </script>{% endif %}
 {% if session.role=='admin' and request.path not in ['/admin/welcome'] %}<script>/* Update88: Admin page auto-refresh every 2 minutes (same as F5), repeating. Admin browser only. */
@@ -17054,8 +17089,7 @@ def admin_team():
 @app.route("/employee/team")
 @need("employee")
 def employee_team():
-    # Update325: SAME team data as the Admin page - same people (nobody filtered out), same bio / social fields (only Admin-only controls differ)
-    return page(TEAM_PAGE, title="Meet The Team", people=_team_people("/employee/team/photo/"), is_admin=False, sel="", opn=False)
+    return page(TEAM_PAGE, title="Meet The Team", people=_team_people("/employee/team/photo/", True, show_bio=False), is_admin=False, sel="", opn=False)
 
 @app.route("/admin/team/bio/<eid>", methods=["POST"])
 @need("admin")

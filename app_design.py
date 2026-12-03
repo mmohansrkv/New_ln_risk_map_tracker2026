@@ -3,7 +3,7 @@
   * Update327: Meet The Team - nobody drops out of the list any more just because their LOGIN is disabled / not yet enabled (the old filter hid every "Account locked" employee from colleagues, so people disappeared when the Admin changed login access). Resigned / NCNS still show at the bottom with their badge. Removal is now an explicit, Admin-only decision: Admin Team page > details panel > "Remove from Meet The Team" / "Show in Meet The Team" (new sheet "Team Visibility", created automatically; the employee's data is kept; a hidden person is marked on the Admin page). If that sheet cannot be read, everybody is shown.
   * Update326: Meet The Team FIX - the section and every uploaded employee detail (photo, designation, contact, bio, responsibilities, daily activities, type of work, skills) stay visible to ALL employee accounts again (read-only). Update324 had wrongly stopped sending bio data to employee accounts, which made the popup look empty. Only the Admin can add / edit / DELETE bios (new Admin-only "Delete bio" button + server check) or remove a picture; nothing is ever removed automatically. If Google Sheets has a hiccup, the last good Team list is shown instead of an empty / failed page, and the Meet The Team menu item is always present for every signed-in employee.
   * Update325: Group Chat alerts - every new message from another employee now triggers a ping: soft two-tone sound, ringing chat button with a red unread badge, an in-page "new message" popup (click opens the chat), a browser desktop notification when the tab is in the background (permission asked once), a flashing tab title and a highlighted bubble inside the open chat. A bell button in the chat header mutes / unmutes it (remembered per browser). History loaded on page open never pings.
-  * Update325: FIX - Employee > Productivity Info month dropdown listed only the current and previous month (prod_months), so October 2026 disappeared once the date passed November. It now lists every month from the tracking start (Oct 2026) to the current month, newest first, plus any older month that already has this employee's entries; data loading (load_subs) is unchanged and filters by the chosen month, so every record of that month is shown with View / Edit / Delete.\n  * Update324: NEW "Reports Log" (/employee/reports-log) for Manager, Team Lead and Senior Team Lead only (checked live on every route, 403 otherwise; same visibility rule as Employee Report): Weekly / Monthly / Date-range (or single date) reports with views for Summary, Productivity Log (date-wise and process-wise, read from the Productivity log sheet), Leave, Permission and Attendance, each viewable and downloadable as CSV, plus one "Download all" file; Download CSV buttons added to Employee Report. Employee Bio is now Admin-only: bio data is no longer sent to employee accounts (the Meet The Team popup for employees shows photo, name, role and contact only).
+  * Update324: NEW "Reports Log" (/employee/reports-log) for Manager, Team Lead and Senior Team Lead only (checked live on every route, 403 otherwise; same visibility rule as Employee Report): Weekly / Monthly / Date-range (or single date) reports with views for Summary, Productivity Log (date-wise and process-wise, read from the Productivity log sheet), Leave, Permission and Attendance, each viewable and downloadable as CSV, plus one "Download all" file; Download CSV buttons added to Employee Report. Employee Bio is now Admin-only: bio data is no longer sent to employee accounts (the Meet The Team popup for employees shows photo, name, role and contact only).
   * Update323: Meet The Team - clicking a photo now opens a clean Employee Bio POPUP (photo, name, job role, contact, About, Roles & responsibilities, Daily activities, Type of work, Skills chips) for every employee account; Admin sees an Edit bio button in the popup (new Admin-only route /admin/team/bio/<id>); SECURITY: the manager-level Employee Details edit page can no longer change bio fields (Admin only, enforced on the server).
   * Update322: Meet The Team - Bio section in each details panel: About (short bio), Roles & responsibilities, Daily activities, Type of work and Skills (shown as chips); new Employees columns Bio / Daily Activities / Skills / Type of Work, maintained by Admin in the personal-details edit form; each block is shown only when filled and is searchable. Update321: Meet The Team - new Description section (roles & responsibilities) in each employee's details panel; new Employees column Description, maintained by Admin (textarea in the Admin personal-details edit form, 'Edit description' link on the Admin Team page); shown only when filled, searchable. Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
   * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
@@ -925,6 +925,27 @@ def separated_ids():
         _sep_cache[0], _sep_cache[1] = time.monotonic(), ids
     return _sep_cache[1]
 def is_separated(eid): return _key(eid) in separated_ids()
+
+# ---- Update329: Manager / Team Lead / Senior Team Lead pages - the Productivity Log of a Resigned / NCNS employee is shown ONLY up to the date the Admin marked
+# the status (the Relieving date entered with it). Nothing after that date is shown, so from the FOLLOWING month the employee has no Productivity Log at all.
+# Admin pages are NOT affected (they keep the complete log).
+def plog_cut(eid):
+    """ISO relieving date (YYYY-MM-DD) of a Resigned / NCNS employee, else None (active employee, or no valid date entered)."""
+    k = _key(eid)
+    for e in rows("Employees"):
+        if _key(e.get("Employee ID", "")) == k:
+            if not emp_sep(e): return None
+            try: return dt.date.fromisoformat(str(e.get("Relieving date", "")).strip()[:10]).isoformat()
+            except ValueError: return None
+    return None
+def plog_cut_map():
+    """{normalised Employee ID: ISO relieving date} for every Resigned / NCNS employee that has a valid relieving date."""
+    out = {}
+    for e in rows("Employees"):
+        if not emp_sep(e): continue
+        try: out[_key(e.get("Employee ID", ""))] = dt.date.fromisoformat(str(e.get("Relieving date", "")).strip()[:10]).isoformat()
+        except ValueError: pass
+    return out
 
 def _day_pct(prod, avail, tph, procs):
     """Productivity % of one day's entry. Hours-based (available hrs logged = 100%) unless the entry has processes with an Admin count target,
@@ -7823,11 +7844,14 @@ def admin_employee_plog(eid):
     ctx = plog_ctx(eid, request.args.get("month", "").strip())
     return page(T_PLOG, title=ctx["emp"]["Name"] + " - Productivity Log", back_url="/admin/log", back_label="Productivity Log", base_url=request.path, show_personal=True, **ctx)
 
-def plog_ctx(eid, month):
+def plog_ctx(eid, month, cutoff=False):
     """Update237: everything the detailed date-wise Productivity Log page shows for ONE employee (read from the existing Productivity log via load_subs)."""
     prefetch(*ADMIN_EMP_SHEETS)
     emp = emp_or_404(eid); eid = str(emp["Employee ID"])
     subs = load_subs(eid)
+    if cutoff:      # Update329: Manager / Team Lead / Senior Team Lead views - nothing after the Resigned / NCNS relieving date
+        _c = plog_cut(eid)
+        if _c: subs = [x for x in subs if str(x["date"])[:10] <= _c]
     label = "All time"
     if month:
         try: m0, m1 = month_range(month); month = m0.strftime("%Y-%m"); label = m0.strftime("%B %Y")
@@ -9457,23 +9481,10 @@ def employee_home():
                 perm_remaining=round(PERMISSION_MONTHLY_LIMIT - perm_used, 2), perm_taken=perm_taken, **ctx)
 
 def prod_months():
-    """Update325: months an employee can open on Productivity Info - EVERY month from the productivity tracking start
-    (PROD_TRACKING_START, Oct 2026) up to the current month, newest first (previously only current + previous month, so
-    Oct 2026 vanished from the dropdown once the calendar moved past November). Any month that already has one of this
-    employee's entries is also listed, so older records are never hidden."""
+    """Update91: months an employee can open on Productivity Info - the current month and the previous month."""
     t = today_local(); cur = t.replace(day=1)
-    start = PROD_TRACKING_START.replace(day=1)
-    try:
-        have = {str(s_["date"])[:7] for s_ in load_subs(session.get("emp_id")) if _key(s_["emp_id"]) == _key(session.get("emp_id")) and str(s_.get("date", ""))[:7]}
-        for h in have:
-            y, m = map(int, h.split("-")); d0 = dt.date(y, m, 1)
-            if d0 < start: start = d0
-    except Exception: pass
-    out, d = [], cur
-    while d >= start:
-        out.append(d)
-        d = (d - dt.timedelta(days=1)).replace(day=1)
-    return out or [cur]
+    prev = (cur - dt.timedelta(days=1)).replace(day=1)
+    return [cur, prev]
 
 @app.route("/employee/productivity")
 @need("employee")
@@ -9510,8 +9521,8 @@ def employee_productivity():
         '<label style="margin:0"><b>Month</b> <select name="month" onchange="this.form.submit()">'
         '{% for m in months %}<option value="{{m.strftime(\'%Y-%m\')}}"{{\' selected\' if m==sel else \'\'}}>{{m.strftime(\'%B %Y\')}} &ndash; Productivity</option>{% endfor %}'
         '</select></label><noscript><button class="primary">Show</button></noscript>'
-        '{% if not is_cur %}<span class="mut">Earlier month &ndash; you can view, edit or delete your own entries.</span>{% endif %}</form>'
-        '<h2>{{ \'This month\' if is_cur else \'Earlier month\' }} ({{mlabel}})</h2>'
+        '{% if not is_cur %}<span class="mut">Previous month &ndash; you can view, edit or delete your own entries.</span>{% endif %}</form>'
+        '<h2>{{ \'This month\' if is_cur else \'Previous month\' }} ({{mlabel}})</h2>'
         '<div class="totals">Entries: <b>{{m_count}}</b> &middot; '
         'Productive: <b>{{m_prod|g}}</b> hrs &middot; '
         'Non-productive: <b>{{m_non|g}}</b> hrs &middot; '
@@ -13007,7 +13018,7 @@ def _team_plog_page():
     emps = sorted(rows("Employees"), key=lambda e: (sep_rank(e), str(e.get("Name", "")).lower()))
     if emp_q:
         ql = emp_q.lower(); emps = [e for e in emps if ql in str(e["Employee ID"]).lower() or ql in str(e["Name"]).lower()]
-    subs, leaves = load_subs(), rows("Leave")
+    subs, leaves = load_subs(), rows("Leave"); cuts = plog_cut_map()
     if proc_q:      # process search: matching records of the matching employees (all dates unless a month is picked)
         pl = proc_q.lower(); ids = {_key(e["Employee ID"]): e for e in emps}; tph = process_rates(); out = []
         if month_arg:
@@ -13016,6 +13027,7 @@ def _team_plog_page():
         for x in subs:
             e = ids.get(_key(x["emp_id"]))
             if e is None or (m0 and not (str(m0) <= str(x["date"]) <= str(m1))): continue
+            if _key(x["emp_id"]) in cuts and str(x["date"])[:10] > cuts[_key(x["emp_id"])]: continue      # Update329
             for p in x["procs"]:
                 if pl not in str(p["name"]).lower(): continue
                 rate = tph.get(p["name"], 0) or 0; tgt = p["hour"] * rate
@@ -13034,6 +13046,7 @@ def _team_plog_page():
     end_m = min(m1, today - dt.timedelta(days=1)); lrows = []
     for e in emps:      # same figures as Admin > Employee Info > Productivity
         eid = str(e["Employee ID"]).strip(); k = _key(eid)
+        if k in cuts and cuts[k] < str(m0): continue      # Update329: Resigned / NCNS - no Productivity Log from the month after the relieving date
         pstart, jd, basis = prod_start_info(eid); r = reps.get(k, {})
         ea = max(m0, jd) if jd else m0
         entries = len({x["date"] for x in by_emp.get(k, []) if not x["off"] and str(ea) <= x["date"] <= str(m1)})
@@ -13073,7 +13086,7 @@ def employee_team_audit_detail(eid): return _audit_detail("/employee/team-audit"
 def employee_team_plog(eid):
     if not plog_user(): abort(403)
     prefetch("Employees", "Productivity log", "Leave", "Holidays", "Processes", "Permissions")
-    ctx = plog_ctx(eid, request.args.get("month", "").strip())
+    ctx = plog_ctx(eid, request.args.get("month", "").strip(), cutoff=True)
     return page(T_PLOG, title=ctx["emp"]["Name"] + " - Productivity Log", back_url="/employee/team-logs", back_label="Team Logs", base_url=request.path, show_personal=False, **ctx)
 
 # ---------------------------------------------------------------- Update296: Employee Report (Manager / Team Lead / Senior Team Lead)
@@ -13291,7 +13304,7 @@ def employee_report_detail(eid):
                          dur=", ".join(str(a.get("Duration")) for a in ss if a.get("Duration"))))
         d += dt.timedelta(days=1)
     days.reverse()
-    pc = plog_ctx(eid, "" if month == "all" else month)
+    pc = plog_ctx(eid, "" if month == "all" else month, cutoff=True)
     e = dict(id=eid, name=emp.get("Name", ""), desig=emp.get("Designation", ""))      # never pass the whole Employees row (it holds the password column)
     return page(REP_DETAIL, title=e["name"] + " - Employee Report", e=e, month=month, label=label, k=dict(r, vo=bool(r.get("vo"))), t=t, days=days, pdates=pc["dates"], plines=pc["lines"], lv=lv, pm=pm)
 
@@ -13371,7 +13384,9 @@ def _rl_data(level, view, P):
         H = (["Employee ID", "Name", "Designation", "Date", "Day", "Processes worked", "Productive hrs", "Non-productive hrs", "Total hrs", "Target count", "Completed count", "Target status", "Productivity %", "Submitted at"]
              if view == "productivity" else ["Employee ID", "Name", "Designation", "Date", "Day", "Process", "Description", "Hours", "Target count", "Completed count", "Result", "Productivity %"])
         tph = process_rates() if view == "process" else {}
-        for x in sorted((x for x in load_subs() if _key(x["emp_id"]) in ids and str(d0) <= str(x["date"]) <= str(d1)), key=lambda z: (str(z["date"]), str(z["emp_id"]))):
+        _cm = plog_cut_map()      # Update329: Resigned / NCNS - rows only up to the relieving date
+        for x in sorted((x for x in load_subs() if _key(x["emp_id"]) in ids and str(d0) <= str(x["date"]) <= str(d1)
+                         and not (_key(x["emp_id"]) in _cm and str(x["date"])[:10] > _cm[_key(x["emp_id"])])), key=lambda z: (str(z["date"]), str(z["emp_id"]))):
             e = ids[_key(x["emp_id"])]
             if view == "productivity":
                 out.append([*nm(e), x["date"], dname(x["date"]), ", ".join(dict.fromkeys(pp["name"] for pp in x["procs"])), x["prod"], x["non"], x["total"], x["tgt_total"], x["cnt_total"],
@@ -13455,7 +13470,8 @@ def employee_team_prod():
     month = request.args.get("month") or today_local().strftime("%Y-%m")
     q = request.args.get("emp", "").strip().lower()
     m0, m1 = month_range(month)
-    subs = [x for x in load_subs() if str(m0) <= str(x["date"]) <= str(m1) and (not q or q in str(x["emp_id"]).lower() or q in str(x["emp_name"]).lower())]
+    _cm = plog_cut_map()
+    subs = [x for x in load_subs() if str(m0) <= str(x["date"]) <= str(m1) and not (_key(x["emp_id"]) in _cm and str(x["date"])[:10] > _cm[_key(x["emp_id"])]) and (not q or q in str(x["emp_id"]).lower() or q in str(x["emp_name"]).lower())]
     total = len(subs); subs = subs[:600]
     return page(TEAM_PROD, title="Team Logs - Productivity Log", tl="prod", month=m0.strftime("%Y-%m"), label=m0.strftime("%B %Y"), emp=request.args.get("emp", ""),
                 subs=subs, total=total, more=total > len(subs))

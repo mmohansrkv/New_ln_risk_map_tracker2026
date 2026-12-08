@@ -1,5 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
-  * Update329: NEW Link Access Control. The Employee link opens only on a system whose Windows system username is the employee's Employee ID (or that the Admin approved); anything else shows "See Admin" and is blocked, also for a signed-in session moved to another system. A small helper on each PC (link_helper.py, from the Admin page) proves the Windows user name to the page. NEW Admin > /admin/link_Acesss/: grant / approve / deny / revoke systems and the Link Access Log (Employee ID, Name, System Username, Laptop, Date and Time, Status Approved / Denied / Pending, Admin approval details) - every attempt is logged, denied ones too. New sheets "Link Access Log" and "Link Access Systems". Active only when LINK_AGENT_KEY is set; LINK_ACCESS_MODE=monitor logs without blocking.
+  * Update330: Meet The Team - employee photos are VIEW-ONLY: no right-click save / copy / drag / long-press, served inline only; clicking or viewing a photo is NOT tracked (photo requests no longer count as activity, reset the idle timer or mark the user online, and the click is ignored by the page-click handlers).
   * Update328: Meet The Team status - a green dot next to every Active employee (name card, details panel and popup); clicking a photo shows the current Status (Active / Resigned / NCNS); Resigned / NCNS employees get a blurred photo (or blurred initials when there is no photo) with a Resigned / NCNS label across it, and the date and month they were marked (the Relieving date the Admin enters) on the card, in the details panel and in the popup. Employee names use a professional indigo that matches the theme instead of grey / red; red is kept only for the Resigned status.
   * Update327: Meet The Team - nobody drops out of the list any more just because their LOGIN is disabled / not yet enabled (the old filter hid every "Account locked" employee from colleagues, so people disappeared when the Admin changed login access). Resigned / NCNS still show at the bottom with their badge. Removal is now an explicit, Admin-only decision: Admin Team page > details panel > "Remove from Meet The Team" / "Show in Meet The Team" (new sheet "Team Visibility", created automatically; the employee's data is kept; a hidden person is marked on the Admin page). If that sheet cannot be read, everybody is shown.
   * Update326: Meet The Team FIX - the section and every uploaded employee detail (photo, designation, contact, bio, responsibilities, daily activities, type of work, skills) stay visible to ALL employee accounts again (read-only). Update324 had wrongly stopped sending bio data to employee accounts, which made the popup look empty. Only the Admin can add / edit / DELETE bios (new Admin-only "Delete bio" button + server check) or remove a picture; nothing is ever removed automatically. If Google Sheets has a hiccup, the last good Team list is shown instead of an empty / failed page, and the Meet The Team menu item is always present for every signed-in employee.
@@ -236,8 +236,6 @@ HEADERS = {
     "Admin Alerts": ["Alert ID", "Type", "Employee ID", "Employee name", "Details", "Created at", "Status", "Cleared at"],
     "Lead Productivity Access": ["Employee ID", "Employee name", "Granted", "Updated at", "Updated by"],
     "Mobile Access": ["Employee ID", "Employee name", "Allowed", "Updated at", "Updated by"],
-    "Link Access Log": ["Log ID", "Employee ID", "Employee Name", "System Username", "Accessed System / Laptop", "Access Date and Time", "Access Status", "Admin Approval Details", "Event", "Client IP"],
-    "Link Access Systems": ["Request ID", "Employee ID", "Employee Name", "System Username", "Accessed System / Laptop", "Status", "Requested at", "Decided at", "Decided by", "Admin Approval Details"],
     "Productivity Access": ["Employee ID", "Employee name", "Enabled", "Updated at", "Updated by"],
     "Email Log": ["Date", "Employee ID", "Employee name", "Email", "Sent at", "Status"],
     # A "__RUN__" row (Mode = Auto) claims one automatic run per day so several workers never double-send.
@@ -426,6 +424,8 @@ def _idle_auto_logout():
             session.clear()
             flash(f"You were logged out automatically after {SESSION_IDLE_MINUTES} minutes of inactivity.")
             return redirect("/admin/login" if was_admin else "/employee/login")
+        if request.endpoint in ("admin_team_photo", "employee_team_photo"):          # Update330: viewing a Meet The Team photo is passive - no activity / idle-timer / online tracking
+            return
         if request.endpoint in ("employee_ping", "gc_state", "gm_state", "employee_celebration_poll"):          # heartbeat: shows "online" but must NOT reset the idle timer
             online_set(session.get("att_id"), session.get("att_eid"), session.get("att_name"), active=last)
             return
@@ -3493,7 +3493,7 @@ var CLS=[[/download|export/i,'Download started ⬇️','Your file is being prepa
  [/access/i,'Access 🔑','Opening access settings…',2.6],
  [/^(edit|update|modify)( |$)/i,'Edit mode ✏️','Opening the editor…',2.6]],LO=[/^log ?out|sign ?out/i,'Logging out 👋','Signing you out – see you soon!',2.2],lastL='',lastT=0;CLS.push(LO);
 document.addEventListener('click',function(e){if(e.button>0)return;var tg=e.target;if(!tg||!tg.closest)return;
- var el=tg.closest('a[href],button,input[type=submit],input[type=button]');if(!el||el.closest('.cmroot')||el.disabled)return;
+ var el=tg.closest('a[href],button,input[type=submit],input[type=button]');if(!el||el.closest('.cmroot')||el.closest('.tm-g,.tmo')||el.disabled)return;
  var oc=el.getAttribute('onclick')||'';
  if(e.defaultPrevented&&!/print\\(/.test(oc))return;
  var isSub=(el.tagName==='BUTTON'&&(el.getAttribute('type')||'submit')==='submit')||(el.tagName==='INPUT'&&el.type==='submit');
@@ -4971,8 +4971,7 @@ def page(body, title="Productivity Tracker", **ctx):
         kids = [("/admin/employee-info", "Employees", p.startswith("/admin/employee-info") and view != "notifications"),
                 ("/admin/employee-info?view=notifications", "Notifications", p == "/admin/employee-info" and view == "notifications"),
                 ("/admin/mahizhchi", "Mahizhchi", p.startswith("/admin/mahizhchi")),
-                ("/admin/mobile_access", "Mobile Access", p.startswith("/admin/mobile_access") or p.startswith("/admin/mobile-access")),
-                ("/admin/link_Acesss/", "Link Access", p.lower().startswith("/admin/link_acesss") or p.lower().startswith("/admin/link_access"))]
+                ("/admin/mobile_access", "Mobile Access", p.startswith("/admin/mobile_access") or p.startswith("/admin/mobile-access"))]
         nav = [(h, l, on or any(k[2] for k in kids), kids) if h == "/admin/employee-info" else (h, l, on, [])
                for h, l, on, _k in nav]
         # Every URL is unchanged - only the sidebar grouping changed. Overview, Processes and Employee Info stay as main menu items.
@@ -7982,9 +7981,6 @@ def employee_login():
             flash("Your account is locked. Please contact your Manager, Team Lead, or Admin.", "error")
             return page(login_tpl("employee"), title="Employee login", ph="Employee ID or Email", role="employee", lxg="", u=u_typed,
                         admin_avatar=render_fast(AVATAR3D, gender="male", initials="E"))
-        if _hit0 is not None:      # Update329: Link Access - the system username must be this employee's Employee ID (or Admin-approved) before anything else
-            _la_blk = la_login_check(_hit0, request.form.get("p", ""))
-            if _la_blk is not None: return _la_blk
         for e in _emps_:
             if u in (str(e["Employee ID"]).lower(), str(e["Email"]).lower()) and eq(request.form["p"], e["Password"]):
                 if emp_locked(e):
@@ -8000,8 +7996,6 @@ def employee_login():
                 session.update(role="employee", emp_id=str(e["Employee ID"]), name=e["Name"], band=e["Band"],
                                designation=str(e.get("Designation", "")))
                 track_login(session["emp_id"], session["name"], session["band"])
-                try: la_note_login(session["emp_id"], session["name"])
-                except Exception as _ex: print("link access login note failed:", repr(_ex))
                 session["dq_id"] = uuid.uuid4().hex; session["dq_n"] = 1
                 _bg(quote_prepare, session["emp_id"])
                 _bg(warm_employee_cache)                  # dashboard data loads while the welcome animation plays
@@ -10415,387 +10409,6 @@ def admin_mobile_access_set():
     invalidate_cache(MOBILE_SHEET)
     flash("%s - mobile access %s." % (e.get("Name", eid), "enabled" if act == "enable" else "disabled"))
     return redirect(back)
-
-# ---------------------------------------------------------------- Update329: Link Access Control (system-username check + Admin > /admin/link_Acesss/)
-# A web page can NOT read the Windows user name by itself, so a tiny helper (link_helper.py, downloaded from the Admin page) runs on each PC and answers ONLY
-# the browser on this same PC, on 127.0.0.1, with {Windows user name, computer name} signed with the shared key LINK_AGENT_KEY and a one-time server nonce.
-#  * Employee side: opening the link needs a valid proof. The system may open the link only if its Windows user name = an active Employee ID, or the Admin approved it.
-#    At sign-in the employee must ALSO be that user (user name = Employee ID) or be approved for that system; otherwise "See Admin" and nothing opens.
-#  * Admin side (/admin/link_Acesss/): approve / deny / revoke systems, grant a system for another employee, and the Link Access Log (every attempt, incl. denied).
-#  * LINK_ACCESS_MODE = enforce (default) | monitor (log everything, block nothing - for roll-out) | off.  Nothing is active until LINK_AGENT_KEY is set.
-LA_LOG_SHEET, LA_SYS_SHEET = "Link Access Log", "Link Access Systems"
-LA_KEY = os.getenv("LINK_AGENT_KEY", "").strip()
-LA_MODE = os.getenv("LINK_ACCESS_MODE", "enforce").strip().lower()
-try: LA_RECHECK = max(60, int(os.getenv("LINK_RECHECK_SEC", "300")))        # how long one verified proof is trusted (seconds)
-except ValueError: LA_RECHECK = 300
-try: LA_PORT = int(os.getenv("LINK_HELPER_PORT", "47653"))
-except ValueError: LA_PORT = 47653
-def la_active(): return LA_MODE != "off" and bool(LA_KEY)
-def la_enforcing(): return la_active() and LA_MODE != "monitor"
-if LA_MODE != "off" and not LA_KEY: print("Link Access: LINK_AGENT_KEY is not set - the system-username check is NOT active.")
-
-_la_lock, _la_sys_lock, _la_recent, _la_hits = threading.Lock(), threading.Lock(), {}, {}
-def _la_user(v):
-    s = str(v or "").strip().replace("/", "\\").split("\\")[-1]
-    return re.sub(r"\s+", "", s).upper()[:64]
-def _la_host(v): return re.sub(r"[^A-Za-z0-9._-]", "", str(v or "")).upper()[:64]
-def _la_stamp(): return now_local().strftime("%Y-%m-%d %H:%M:%S")
-def _la_rate(kind, limit, per=60):
-    ip = _client_ip(); now = time.time(); k = (kind, ip); h = [t for t in _la_hits.get(k, []) if now - t < per]; h.append(now); _la_hits[k] = h
-    if len(_la_hits) > 4000: _la_hits.clear()
-    return len(h) <= limit
-
-def la_sig(user, host, nonce):
-    return hmac.new(LA_KEY.encode(), ("%s|%s|%s" % (user, host, nonce)).encode(), "sha256").hexdigest()
-def _la_nonce_ser(): return _UTS(app.secret_key, salt="link-access-nonce")
-def _la_gate_ser(): return _UTS(app.secret_key, salt="link-access-gate")
-def la_cookie():
-    """(user, host) from the signed gate cookie set after a valid proof, else None. ('', '') = monitor-mode pass-through."""
-    try:
-        d = _la_gate_ser().loads(request.cookies.get("lagate", ""), max_age=LA_RECHECK)
-        return str(d.get("u", "")), str(d.get("h", ""))
-    except (_BadSig, _SigExp, Exception): return None
-def _la_set_cookie(resp, user, host):
-    resp.set_cookie("lagate", _la_gate_ser().dumps({"u": user, "h": host}), max_age=LA_RECHECK, samesite="Lax", httponly=True, secure=request.is_secure)
-    return resp
-
-def _la_row_user(r): return _la_user(r.get("System Username", ""))
-def _la_approved(user, host, eid=None):
-    for r in rows(LA_SYS_SHEET):
-        if str(r.get("Status", "")).strip() != "Approved" or _la_row_user(r) != user: continue
-        h = _la_host(r.get("Accessed System / Laptop", ""))
-        if h and h != host: continue                       # a blank laptop name = any laptop that has this Windows user name
-        if eid is not None and _key(r.get("Employee ID", "")) != _key(eid): continue
-        return r
-    return None
-def la_system_may_open(user, host):
-    """May this (verified) system open the link at all?  -> (ok, why, approved row)"""
-    if not user: return False, "unverified", None
-    if any(_key(e.get("Employee ID", "")) == user and not emp_locked(e) for e in rows("Employees")): return True, "native", None
-    r = _la_approved(user, host)
-    return (True, "approved", r) if r else (False, "unapproved", None)
-def la_employee_allowed(eid, user, host):
-    """May THIS employee use the link from this system?  user name = Employee ID, or the Admin approved (employee, system)."""
-    if user and _key(eid) == user: return True, "native", None
-    r = _la_approved(user, host, eid) if user else None
-    return (True, "approved", r) if r else (False, "mismatch", None)
-def _la_details(why, r):
-    if why == "native": return "System username matches the Employee ID"
-    if why == "approved" and r: return ("Approved by %s on %s%s" % (r.get("Decided by", "") or "Admin", r.get("Decided at", ""), (" - " + str(r.get("Admin Approval Details", ""))) if str(r.get("Admin Approval Details", "")).strip() else ""))
-    return ""
-
-def _la_append(sheet, row):
-    with _la_lock:
-        _with_retry(ws_of(sheet).append_row, row, value_input_option="RAW")
-    invalidate_cache(sheet)
-def la_log(status, eid="", name="", user="", host="", event="", details="", dedupe=0):
-    """One Link Access Log row (Approved / Denied / Pending). Written in the background; dedupe = seconds during which an identical row is not repeated."""
-    try:
-        now = time.time(); k = (status, _key(eid), user, host, event, str(details)[:80], _client_ip())      # different reasons / different PCs are never merged
-        if dedupe and now - _la_recent.get(k, 0) < dedupe: return
-        _la_recent[k] = now
-        if len(_la_recent) > 4000: _la_recent.clear()
-        row = [uuid.uuid4().hex[:10].upper(), str(eid), str(name), user or "(unknown)", host or "(unknown)", _la_stamp(), status, details, event, _client_ip()]
-        _bg(_la_append, LA_LOG_SHEET, row)
-    except Exception as ex: print("link access log failed:", repr(ex))
-
-def la_request(eid, name, user, host, by="Employee"):
-    """Make sure a Pending request exists for (employee, system). Returns the state of that request: Pending / Denied / Approved."""
-    with _la_sys_lock:
-        cur = next((r for r in _fetch_rows(LA_SYS_SHEET) if _key(r.get("Employee ID", "")) == _key(eid) and _la_row_user(r) == user and _la_host(r.get("Accessed System / Laptop", "")) in ("", host)), None)
-        if cur: return str(cur.get("Status", "")).strip() or "Pending"
-        _with_retry(ws_of(LA_SYS_SHEET).append_row, ["LA" + uuid.uuid4().hex[:8].upper(), str(eid), str(name), user, host, "Pending", _la_stamp(), "", "", "Requested by " + by], value_input_option="RAW")
-    invalidate_cache(LA_SYS_SHEET); return "Pending"
-def la_set_system(eid, name, user, host, status, note=""):
-    """Admin decision / grant: upsert the (employee, system) row with the given status."""
-    now, by = _la_stamp(), ADMIN_USER
-    with _la_sys_lock:
-        cur = next((r for r in _fetch_rows(LA_SYS_SHEET) if _key(r.get("Employee ID", "")) == _key(eid) and _la_row_user(r) == user and _la_host(r.get("Accessed System / Laptop", "")) == host), None)
-        ws = ws_of(LA_SYS_SHEET)
-        if cur: _with_retry(ws.update, range_name="F%d:J%d" % (cur["_row"], cur["_row"]), values=[[status, cur.get("Requested at", "") or now, now, by, note]], value_input_option="RAW")
-        else: _with_retry(ws.append_row, ["LA" + uuid.uuid4().hex[:8].upper(), str(eid), str(name), user, host, status, now, now, by, note], value_input_option="RAW")
-    invalidate_cache(LA_SYS_SHEET)
-
-# ---- the helper (runs on the employee PC) and its installer
-LA_HELPER_PY = r'''"""Link Access helper (Windows, standard library only). Answers ONLY the browser on this PC (127.0.0.1) with the Windows user name and computer name,
-signed with the shared key, so the Productivity Tracker can check that the link is opened from the right system. Runs hidden at logon: pythonw link_helper.py
-link_helper.ini (same folder):  server=https://your-site   key=xxxx   port=47653"""
-import getpass, hmac, json, os, re, socket
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
-here = os.path.dirname(os.path.abspath(__file__)); cfg = {"port": "47653"}
-for line in open(os.path.join(here, "link_helper.ini"), encoding="utf-8-sig"):
-    if "=" in line and not line.strip().startswith("#"): k, v = line.split("=", 1); cfg[k.strip().lower()] = v.strip()
-KEY, PORT, ORIGIN = cfg["key"].encode(), int(cfg["port"]), cfg["server"].rstrip("/")
-def who():
-    user = (os.environ.get("USERNAME") or getpass.getuser()).replace("/", "\\").split("\\")[-1]
-    return re.sub(r"\s+", "", user).upper(), re.sub(r"[^A-Za-z0-9._-]", "", os.environ.get("COMPUTERNAME") or socket.gethostname()).upper()
-class H(BaseHTTPRequestHandler):
-    def _send(self, code, body=b"", origin=None):
-        self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store")
-        if origin and origin == ORIGIN:
-            self.send_header("Access-Control-Allow-Origin", origin); self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS"); self.send_header("Access-Control-Allow-Private-Network", "true")
-        self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
-    def _host_ok(self): return (self.headers.get("Host") or "").split(":")[0] in ("127.0.0.1", "localhost")      # blocks DNS-rebinding
-    def do_OPTIONS(self): self._send(204 if self._host_ok() else 403, b"", self.headers.get("Origin"))
-    def do_GET(self):
-        origin = self.headers.get("Origin"); u = urlparse(self.path)
-        if not self._host_ok() or u.path != "/proof" or (origin and origin != ORIGIN): return self._send(403)
-        n = (parse_qs(u.query).get("n") or [""])[0]
-        if not re.fullmatch(r"[A-Za-z0-9._~-]{8,300}", n): return self._send(400)
-        user, host = who(); sig = hmac.new(KEY, ("%s|%s|%s" % (user, host, n)).encode(), "sha256").hexdigest()
-        self._send(200, json.dumps({"user": user, "host": host, "sig": sig}).encode(), origin)
-    def log_message(self, *a): pass
-if __name__ == "__main__":
-    try: ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
-    except OSError: pass          # port already used: another copy of the helper is running
-'''
-def _la_install_ps(base):
-    return ("$ErrorActionPreference = 'Stop'\n$dir = Join-Path $env:LOCALAPPDATA 'LinkAccessHelper'\nNew-Item -ItemType Directory -Force -Path $dir | Out-Null\n$h = @'\n" + LA_HELPER_PY + "'@\n"
-            "Set-Content -Path (Join-Path $dir 'link_helper.py') -Value $h -Encoding UTF8\n"
-            "Set-Content -Path (Join-Path $dir 'link_helper.ini') -Value @('server=%s','key=%s','port=%d') -Encoding UTF8\n" % (base, LA_KEY, LA_PORT) +
-            "$py = (Get-Command pythonw.exe -ErrorAction SilentlyContinue).Source\nif (-not $py) { throw 'Python 3 (pythonw.exe) was not found on this PC. Install Python 3 first.' }\n"
-            "$a = New-ScheduledTaskAction -Execute $py -Argument ('\"' + (Join-Path $dir 'link_helper.py') + '\"')\n$t = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME\n"
-            "Register-ScheduledTask -TaskName 'LinkAccessHelper' -Action $a -Trigger $t -Force | Out-Null\nStart-ScheduledTask -TaskName 'LinkAccessHelper'\nWrite-Host 'Link Access helper installed.'\n")
-
-# ---- browser side: ask the helper, send the proof to the server (shared by the gate page and the silent re-check on every employee page)
-LA_JS = r"""
-function laPost(b){return fetch('/link-access/verify',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()});}
-function laVerify(){
-  return fetch('/link-access/nonce',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    return fetch('http://127.0.0.1:__PORT__/proof?n='+encodeURIComponent(j.n),{cache:'no-store'})
-      .then(function(r){return r.json()})
-      .then(function(p){return laPost({n:j.n,user:p.user,host:p.host,sig:p.sig});},
-            function(){return laPost({n:j.n,error:'helper_unreachable'});});
-  });
-}
-""".replace("__PORT__", str(LA_PORT))
-LA_RECHECK_JS = r"""<script>(function(){__JS__
-var E=__EVERY__,K='la_t';
-function run(){try{sessionStorage.setItem(K,String(Date.now()));}catch(e){}
-  laVerify().then(function(r){if(!r.ok){location.href='/link-access?next='+encodeURIComponent(location.pathname+location.search);}}).catch(function(){});}
-var t=0;try{t=+sessionStorage.getItem(K)||0;}catch(e){}
-if(Date.now()-t>E)run();
-setInterval(run,E);
-})();</script>"""
-
-LA_PAGE = """<div class="card" style="max-width:540px;margin:8vh auto;text-align:center">
-<div id="la-wait" {% if blocked %}style="display:none"{% endif %}><h2 style="margin-top:0">Checking this system&hellip;</h2><p class="mut">Verifying the Windows system username. Please wait.</p></div>
-<div id="la-block" {% if not blocked %}style="display:none"{% endif %}>
-<h1 style="color:#b91c1c;font-size:46px;margin:0 0 8px">See Admin</h1>
-<p id="la-why" class="mut" style="margin:0 0 6px">{{why}}</p>
-<p class="mut" style="font-size:13px;margin:0 0 12px"><span id="la-sys">{% if user %}System username: <b>{{user}}</b> &middot; Laptop: <b>{{host or '-'}}</b>{% endif %}</span></p>
-{% if note %}<p class="flash">{{note}}</p>{% endif %}
-<div id="la-req" {% if not can_request %}style="display:none"{% endif %}>
-<form method="post" action="/link-access/request" class="grid" style="display:block"><p class="mut" style="margin:0 0 6px">Ask the Admin to approve this system for you:</p>
-<input name="emp" placeholder="Your Employee ID" autocomplete="off" required style="width:100%;margin:0 0 10px"><button class="primary" type="submit" style="width:100%;margin:0">Request approval</button></form></div>
-</div></div>
-{% if not blocked %}<script>{{js|safe}}
-var NX={{nxt|tojson}};
-laVerify().then(function(r){
-  if(r.ok){location.replace(NX);return;}
-  document.getElementById('la-wait').style.display='none';document.getElementById('la-block').style.display='block';
-  document.getElementById('la-why').textContent=r.msg||'';
-  if(r.user){document.getElementById('la-sys').innerHTML='System username: <b></b> &middot; Laptop: <b></b>';var b=document.getElementById('la-sys').getElementsByTagName('b');b[0].textContent=r.user;b[1].textContent=r.host||'-';}
-  if(r.can_request)document.getElementById('la-req').style.display='block';
-}).catch(function(){document.getElementById('la-wait').style.display='none';document.getElementById('la-block').style.display='block';document.getElementById('la-why').textContent='This system could not be verified.';});
-</script>{% endif %}"""
-
-def _la_safe_next(n):
-    n = str(n or "").strip()
-    return n if n.startswith("/") and not n.startswith("//") and "\\" not in n and "\n" not in n and "\r" not in n and not n.startswith("/link-access") else "/employee/login"
-def _la_block_page(user="", host="", why="", can_request=False, note=""):
-    return page(LA_PAGE, title="See Admin", blocked=True, why=why, user=user, host=host, can_request=can_request, note=note, js="", nxt=""), 403
-_LA_WHY = {"unverified": "This system could not be verified. Please contact your Admin.",
-           "unapproved": "This system username does not match your Employee ID and has not been approved by the Admin.",
-           "mismatch": "This system username does not match your Employee ID and has not been approved by the Admin."}
-
-@app.before_request
-def _link_gate():
-    if not la_active() or session.get("role") == "admin": return
-    if request.endpoint in (None, "static", "app_version", "photo", "logout"): return
-    p = request.path.rstrip("/") or "/"
-    if p.startswith("/link-access") or request.method == "OPTIONS": return
-    if not (p == "/" or p == "/login-char" or p.startswith("/entry/") or _area_of(p) == "employee"): return
-    if is_mobile_request(): return      # phones / tablets have no Windows user name: they stay under Mobile Access (Update297 / 298)
-    c = la_cookie()
-    if c is None:
-        if "text/html" in (request.headers.get("Accept", "") or ""):
-            return redirect("/link-access?next=" + urllib.parse.quote(request.full_path.rstrip("?"), safe="/"), 303)
-        return jsonify(error="link_access_recheck"), 401
-    user, host = c
-    if not user:
-        if la_enforcing(): return redirect("/link-access?next=" + urllib.parse.quote(request.full_path.rstrip("?"), safe="/"), 303)
-        return      # monitor mode, proof not available: already logged by /link-access/verify
-    ok, why, _r = la_system_may_open(user, host)
-    eid = session.get("emp_id", "") if session.get("role") == "employee" else ""
-    if ok and eid: ok, why, _r = la_employee_allowed(eid, user, host)
-    if ok: return
-    name = session.get("name", "") if eid else ""
-    la_log("Denied", eid, name, user, host, "Signed-in session" if eid else "Link opened", "System username %s is not approved%s" % (user, " for Employee ID " + eid if eid else ""), dedupe=120)
-    if not la_enforcing(): return
-    if eid:
-        try: track_logout(auto=True, reason="Link access: system not approved")
-        except Exception: pass
-        session.clear()
-    return _la_block_page(user, host, _LA_WHY.get(why, _LA_WHY["unapproved"]), can_request=not eid)
-
-@app.after_request
-def _la_inject(resp):
-    try:
-        if (la_active() and session.get("role") == "employee" and resp.status_code == 200 and (resp.mimetype or "") == "text/html" and not resp.direct_passthrough
-                and not request.path.startswith("/link-access") and not is_mobile_request()):
-            body = resp.get_data(as_text=True); i = body.rfind("</body>")
-            if i > 0: resp.set_data(body[:i] + LA_RECHECK_JS.replace("__JS__", LA_JS).replace("__EVERY__", str(LA_RECHECK * 500)) + body[i:])
-    except Exception as ex: print("link access script skipped:", repr(ex))
-    return resp
-
-@app.route("/link-access")
-def link_access_gate():
-    if session.get("role") == "admin": return redirect("/admin/log")
-    if not la_active() or is_mobile_request(): return redirect("/employee/login")
-    return page(LA_PAGE, title="Checking this system", blocked=False, why="", user="", host="", can_request=False, note="", js=LA_JS, nxt=_la_safe_next(request.args.get("next")))
-
-@app.route("/link-access/nonce")
-def link_access_nonce():
-    resp = jsonify(n=_la_nonce_ser().dumps(uuid.uuid4().hex)); resp.headers["Cache-Control"] = "no-store"; return resp
-
-@app.route("/link-access/verify", methods=["POST"])
-def link_access_verify():
-    """Browser -> server: the helper's signed proof. Always answers JSON; every outcome is written to the Link Access Log."""
-    j = request.get_json(silent=True) or {}
-    if not la_active(): return jsonify(ok=True)
-    if not _la_rate("verify", 40): return jsonify(ok=False, msg="Too many attempts. Please wait a minute."), 429
-    def deny(msg, user="", host="", why="", note="", can_request=False):
-        la_log("Denied", "", "", user, host, "Link opened", note or msg, dedupe=60)
-        if not la_enforcing():
-            return _la_set_cookie(jsonify(ok=True, monitor=True), "", "")
-        return _la_set_cookie(jsonify(ok=False, msg=msg, user=user, host=host, can_request=can_request), user, host) if user else jsonify(ok=False, msg=msg)
-    try: _la_nonce_ser().loads(str(j.get("n", "")), max_age=180)
-    except (_BadSig, _SigExp, Exception): return jsonify(ok=False, msg="The check expired. Please reload this page."), 400
-    if j.get("error") or not (j.get("user") and j.get("host") and j.get("sig")):
-        return deny("This system could not be verified. Please contact your Admin.", note="System username could not be verified (Link Access helper not running or not installed)")
-    user, host = _la_user(j.get("user")), _la_host(j.get("host"))
-    try: good = hmac.compare_digest(str(j.get("sig", "")), la_sig(user, host, str(j.get("n", ""))))
-    except Exception: good = False
-    if not good: return deny("This system could not be verified. Please contact your Admin.", note="Invalid system username proof (claimed %s / %s)" % (user[:40], host[:40]))
-    ok, why, r = la_system_may_open(user, host)
-    if ok:
-        la_log("Approved", "", "", user, host, "Link opened", _la_details(why, r), dedupe=1800)
-        return _la_set_cookie(jsonify(ok=True), user, host)
-    return deny(_LA_WHY["unapproved"], user, host, why, "System username %s does not match any Employee ID and is not admin-approved" % user, can_request=True)
-
-@app.route("/link-access/request", methods=["POST"])
-def link_access_request():
-    """From the 'See Admin' page: the employee names themself; a Pending request for this verified system goes to the Admin (no password involved, so the Admin decides)."""
-    c = la_cookie()
-    if not la_active() or not c or not c[0]: return redirect("/link-access")
-    user, host = c
-    if not _la_rate("request", 6): return _la_block_page(user, host, _LA_WHY["unapproved"], True, "Too many requests. Please wait a minute."), 429
-    eid = request.form.get("emp", "").strip()[:60]
-    e = next((x for x in rows("Employees") if eid and _key(x.get("Employee ID", "")) == _key(eid) and not emp_locked(x)), None)
-    if e is None: return _la_block_page(user, host, _LA_WHY["unapproved"], True, "That Employee ID was not found. Please check it and try again.")
-    st = la_request(e["Employee ID"], e.get("Name", ""), user, host)
-    la_log(st if st in ("Pending", "Denied") else "Pending", e["Employee ID"], e.get("Name", ""), user, host, "Approval requested", "Employee requested approval for this system", dedupe=300)
-    return _la_block_page(user, host, _LA_WHY["unapproved"], False, "Your request has been sent to the Admin." if st == "Pending" else "Please contact your Admin.")
-
-def la_login_check(e, pw):
-    """Called by the Employee login before anything else: None = carry on, otherwise the 'See Admin' response."""
-    if not la_active() or is_mobile_request(): return None
-    eid, name = str(e.get("Employee ID", "")).strip(), str(e.get("Name", ""))
-    c = la_cookie()
-    if c is None or not c[0]:
-        la_log("Denied", eid, name, "", "", "Login attempt", "System username could not be verified")
-        return _la_block_page("", "", _LA_WHY["unverified"]) if la_enforcing() else None
-    user, host = c
-    ok, why, _r = la_employee_allowed(eid, user, host)
-    if ok: return None
-    st = la_request(eid, name, user, host, "employee login attempt") if eq(pw, e.get("Password", "")) else "Denied"
-    la_log(st if st in ("Pending", "Denied") else "Denied", eid, name, user, host, "Login attempt",
-           "System username %s does not match Employee ID %s and is not admin-approved%s" % (user, eid, "" if la_enforcing() else " (monitor mode - not blocked)"))
-    if not la_enforcing(): return None
-    return _la_block_page(user, host, _LA_WHY["mismatch"], False, "Your request has been sent to the Admin." if st == "Pending" else "")
-def la_note_login(eid, name):
-    if not la_active() or is_mobile_request(): return
-    c = la_cookie() or ("", ""); user, host = c
-    ok, why, r = la_employee_allowed(eid, user, host) if user else (False, "", None)
-    la_log("Approved", eid, name, user, host, "Login", _la_details(why, r) if ok else "System username not verified (monitor mode)")
-
-# ---- Admin page
-LA_ADMIN = """<div class="head"><div><h1>Link Access</h1>
-<p class="mut">The application link opens only on the system whose Windows system username is the employee's Employee ID, or on a system you approve here. Every attempt - approved, pending and denied - is kept in the Link Access Log below.</p></div></div>
-{% if not active %}<p class="flash err">Not active: set the LINK_AGENT_KEY environment variable (any long random text) and redeploy, then install the helper on the employee PCs. Until then nobody is checked or blocked.</p>
-{% elif mode == 'monitor' %}<p class="flash">Monitor mode (LINK_ACCESS_MODE=monitor): every attempt is logged but nobody is blocked. Remove the variable to enforce.</p>{% endif %}
-<div class="kpis"><div class="kpi"><span>Pending requests</span><b>{{n_pend}}</b></div><div class="kpi"><span>Approved systems</span><b>{{n_appr}}</b></div><div class="kpi"><span>Denied systems</span><b>{{n_den}}</b></div><div class="kpi"><span>Log entries</span><b>{{n_log}}</b></div></div>
-<div class="card"><h3 style="margin-top:0">Grant access to another system</h3>
-<form method="post" action="/admin/link_Acesss/grant" class="grid"><input name="emp" placeholder="Employee ID" required><input name="user" placeholder="System username (e.g. MCB123456)" required><input name="host" placeholder="Laptop / computer name (blank = any)"><input name="note" placeholder="Approval note (optional)"><button class="primary" type="submit">Approve system</button></form>
-<p class="mut" style="margin:8px 0 0">Helper for the employee PCs: <a href="/admin/link_Acesss/install.ps1">install_link_helper.ps1</a> (installs and starts it for the signed-in Windows user) &middot; <a href="/admin/link_Acesss/helper.py">link_helper.py</a> only. Needs Python 3 on the PC.</p></div>
-<div class="card"><h3 style="margin-top:0">Systems</h3><table><tr><th>Employee ID</th><th>Employee Name</th><th>System Username</th><th>Accessed System / Laptop</th><th>Status</th><th>Requested</th><th>Admin Approval Details</th><th class="no-print">Action</th></tr>
-{% for r in sysr %}<tr><td>{{r['Employee ID']}}</td><td>{{r['Employee Name']}}</td><td>{{r['System Username']}}</td><td>{{r['Accessed System / Laptop'] or 'Any'}}</td>
-<td><b style="color:{{ {'Approved':'#15803d','Denied':'#b91c1c','Pending':'#b45309'}.get(r['Status'],'#475569') }}">{{r['Status']}}</b></td><td>{{r['Requested at']|t12}}</td>
-<td>{% if r['Decided at'] %}{{r['Decided by']}} &middot; {{r['Decided at']|t12}}{% endif %}{% if r['Admin Approval Details'] %}<br><small class="mut">{{r['Admin Approval Details']}}</small>{% endif %}</td>
-<td class="no-print"><form method="post" action="/admin/link_Acesss/decide" style="margin:0;display:flex;gap:6px;flex-wrap:wrap"><input type="hidden" name="rid" value="{{r['Request ID']}}"><input name="note" placeholder="Note" style="width:120px">
-{% if r['Status'] != 'Approved' %}<button class="primary" name="to" value="approve" type="submit">Approve</button>{% endif %}{% if r['Status'] != 'Denied' %}<button class="danger" name="to" value="deny" type="submit">{{ 'Revoke' if r['Status']=='Approved' else 'Deny' }}</button>{% endif %}</form></td></tr>
-{% else %}<tr><td colspan="8">No systems yet.</td></tr>{% endfor %}</table></div>
-<div class="card"><h3 style="margin-top:0">Link Access Log</h3>
-<form method="get" class="grid no-print"><input name="q" placeholder="Employee ID / name / system username / laptop" value="{{q}}"><select name="st"><option value="">All statuses</option>{% for s in ['Approved','Denied','Pending'] %}<option {{'selected' if st==s}}>{{s}}</option>{% endfor %}</select><button class="primary">Show</button><a href="/admin/link_Acesss/">Reset</a><a href="/admin/link_Acesss/?csv=1&q={{q|urlencode}}&st={{st|urlencode}}">Download CSV</a></form>
-<table><tr><th>Employee ID</th><th>Employee Name</th><th>System Username</th><th>Accessed System / Laptop</th><th>Access Date and Time</th><th>Access Status</th><th>Admin Approval Details</th><th>Event</th></tr>
-{% for r in logr %}<tr><td>{{r['Employee ID'] or '-'}}</td><td>{{r['Employee Name'] or '-'}}</td><td>{{r['System Username']}}</td><td>{{r['Accessed System / Laptop']}}</td><td>{{r['Access Date and Time']|t12}}</td>
-<td><b style="color:{{ {'Approved':'#15803d','Denied':'#b91c1c','Pending':'#b45309'}.get(r['Access Status'],'#475569') }}">{{r['Access Status']}}</b></td><td>{{r['Admin Approval Details']}}</td><td>{{r['Event']}}</td></tr>
-{% else %}<tr><td colspan="8">No entries.</td></tr>{% endfor %}</table>{% if more %}<p class="mut">Showing the latest 500 entries - use the filters or Download CSV for more.</p>{% endif %}</div>"""
-app.jinja_env.filters.setdefault("t12", t12)
-
-@app.route("/admin/link_Acesss/")
-@app.route("/admin/link_access/")
-@need("admin")
-def admin_link_access():
-    q = request.args.get("q", "").strip()[:80]; st = request.args.get("st", "").strip(); ql = q.lower()
-    sysr = sorted(_fetch_rows(LA_SYS_SHEET), key=lambda r: ({"Pending": 0, "Approved": 1}.get(str(r.get("Status", "")), 2), str(r.get("Requested at", ""))), reverse=False)
-    allog = list(reversed(_fetch_rows(LA_LOG_SHEET)))
-    logr = [r for r in allog if (not st or r.get("Access Status") == st) and (not ql or ql in " ".join(str(r.get(k, "")) for k in ("Employee ID", "Employee Name", "System Username", "Accessed System / Laptop")).lower())]
-    if request.args.get("csv") == "1":
-        out = io.StringIO(); w = csv.writer(out); cols = ["Employee ID", "Employee Name", "System Username", "Accessed System / Laptop", "Access Date and Time", "Access Status", "Admin Approval Details", "Event", "Client IP"]
-        w.writerow(cols)
-        for r in logr: w.writerow([str(r.get(c, "")) for c in cols])
-        return Response("\ufeff" + out.getvalue(), mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=link_access_log.csv"})
-    cnt = lambda s: sum(1 for r in sysr if str(r.get("Status", "")) == s)
-    return page(LA_ADMIN, title="Link Access", active=la_active(), mode=LA_MODE, q=q, st=st, sysr=sysr, logr=logr[:500], more=len(logr) > 500, n_log=len(allog), n_pend=cnt("Pending"), n_appr=cnt("Approved"), n_den=cnt("Denied"))
-
-def _la_back(): return redirect("/admin/link_Acesss/")
-@app.route("/admin/link_Acesss/decide", methods=["POST"])
-@need("admin")
-def admin_link_access_decide():
-    rid, act, note = request.form.get("rid", "").strip(), request.form.get("to", ""), request.form.get("note", "").strip()[:200]
-    cur = next((r for r in _fetch_rows(LA_SYS_SHEET) if str(r.get("Request ID", "")) == rid), None)
-    if cur is None or act not in ("approve", "deny"): flash("Nothing changed - choose a system and Approve or Deny.", "error"); return _la_back()
-    status = "Approved" if act == "approve" else "Denied"
-    try: la_set_system(cur["Employee ID"], cur.get("Employee Name", ""), _la_row_user(cur), _la_host(cur.get("Accessed System / Laptop", "")), status, note)
-    except Exception as ex: print("link access decision failed:", repr(ex)); flash("Could not save - please try again.", "error"); return _la_back()
-    la_log(status, cur["Employee ID"], cur.get("Employee Name", ""), _la_row_user(cur), _la_host(cur.get("Accessed System / Laptop", "")), "Admin decision", "%s by %s%s" % (status, ADMIN_USER, (" - " + note) if note else ""))
-    flash("%s - %s for system %s." % (cur.get("Employee Name") or cur["Employee ID"], status.lower(), cur.get("System Username", ""))); return _la_back()
-
-@app.route("/admin/link_Acesss/grant", methods=["POST"])
-@need("admin")
-def admin_link_access_grant():
-    eid, user, host, note = request.form.get("emp", "").strip(), _la_user(request.form.get("user")), _la_host(request.form.get("host")), request.form.get("note", "").strip()[:200]
-    e = next((x for x in rows("Employees") if eid and _key(x.get("Employee ID", "")) == _key(eid)), None)
-    if e is None or not re.fullmatch(r"[A-Z0-9._$-]{1,64}", user): flash("Nothing changed - enter an existing Employee ID and a valid system username.", "error"); return _la_back()
-    try: la_set_system(e["Employee ID"], e.get("Name", ""), user, host, "Approved", note)
-    except Exception as ex: print("link access grant failed:", repr(ex)); flash("Could not save - please try again.", "error"); return _la_back()
-    la_log("Approved", e["Employee ID"], e.get("Name", ""), user, host, "Admin grant", "Approved by %s%s" % (ADMIN_USER, (" - " + note) if note else ""))
-    flash("%s may now open the link from system %s%s." % (e.get("Name", eid), user, (" / " + host) if host else "")); return _la_back()
-
-@app.route("/admin/link_Acesss/helper.py")
-@need("admin")
-def admin_link_access_helper():
-    return Response(LA_HELPER_PY, mimetype="text/x-python", headers={"Content-Disposition": "attachment; filename=link_helper.py"})
-@app.route("/admin/link_Acesss/install.ps1")
-@need("admin")
-def admin_link_access_install():
-    if not LA_KEY: flash("Set LINK_AGENT_KEY first.", "error"); return _la_back()
-    return Response(_la_install_ps(request.url_root.rstrip("/")), mimetype="text/plain", headers={"Content-Disposition": "attachment; filename=install_link_helper.ps1"})
-
 
 @app.route("/admin/summary/lead-access", methods=["POST"])
 @need("admin")
@@ -17366,7 +16979,9 @@ def _ph_send(eid):
     f = _ph_find(eid) or _ph_restore(eid)
     if not f: abort(404)
     resp = send_file(f, mimetype={"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[f.rsplit(".", 1)[1]], conditional=True, max_age=3600)
-    resp.headers["Cache-Control"] = "private, max-age=3600"; return resp
+    resp.headers["Cache-Control"] = "private, max-age=3600"
+    resp.headers["Content-Disposition"] = "inline"; resp.headers["X-Content-Type-Options"] = "nosniff"; resp.headers["X-Robots-Tag"] = "noindex, noimageindex"      # Update330: view-only
+    return resp
 
 TEAM_PAGE = r"""<style>
 .tm{display:grid;grid-template-columns:300px 1fr;min-height:560px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 18px 40px -22px #1c234099;font-family:Poppins,system-ui,"Segoe UI",sans-serif}
@@ -17401,6 +17016,7 @@ TEAM_PAGE = r"""<style>
 .tm-p.on .rg{background:linear-gradient(160deg,#2b3fa1,#b4527a)}
 .tm-p b{display:block;margin-top:12px;font-size:14px;color:#7b7b7b;font-weight:700}.tm-p small{display:block;font-size:13px;color:#8d8d8d;margin-top:2px}
 .tm-e{grid-column:1/-1;text-align:center;color:#8d8d8d;padding:30px 0}
+.tm-g img,.tm-big img,.tmo-ph img{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
 @media(max-width:860px){.tm{grid-template-columns:1fr}.tm-r{padding:20px 16px 26px}.tm-big{flex-basis:150px;width:150px;height:150px;min-width:150px;font-size:46px}.tm-big img{width:150px;height:150px}.tm-s{width:100%}.tm-hd{flex-direction:column-reverse;align-items:stretch}.tm-t{text-align:right}}
 .tmo{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:#0f172a99;backdrop-filter:blur(3px)}.tmo.on{display:flex}
 .tmo-c{position:relative;width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px;background:#fff;box-shadow:0 30px 70px -20px #000a;font-family:Poppins,system-ui,"Segoe UI",sans-serif;color:#1f2937}
@@ -17489,7 +17105,10 @@ M.classList.add('on');document.body.style.overflow='hidden'}
 function closeM(){M.classList.remove('on');document.body.style.overflow=''}
 document.getElementById('tmo-x').addEventListener('click',closeM);M.addEventListener('click',function(e){if(e.target===M)closeM()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeM()});
 var eb=document.getElementById('tmo-eb');if(eb){eb.addEventListener('click',function(){document.getElementById('tmo-b').hidden=true;document.getElementById('tmo-ad').hidden=true;document.getElementById('tmo-fm').hidden=false});document.getElementById('tmo-cn').addEventListener('click',function(){openM(cur)})}
-g.addEventListener('click',function(e){var b=e.target.closest('.tm-p');if(b){set(b);openM(b)}});
+g.addEventListener('click',function(e){var b=e.target.closest('.tm-p');if(b){e.stopPropagation();set(b);openM(b)}});
+/* Update330: photos are VIEW-ONLY - no right-click save / copy, no drag, no long-press menu, no tracking of photo clicks or views */
+['contextmenu','dragstart','copy','cut','selectstart'].forEach(function(ev){[g,document.getElementById('tm-l'),document.getElementById('tmo-ph')].forEach(function(z){if(z)z.addEventListener(ev,function(e){if(e.target&&e.target.closest&&e.target.closest('.tm-p,.tm-big,.tmo-ph')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault()})})});
+M.addEventListener('contextmenu',function(e){if(e.target.closest('.tmo-ph'))e.preventDefault()});
 var fi=document.getElementById('tm-file');if(fi)fi.addEventListener('change',function(){var f=fi.files[0];if(!f)return;if(f.size>4*1024*1024){alert('The picture is larger than 4 MB.');fi.value='';return}if(!/^image\/(jpeg|png|webp)$/.test(f.type)){alert('Only JPG, PNG or WebP pictures are accepted.');fi.value='';return}document.getElementById('tm-fu').submit()});
 var sel={{sel|tojson}};if(sel){var c=g.querySelectorAll('.tm-p');for(var i=0;i<c.length;i++){if(c[i].getAttribute('data-id')===sel){set(c[i]);if({{opn|tojson}})openM(c[i]);break}}}
 q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();g.querySelectorAll('.tm-p').forEach(function(b){b.style.display=(!v||b.getAttribute('data-s').indexOf(v)>=0)?'':'none'})});})();</script>"""

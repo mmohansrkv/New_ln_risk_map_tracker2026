@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update331: Productivity log sheet - Productivity % showed 100.00% / 10000.00% because a whole-number value (100) was written into a percent-formatted column. It is now written as text exactly as shown, e.g. 100% or 87.5% (new entries, Import, and Admin > Productivity log > \"Recalculate sheet columns\", which also repairs the existing rows).
   * Update330: Meet The Team - employee photos are VIEW-ONLY: no right-click save / copy / drag / long-press, served inline only; clicking or viewing a photo is NOT tracked (photo requests no longer count as activity, reset the idle timer or mark the user online, and the click is ignored by the page-click handlers).
   * Update328: Meet The Team status - a green dot next to every Active employee (name card, details panel and popup); clicking a photo shows the current Status (Active / Resigned / NCNS); Resigned / NCNS employees get a blurred photo (or blurred initials when there is no photo) with a Resigned / NCNS label across it, and the date and month they were marked (the Relieving date the Admin enters) on the card, in the details panel and in the popup. Employee names use a professional indigo that matches the theme instead of grey / red; red is kept only for the Resigned status.
   * Update327: Meet The Team - nobody drops out of the list any more just because their LOGIN is disabled / not yet enabled (the old filter hid every "Account locked" employee from colleagues, so people disappeared when the Admin changed login access). Resigned / NCNS still show at the bottom with their badge. Removal is now an explicit, Admin-only decision: Admin Team page > details panel > "Remove from Meet The Team" / "Show in Meet The Team" (new sheet "Team Visibility", created automatically; the employee's data is kept; a hidden person is marked on the Admin page). If that sheet cannot be read, everybody is shown.
@@ -950,6 +951,16 @@ def plog_cut_map():
         except ValueError: pass
     return out
 
+def pct_cell(v):
+    """Update331: the text written to the sheet's 'Productivity %' column, e.g. '100%' or '87.5%'. It is written as TEXT, so a percent-formatted column can no longer
+    turn 100 into 10000.00% (or 1 into 100.00%). '' stays ''. Accepts 100, 100.0, '100', '100%', and repairs '10000.00%' / '10000' style values (> 100 -> divided by 100)."""
+    if v is None or str(v).strip() == "": return ""
+    try: x = float(str(v).strip().rstrip("%").replace(",", "").strip())
+    except ValueError: return str(v).strip()
+    while x > 100.0001: x /= 100.0
+    x = round(x, 2)
+    return ("%d%%" % x) if x == int(x) else ("%s%%" % ("%.2f" % x).rstrip("0").rstrip("."))
+
 def _day_pct(prod, avail, tph, procs):
     """Productivity % of one day's entry. Hours-based (available hrs logged = 100%) unless the entry has processes with an Admin count target,
     then completed count vs target count (hours of processes without a target count as achieved). procs = [{name, hour, count}]."""
@@ -1193,6 +1204,7 @@ def write_sub(sid, date, emp, procs, notes):
     base = [sid, date, *emp]      # emp = (band, id, name)
     try: tgts, dpct = entry_metrics(date, emp[1], [(n, h, c) for n, h, c, _d in procs])
     except Exception as ex: print("entry metrics error:", repr(ex)); tgts, dpct = [""] * len(procs), ""
+    dpct = pct_cell(dpct)      # Update331: written as text such as "100%"
     out = [base + ["Process", n, h, c, tgts[i], dpct, now, d] for i, (n, h, c, d) in enumerate(procs)] + \
           [base + ["Note", t, h, "", "", dpct, now, ""] for t, h in notes]
     last = None
@@ -7149,7 +7161,7 @@ def admin_log_recalc():
         if not x: continue
         rate = tph.get(r["Process / Description"], 0)
         tgt = round(eff_hours(r["Process / Description"], num(r["Hour"])) * rate, 2) if r["Type"] == "Process" and rate > 0 else ""
-        vals[r["_row"] - 2] = [tgt, "" if x["off"] else x["pct"]]
+        vals[r["_row"] - 2] = [tgt, "" if x["off"] else pct_cell(x["pct"])]
     ws = ws_of("Productivity log")
     for i in range(0, len(vals), 4000):
         _with_retry(ws.update, range_name=f"J{i + 2}:K{i + 1 + len(vals[i:i + 4000])}", values=vals[i:i + 4000], value_input_option="RAW")
@@ -9000,7 +9012,7 @@ def _imp_plan(items):
         for x in g:
             tg = pct = ""
             if x["Type"] == "Process": tg = x.get("Target Count") or (tgts[pi] if pi < len(tgts) else ""); pi += 1
-            pct = x.get("Productivity %") or dpct
+            pct = pct_cell(x.get("Productivity %") or dpct)
             out.append([sid, d, x["Band"], x["Employee ID"], x["Employee name"], x["Type"], x["Process / Description"], x["_h"], x["_c"] if x["Type"] == "Process" else "",
                         tg, pct, x.get("Submitted at") or now, x.get("Description", "")])
     return out, cnt, bad

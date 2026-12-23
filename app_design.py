@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update334: NOVA 2027 redesign - new default theme \"Nova 2027\" (fonts, colour system, glass navigation, cards, KPI tiles, tables, tabs, buttons, forms, alerts, scrollbars, mobile spacing) applied to every Admin and Employee page, plus a new animated Admin / Employee login skin (aurora mesh, rotating-gradient glass card, animated sign-in button). CSS-only: routes, forms, sheets, scripts and workflows are untouched. Admin > Theme & Layout has a switch to return to the previous look; Design Studio / Login Layout choices still override it.
   * Update333: the celebration banner (gradient bar - emoji + bold title, the Admin message under it) now looks the same and shows on EVERY Employee page for every employee the celebration is sent to (previously only Home / Team Logs). It replaces the Update332 card; the old top banner is not drawn twice.
   * Update332: Admin > Celebrations Log > Message (optional) now shows on the Employee page as a persistent, responsive greeting card (theme colours + emoji, large readable text) for as long as the celebration is Live - not only in the short animation pop-up. The text is shown exactly as typed (line breaks and spacing kept, HTML-escaped); no message = no card, no empty box. The card disappears by itself when the Admin stops the celebration.
   * Update331: Productivity log sheet - Productivity % showed 100.00% / 10000.00% because a whole-number value (100) was written into a percent-formatted column. It is now written as text exactly as shown, e.g. 100% or 87.5% (new entries, Import, and Admin > Productivity log > \"Recalculate sheet columns\", which also repairs the existing rows).
@@ -2174,7 +2175,7 @@ def temp_password():
 # ---------------------------------------------------------------- templates
 BASE = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1c2340;--mut:#6b7390;--pri:#4f46e5;--line:#e6e9f2}
 *{box-sizing:border-box}
@@ -3943,6 +3944,7 @@ BASE = BASE[:BASE.rfind('</body></html>')] + RESP_JS + '</body></html>'
 # ---------------------------------------------------------------- Update209: Theme & Layout (Admin controls the look of every login page and panel)
 # Colours: pri/pri2 = accent pair, s1-s3 = sidebar / top bar gradient, t1/t2/base = page background, l1-l3 = login background.
 THEMES = [
+    dict(id="nova",      name="Nova 2027",    note="New 2027 look (default)", pri="#6d5efc", pri2="#16b8e6", s1="#0a0f24", s2="#131b42", s3="#222f6e", t1="#e7e4ff", t2="#d4f2fb", base="#f5f6fc", l1="#080b1c", l2="#17206b", l3="#6d5efc"),
     dict(id="indigo",    name="Indigo Night", note="Current look", pri="#6366f1", pri2="#8b5cf6", s1="#0f1535", s2="#1a2050", s3="#2a2a73", t1="#e6e3ff", t2="#dff3ff", base="#f5f7fc", l1="#0b1230", l2="#182a6b", l3="#4f46e5"),
     dict(id="ocean",     name="Ocean Teal",   note="Cool and calm", pri="#0e7490", pri2="#0891b2", s1="#04202a", s2="#0a3a48", s3="#0e6378", t1="#cdf3fb", t2="#d9f7ee", base="#f2fafc", l1="#04202a", l2="#0a4a5e", l3="#0891b2"),
     dict(id="ember",     name="Ember",        note="Warm and bold", pri="#ea580c", pri2="#f97316", s1="#2a0f12", s2="#4a1a14", s3="#7a2e12", t1="#ffe5d1", t2="#fff1c9", base="#fff8f3", l1="#2a0f12", l2="#7a2e12", l3="#f97316"),
@@ -3991,20 +3993,20 @@ def _theme_css_for(tid, panel_b, login_b):
 
 def _role_ui(role):
     """Update279: -> (theme id, layout 'top'/'side') for the Admin panel / Employee panel. Employee theme '' = follows the Admin theme; login pages use the Admin theme."""
-    tid = _setting("ui_theme") or "indigo"
+    tid = _setting("ui_theme") or "nova"
     lay = "top"
     if role == "employee":
         tid = _setting("ui_emp_theme") or tid; lay = _setting("ui_emp_layout") or "top"
     elif role == "admin":
         lay = _setting("ui_admin_layout") or "top"
-    return (tid if any(x["id"] == tid for x in THEMES) else "indigo"), ("side" if lay == "side" else "top")
+    return (tid if any(x["id"] == tid for x in THEMES) else "nova"), ("side" if lay == "side" else "top")
 
 def theme_choice(role=None):
     """-> (theme id, panel layout '1' = top bar / '0' = sidebar, login layout '0'/'1') for the signed-in role (Update279: Admin and Employee are configured separately)."""
     try:
         tid, lay = _role_ui(role or session.get("role")); ll = _setting("ui_login_layout") or "0"
     except Exception as ex:
-        print("theme settings read error:", repr(ex)); return "indigo", "1", "0"
+        print("theme settings read error:", repr(ex)); return "nova", "1", "0"
     return tid, ("0" if lay == "side" else "1"), ("1" if ll == "1" else "0")
 
 
@@ -4081,9 +4083,67 @@ def _topbar_css_now():
     except Exception as ex:
         print("top bar css error:", repr(ex)); return ""
 
+NOVA27_CSS = r'''
+/* ===== Update334: NOVA 2027 - one modern design for every Admin and Employee page (CSS only: no route, form, script, sheet or workflow is touched) ===== */
+:root{--ink:#0f172a;--mut:#64748b;--line:#e4e8f4;--pri:#6d5efc;--pri2:#16b8e6;--n-r:18px;--n-sh:0 1px 2px #0f172a0a,0 14px 34px -16px #2a318055}
+html body{font-family:"Plus Jakarta Sans","Inter",Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.003em;color:var(--ink);line-height:1.5}
+html body h1{font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.2}
+html body h2{font-size:18px;font-weight:700;letter-spacing:-.015em}html body h3{font-size:15px;font-weight:700;letter-spacing:-.01em}
+html body .head{margin-bottom:20px}html body .head h1{background:linear-gradient(100deg,#0f172a 30%,var(--pri));-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .mut{color:var(--mut)}
+html body .card{border-radius:var(--n-r);border:1px solid #e6eaf6;background:linear-gradient(180deg,#fff,#fcfcff);box-shadow:var(--n-sh);padding:20px 22px}
+html body .card:hover{box-shadow:0 1px 2px #0f172a0a,0 22px 44px -18px #2a318088;transform:translateY(-2px)}
+html body .kpis{gap:14px}
+html body .kpi{position:relative;overflow:hidden;border-radius:var(--n-r);border:1px solid #e6eaf6;background:linear-gradient(180deg,#fff,#f8f9ff);box-shadow:var(--n-sh);padding:16px 18px}
+html body .kpi:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--pri),var(--pri2))}
+html body .kpi span{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+html body .kpi b{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:6px 0 8px}
+html body input,html body select,html body textarea{border-radius:12px;border:1px solid #d8def0;background:#fff;padding:10px 13px;font-family:inherit;font-size:14px;transition:border-color .18s,box-shadow .18s,background .18s}
+html body input:hover,html body select:hover,html body textarea:hover{border-color:#bcc5e6}
+html body input:focus,html body select:focus,html body textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px #6d5efc29}
+html body input[readonly]{background:#f2f4fb}
+html body button{font-family:inherit;border-radius:12px}
+html body .primary,html body .btnl,html body .app .primary,html body .app .btnl{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border:0;border-radius:12px;font-weight:700;letter-spacing:.005em;padding:10px 20px;box-shadow:0 12px 24px -12px var(--pri),inset 0 1px 0 #ffffff55}
+html body .primary:hover,html body .btnl:hover,html body .app .primary:hover,html body .app .btnl:hover{background:linear-gradient(135deg,var(--pri),var(--pri2));filter:saturate(1.12) brightness(1.05);transform:translateY(-2px);box-shadow:0 16px 28px -12px var(--pri),inset 0 1px 0 #ffffff66}
+html body .danger{border-radius:12px}
+html body table{border-radius:16px;border:1px solid #e6eaf6;box-shadow:0 1px 2px #0f172a08,0 10px 26px -18px #2a318066}
+html body th{background:linear-gradient(180deg,#f6f7fe,#eff1fb);color:#5b6585;font-size:11.5px;font-weight:700;letter-spacing:.055em;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid #e3e7f5}
+html body td{padding:9px 12px;border-bottom:1px solid #eef0f9}
+html body tbody tr:nth-child(even){background:#fafbff}html body tbody tr:hover{background:#f0efff!important}
+html body .tabs{gap:6px;padding:5px;border-radius:16px;background:#eef0fb;display:inline-flex;max-width:100%}
+html body .tabs a{border:0;background:transparent;border-radius:12px;padding:8px 15px;font-weight:600;color:#4a5578}
+html body .tabs a:hover{background:#fff}html body .tabs a.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 8px 16px -8px var(--pri)}
+html body .pill{border-radius:999px;font-weight:600;padding:3px 11px}
+html body .flash{border-radius:14px;border:1px solid #d9d6ff;border-left:5px solid var(--pri);background:linear-gradient(90deg,#f3f1ff,#fff);box-shadow:0 10px 22px -16px var(--pri)}
+html body .flash.err{border-left-color:#ef4444;background:linear-gradient(90deg,#fff1f1,#fff)}
+html body .warn{border-radius:14px;border-left:5px solid #f59e0b}
+html body .totals{border-radius:14px;background:linear-gradient(90deg,#eeecff,#e8f6ff)}
+html body .toast{border-radius:14px;background:#0f172ae6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f}
+html body .bar{height:8px;border-radius:99px;background:#e9ecf8}html body .bar u{border-radius:99px}
+html body .app .welcome,html body .welcome{border-radius:24px;border:1px solid #ffffffb8;box-shadow:0 22px 44px -26px var(--pri),0 1px 0 #fff inset}
+html body .center .card{border-radius:24px}
+/* navigation (top bar / sidebar): dark glass with pill links */
+html body .app aside{box-shadow:0 18px 40px -22px #05081f;backdrop-filter:saturate(140%) blur(10px);-webkit-backdrop-filter:saturate(140%) blur(10px)}
+html body .app aside a{border-radius:12px;font-weight:600;letter-spacing:0}
+html body .app aside a:hover{background:#ffffff1c}
+html body .app aside a.on{background:linear-gradient(135deg,var(--pri),var(--pri2))!important;color:#fff;box-shadow:0 10px 20px -8px var(--pri)}
+html body .app aside.emp{border-radius:0 0 22px 22px}
+html body .app aside .brand,html body .app aside .panel-ttl{font-weight:800;letter-spacing:-.01em}
+html body .app main{padding:26px 30px}
+html body ::selection{background:#6d5efc40}
+html{scrollbar-color:#aeb6dc transparent;scrollbar-width:thin}
+html body ::-webkit-scrollbar{width:10px;height:10px}html body ::-webkit-scrollbar-thumb{background:#c3c9e6;border-radius:99px;border:2px solid transparent;background-clip:content-box}html body ::-webkit-scrollbar-thumb:hover{background:#9aa4d3;background-clip:content-box;border:2px solid transparent}
+@media(max-width:800px){html body .app main{padding:14px 12px}html body h1{font-size:21px}html body .card{padding:15px;border-radius:16px}html body .kpi b{font-size:25px}html body .tabs{display:flex;overflow-x:auto;flex-wrap:nowrap}html body .tabs a{white-space:nowrap}html body th,html body td{padding:8px 9px}html body .app aside.emp{border-radius:0 0 16px 16px}}
+@media(prefers-reduced-motion:reduce){html body .card:hover,html body .primary:hover,html body .btnl:hover{transform:none}}
+@media print{html body .head h1{color:#000;background:none}html body .card,html body .kpi,html body table{box-shadow:none}}
+'''
+def _nova_on():
+    try: return (_setting("ui_2027") or "1") != "0"
+    except Exception: return True
+
 def _theme_css():
     try:
-        tid, pl, ll = theme_choice(); return _theme_css_for(tid, False, ll == "1") + _design_css_now() + (_topbar_css_now() if pl == "1" else _TB_HIDE)
+        tid, pl, ll = theme_choice(); return _theme_css_for(tid, False, ll == "1") + (re.sub(r"\s*\n\s*", "", NOVA27_CSS) if _nova_on() else "") + _design_css_now() + (_topbar_css_now() if pl == "1" else _TB_HIDE)
     except Exception as ex:
         print("theme css error:", repr(ex)); return ""
 
@@ -4116,6 +4176,7 @@ THEME_PAGE = """<style>
 .pv-tbl{background:#fff;border-radius:10px;padding:7px 9px;box-shadow:0 6px 12px -6px #0004;display:flex;flex-direction:column;gap:6px}.pv-tbl i{display:block;height:7px;border-radius:4px;background:#e6eaf3}.pv-tbl i:first-child{background:linear-gradient(90deg,var(--a),var(--b));opacity:.8}
 </style>
 <div class="head"><div><h1>Theme &amp; Layout</h1><p class="mut">Manage how the <b>Admin</b> and <b>Employee</b> panels look. Each panel has its own theme and layout. Pick options and check the preview first - nothing changes until you press Apply. <a href="/admin/designs">Design Studio</a> (3D designs) is separate and keeps working on top of these choices.</p></div></div>
+<form method="post" action="/admin/theme/2027" class="tp-box" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0 0 4px">Nova 2027 look</h2><p class="tp-note" style="margin:0">The 2027 design (new fonts, colours, cards, tables, buttons and the animated Admin + Employee login pages) is <b>{{ 'ON' if nova_on else 'OFF' }}</b>. Turning it off restores the previous look; no data or feature changes either way.</p></div><button class="{{ 'btnl' if not nova_on else 'primary' }}" type="submit" name="to" value="{{ '0' if nova_on else '1' }}">{{ 'Switch to previous look' if nova_on else 'Switch on Nova 2027' }}</button></form>
 <div class="tp-two">
 <form method="post" class="tp-box" id="tpf-e">
 <h2 style="margin-top:0">Employee Panel</h2>
@@ -4185,7 +4246,19 @@ def admin_theme():
         print("theme page read error:", repr(ex)); a_t, a_pl, ll, e_raw, e_pl = "indigo", "1", "0", "", "1"
     cur = dict(a_theme=a_t, a_layout=("side" if a_pl == "0" else "top"), e_theme=e_raw, e_layout=("side" if e_pl == "0" else "top"), login=ll,
                a_pal=next((x for x in THEMES if x["id"] == a_t), THEMES[0]))
-    return page(THEME_PAGE, title="Theme & Layout", themes=THEMES, layouts=PANEL_LAYOUTS, logins=LOGIN_LAYOUTS, cur=cur)
+    return page(THEME_PAGE, title="Theme & Layout", themes=THEMES, layouts=PANEL_LAYOUTS, logins=LOGIN_LAYOUTS, cur=cur, nova_on=_nova_on())
+
+@app.route("/admin/theme/2027", methods=["POST"])
+@need("admin")
+def admin_theme_2027():
+    """Update334: switch the Nova 2027 look on / off (look only)."""
+    on = request.form.get("to", "1") != "0"
+    try:
+        _set_setting("ui_2027", "1" if on else "0"); _LT_CACHE["t"] = 0.0
+        flash("Nova 2027 look is ON for every Admin, Employee and login page." if on else "Previous look restored.")
+    except Exception as ex:
+        print("2027 switch error:", repr(ex)); flash("Could not save. Please try again.", "error")
+    return redirect("/admin/theme")
 
 # ---------------------------------------------------------------- Update274: Design Studio - a DIFFERENT design for the Admin pages and for the Employee pages (CSS only; routes, data, forms and scripts untouched).
 # Admin > /admin/designs: pick a design per panel, compare Admin | Employee side by side (live mock-ups), try it on the real Admin pages (only for the Admin's own session), then Apply.
@@ -6088,6 +6161,59 @@ for _k, (_n, _d) in _LTS_NAMES.items():
     LT_THEMES.append(dict(id=_k, name=_n, note=_d))
 _LT_IDS[:] = [t["id"] for t in LT_THEMES]
 _LTS_MARK = "<div class=\"lx {{ 'adm' if role=='admin' else 'emp' }}\" data-role=\"{{role}}\">"
+
+# ---------------------------------------------------------------- Update334: NOVA 2027 login skin (Admin + Employee) - same markup, form ids, scripts, messages and characters as the existing login; only the look + animation change.
+_LTS_CSS["nova27"] = r"""
+@property --nvang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.lx.lts-nova27{--c1:#22d3ee;--c2:#a78bfa;--c3:#f472b6;--c4:#34d399;--c5:#fbbf24;--b1:#8b7dff;--b2:#5b4bf0;--bd:#3b2fc4;--ac:#6d5efc;background:#070a1c;border-radius:30px;font-family:"Plus Jakarta Sans",Poppins,system-ui,"Segoe UI",sans-serif;box-shadow:0 60px 110px -40px #000d,0 0 0 1px #ffffff1a,0 0 90px -30px #6d5efc99}
+.lx.lts-nova27.adm{--c1:#34d399;--c2:#38bdf8;--c3:#a78bfa;--b1:#22c7b8;--b2:#0a7fd1;--bd:#0b4f86;--ac:#0ea5a4;box-shadow:0 60px 110px -40px #000d,0 0 0 1px #ffffff1a,0 0 90px -30px #0ea5a499}
+.lx.lts-nova27 .lx-bar{background:transparent;border:0;height:44px}.lx.lts-nova27 .lx-bar i{opacity:.55}.lx.lts-nova27 .lx-chip{color:#c8d0ff}
+.lx.lts-nova27 .lx-body,.lx.lts-nova27.emp .lx-body,.lx.lts-nova27.adm .lx-body{background:radial-gradient(55% 62% at 12% 18%,#6d5efc77,transparent 70%),radial-gradient(50% 60% at 90% 84%,#16b8e66e,transparent 70%),radial-gradient(40% 50% at 72% 6%,#f472b644,transparent 70%),linear-gradient(160deg,#070a1c,#0d1236 60%,#120d33);background-size:150% 150%;animation:nvMesh 16s ease-in-out infinite alternate}
+.lx.lts-nova27.adm .lx-body{background:radial-gradient(55% 62% at 12% 18%,#0ea5a477,transparent 70%),radial-gradient(50% 60% at 90% 84%,#2563eb70,transparent 70%),radial-gradient(40% 50% at 72% 6%,#a78bfa44,transparent 70%),linear-gradient(160deg,#04101f,#08213f 60%,#0a1a33);background-size:150% 150%;animation:nvMesh 16s ease-in-out infinite alternate}
+.lx.lts-nova27 .lx-body:before,.lx.lts-nova27 .lx-body:after{content:"";position:absolute;z-index:0;pointer-events:none;border-radius:50%;filter:blur(2px)}
+.lx.lts-nova27 .lx-body:before{width:210px;height:210px;left:-50px;bottom:-70px;background:radial-gradient(circle at 32% 30%,#ffffffaa,var(--c2) 38%,transparent 72%);opacity:.55;animation:nvFloat 11s ease-in-out infinite}
+.lx.lts-nova27 .lx-body:after{width:150px;height:150px;right:6%;top:-40px;background:radial-gradient(circle at 32% 30%,#ffffffaa,var(--c1) 40%,transparent 72%);opacity:.5;animation:nvFloat 14s ease-in-out -4s infinite reverse}
+.lx.lts-nova27 .lx-floor{background:repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 48px),repeating-linear-gradient(0deg,#ffffff14 0 1px,transparent 1px 38px)}
+.lx.lts-nova27 .lx-card{border-radius:26px;padding:26px 26px 22px;background:linear-gradient(180deg,#fff,#f3f4ff);box-shadow:0 1px 0 #fff inset,0 44px 70px -26px #000c,0 0 70px -22px var(--ac);animation:nvIn .85s cubic-bezier(.2,1,.3,1) both}
+.lx.lts-nova27 .lx-card:before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:28px;background:conic-gradient(from var(--nvang),var(--c1),var(--c2),var(--c3),var(--c5),var(--c1));animation:nvSpin 7s linear infinite;opacity:.9}
+.lx.lts-nova27 .lx-card:after{content:"";position:absolute;inset:0;z-index:-1;border-radius:26px;background:linear-gradient(180deg,#fff,#f3f4ff)}
+.lx.lts-nova27 .lx-card h2{font-weight:800;font-size:25px;letter-spacing:-.025em;background:linear-gradient(95deg,#1e1b4b 20%,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lx.lts-nova27 .lx-card p{color:#64748b}
+.lx.lts-nova27 .lx-card .field{animation:nvIn .7s cubic-bezier(.2,1,.3,1) .25s both}.lx.lts-nova27 .lx-card .field+.field{animation-delay:.34s}
+.lx.lts-nova27 .lx-card input{border-radius:14px;padding:13px 14px;border:1px solid #d6dcf2;background:#fff;box-shadow:inset 0 2px 4px #1c23400a;transition:border-color .18s,box-shadow .18s,transform .18s}
+.lx.lts-nova27 .lx-card input:focus{border-color:var(--ac);box-shadow:0 0 0 4px #6d5efc2e,0 10px 22px -14px var(--ac);transform:translateY(-1px)}
+.lx.lts-nova27.adm .lx-card input:focus{box-shadow:0 0 0 4px #0ea5a42e,0 10px 22px -14px var(--ac)}
+.lx.lts-nova27 .lx-card form>button:not(.pw-toggle){border-radius:15px;padding:14px;font-weight:800;letter-spacing:.01em;background:linear-gradient(120deg,var(--b1),var(--b2),var(--c1));background-size:220% 220%;box-shadow:0 18px 30px -12px var(--b2),inset 0 1px 0 #ffffff77;animation:nvBtn 5s ease infinite;animation-delay:0s}
+.lx.lts-nova27 .lx-card form>button:not(.pw-toggle):hover{filter:brightness(1.07) saturate(1.1);transform:translateY(-2px)}
+.lx.lts-nova27 .lx-card form>button:not(.pw-toggle):active{transform:translateY(1px) scale(.985);box-shadow:0 6px 12px -8px var(--b2),inset 0 1px 0 #ffffff55}
+.lx.lts-nova27 .lx-card .pw-toggle{color:var(--ac)}
+.lx.lts-nova27 .lx-cap{color:#c8d0ff}.lx.lts-nova27 .lx-cap span{background:#ffffff14;border-color:#ffffff2e;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lg:has(.lts-nova27){background:radial-gradient(1100px 560px at 50% -14%,#2b2a8a 0,transparent 70%),#050716!important}.lg:has(.lts-nova27.adm){background:radial-gradient(1100px 560px at 50% -14%,#0d5a66 0,transparent 70%),#04101c!important}
+.lg:has(.lts-nova27) .site-foot{color:#9aa6e6!important}
+@keyframes nvMesh{from{background-position:0% 30%}to{background-position:100% 70%}}
+@keyframes nvFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(26px,-22px) scale(1.12)}}
+@keyframes nvIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes nvSpin{to{--nvang:360deg}}
+@keyframes nvBtn{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(max-width:860px){.lx.lts-nova27{border-radius:22px}.lx.lts-nova27 .lx-card{padding:22px 18px 18px}.lx.lts-nova27 .lx-body:before,.lx.lts-nova27 .lx-body:after{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.lx.lts-nova27 .lx-card:before{animation:none}}
+"""
+LT_THEMES.insert(0, dict(id="nova27", name="Nova 2027", note="Animated aurora mesh, rotating-gradient glass card, gradient sign-in button (new default)"))
+_LT_IDS[:] = [t["id"] for t in LT_THEMES]
+
+def lt_choice(role):
+    """Update334: '' (never chosen) = the new Nova 2027 login (unless the Admin switched the 2027 look off); 'classic' = the previous login design; any other choice is kept."""
+    try:
+        now = time.time()
+        if now - _LT_CACHE["t"] > 30:
+            _LT_CACHE["v"] = {r: (_setting(k) or "") for r, k in _LT_KEYS.items()}; _LT_CACHE["t"] = now
+        raw = _LT_CACHE["v"].get(role, "")
+        if raw == "classic": return ""
+        if raw in _LT_IDS: return raw
+        return "nova27" if _nova_on() else ""
+    except Exception as ex:
+        print("login theme lookup failed (existing design used):", repr(ex)); return ""
+
 _LTS_SHELL = ('{% if preview %}<style>body{margin:0;font-family:Poppins,system-ui,"Segoe UI",sans-serif}.lg{position:relative;overflow:hidden;min-height:100vh;display:flex;flex-direction:column;'
               'align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#c9b8f6 0%,#fbd3e2 45%,#b9d2f8 100%)}</style><div class="lg">{% endif %}')
 _LTS_TPL = {}

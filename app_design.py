@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update333: the celebration banner (gradient bar - emoji + bold title, the Admin message under it) now looks the same and shows on EVERY Employee page for every employee the celebration is sent to (previously only Home / Team Logs). It replaces the Update332 card; the old top banner is not drawn twice.
   * Update332: Admin > Celebrations Log > Message (optional) now shows on the Employee page as a persistent, responsive greeting card (theme colours + emoji, large readable text) for as long as the celebration is Live - not only in the short animation pop-up. The text is shown exactly as typed (line breaks and spacing kept, HTML-escaped); no message = no card, no empty box. The card disappears by itself when the Admin stops the celebration.
   * Update331: Productivity log sheet - Productivity % showed 100.00% / 10000.00% because a whole-number value (100) was written into a percent-formatted column. It is now written as text exactly as shown, e.g. 100% or 87.5% (new entries, Import, and Admin > Productivity log > \"Recalculate sheet columns\", which also repairs the existing rows).
   * Update330: Meet The Team - employee photos are VIEW-ONLY: no right-click save / copy / drag / long-press, served inline only; clicking or viewing a photo is NOT tracked (photo requests no longer count as activity, reset the idle timer or mark the user online, and the click is ignored by the page-click handlers).
@@ -5055,8 +5056,10 @@ def page(body, title="Productivity Tracker", **ctx):
     if session.get("role") == "employee" and not ctx.get("bare") and (p == "/employee" or p == "/employee/team-logs" or (ctx["hide_status"] and p == "/employee/leave")):
         try: _ntm = nt_marquee_html()
         except Exception as ex_: print("Messages marquee failed:", repr(ex_))
+    if session.get("role") == "employee" and not ctx.get("bare"):          # Update333: the celebration banner is on EVERY Employee page
         try: _ntm += cl_msg_html()
-        except Exception as ex_: print("Celebration message card failed:", repr(ex_))
+        except Exception as ex_: print("Celebration banner failed:", repr(ex_))
+    if session.get("role") == "employee" and not ctx.get("bare") and (p == "/employee" or p == "/employee/team-logs" or (ctx["hide_status"] and p == "/employee/leave")):
         try: _ntm += cl_html()
         except Exception as ex_: print("Celebration overlay failed:", repr(ex_))
     if session.get("role") == "admin" and not ctx.get("bare"):
@@ -16379,11 +16382,11 @@ window.__clPlay=function(c,done){
   var th=c.th||THEME[c.occ]||THEME.custom; root.style.setProperty('--a',th[0]); root.style.setProperty('--b',th[1]);
   var reduce=false; try{reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   var cont=!!c.cont, inf=cont&&!c.prev, bn=null;
-  if(cont){
+  if(cont&&!document.querySelector('.clm[data-cid="'+c.id+'"]')){
     bn=document.createElement('div'); bn.className='clx-bn'; bn.setAttribute('role','status'); bn.style.setProperty('--a',th[0]); bn.style.setProperty('--b',th[1]);
     var bi=document.createElement('i'); bi.setAttribute('aria-hidden','true'); bi.textContent=c.em||String.fromCodePoint(EMO[c.occ]||0x2728); bn.appendChild(bi);
     if(c.title){var bt=document.createElement('b'); bt.textContent=c.title; bn.appendChild(bt)}
-    if(c.text&&!document.getElementById('clm-wrap')){var bm=document.createElement('span'); bm.textContent=c.text; bm.style.whiteSpace='pre-wrap'; bn.appendChild(bm)}
+    if(c.text){var bm=document.createElement('span'); bm.textContent=c.text; bm.style.whiteSpace='pre-wrap'; bn.appendChild(bm)}
     var an=window.__clAnchor;
     if(!c.prev&&an&&an.parentNode) an.parentNode.insertBefore(bn,an); else { bn.className+=' fix'; document.body.appendChild(bn) }
   }
@@ -16522,27 +16525,25 @@ def cl_html():
     return CL_EMP_JS.replace("__DATA__", data.replace("</", "<\\/"))
 
 CL_MSG_CSS = """<style id="clm-css">
-.clm-wrap{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;width:100%;box-sizing:border-box}
-.clm{--a:#4f46e5;--b:#7c3aed;position:relative;box-sizing:border-box;width:100%;overflow:hidden;border-radius:16px;padding:16px 20px 16px 84px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 14px 30px -14px var(--a),0 2px 8px rgba(0,0,0,.12);animation:clmIn .6s cubic-bezier(.2,1.2,.4,1) both}
-.clm:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 0,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),radial-gradient(circle at 100% 100%,rgba(255,255,255,.16),rgba(255,255,255,0) 50%);pointer-events:none}
-.clm-ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);animation:clmB 2.2s ease-in-out infinite}
-.clm-b{position:relative;min-width:0}
-.clm-t{display:block;margin:0 0 4px;font-size:20px;font-weight:800;line-height:1.25;letter-spacing:.2px;text-shadow:0 2px 8px rgba(0,0,0,.28);overflow-wrap:anywhere}
-.clm-m{display:block;margin:0;font-size:16px;font-weight:500;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;text-shadow:0 1px 4px rgba(0,0,0,.25)}
-.clm-t+.clm-m{padding-top:8px;border-top:1px solid rgba(255,255,255,.35)}
-@keyframes clmIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes clmB{50%{transform:translateY(-50%) scale(1.08)}}
-@media(max-width:600px){.clm{padding:14px 14px 14px 14px;text-align:center;border-radius:14px}.clm-ic{position:relative;left:auto;top:auto;transform:none;margin:0 auto 8px;width:46px;height:46px;font-size:26px;animation:none}.clm-t{font-size:18px}.clm-m{font-size:15px;text-align:left}}
-@media(prefers-reduced-motion:reduce){.clm,.clm-ic{animation:none}}
+.clm-wrap{display:block;margin:0 0 10px;width:100%;box-sizing:border-box}
+.clm{--a:#4f46e5;--b:#7c3aed;box-sizing:border-box;display:block;width:100%;margin:0 0 8px;padding:9px 18px;border-radius:10px;color:#fff;text-align:center;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 4px 14px -6px var(--a);line-height:1.45}
+.clm:last-child{margin-bottom:0}
+.clm-t{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.clm-t i{font-style:normal;margin-right:6px;font-size:16px}
+.clm-m{display:block;margin-top:3px;font-size:13px;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.clm-t:empty+.clm-m{margin-top:0}
+@media(max-width:600px){.clm{padding:8px 12px;border-radius:9px}.clm-t{font-size:14px}.clm-m{font-size:12.5px}}
 @media print{.clm-wrap{display:none}}
 </style>"""
 
 def cl_msg_html():
-    """Update332: the Admin's Celebrations 'Message (optional)' shown on the Employee page as a styled card for as long as that celebration is Live for this employee
-    (not only inside the short animation pop-up). The text is HTML-escaped and shown with its own line breaks / spacing - never altered. Celebrations with no message add nothing (no empty box)."""
+    """Update333: the celebration banner (gradient bar: emoji + bold title, the Admin's message below it, centred) shown at the top of EVERY Employee page for every employee the
+    celebration is sent to, for as long as it is Live. The message is HTML-escaped and keeps its own line breaks / spacing - never altered. No message (and no title on a Continuous
+    celebration) = nothing is added, so there is never an empty box."""
     import html as _h2
     eid = session.get("emp_id", ""); first = (str(session.get("name", "") or "").strip().split() or [""])[0] or "there"
-    try: cs = [c for c in rows(CL_SHEET) if str(c.get("Celebration ID", "")).strip() and _nt_visible(c, eid) and str(c.get("Message", "")).strip()]
+    try: cs = [c for c in rows(CL_SHEET) if str(c.get("Celebration ID", "")).strip() and _nt_visible(c, eid)
+               and (str(c.get("Message", "")).strip() or (_cl_freq(c) == "continuous" and str(c.get("Title", "")).strip()))]
     except Exception as ex:
         print("Celebration message read failed:", repr(ex)); return ""
     if not cs: return ""
@@ -16553,9 +16554,9 @@ def cl_msg_html():
         em = lk.get("em") or {"birthday": "\U0001F382", "pongal": "\U0001F33E", "diwali": "\U0001FA94", "christmas": "\U0001F384", "newyear": "\U0001F389", "anniversary": "\U0001F3C6"}.get(occ, "\u2728")
         ttl = str(c.get("Title", "")).replace("{name}", first).strip(); msg = str(c.get("Message", "")).replace("{name}", first).strip()
         col = lambda v, d: v if re.fullmatch(r"#[0-9a-fA-F]{3,8}", str(v or "")) else d
-        out.append('<div class="clm" data-cid="%s" role="status" style="--a:%s;--b:%s"><span class="clm-ic" aria-hidden="true">%s</span><div class="clm-b">%s<span class="clm-m">%s</span></div></div>'
-                   % (_h2.escape(str(c["Celebration ID"]).strip()), col(th[0], "#4f46e5"), col(th[1], "#7c3aed"), _h2.escape(str(em)),
-                      ('<b class="clm-t">%s</b>' % _h2.escape(ttl)) if ttl else "", _h2.escape(msg)))
+        out.append('<div class="clm" data-cid="%s" role="status" style="--a:%s;--b:%s"><b class="clm-t"><i aria-hidden="true">%s</i>%s</b>%s</div>'
+                   % (_h2.escape(str(c["Celebration ID"]).strip()), col(th[0], "#4f46e5"), col(th[1], "#7c3aed"), _h2.escape(str(em)), _h2.escape(ttl),
+                      ('<span class="clm-m">%s</span>' % _h2.escape(msg)) if msg else ""))
     return CL_MSG_CSS + '<div class="clm-wrap" id="clm-wrap">' + "".join(out) + "</div>"
 
 def cl_live_ids(eid):

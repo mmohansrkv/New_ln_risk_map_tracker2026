@@ -1,4 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update335: Employee > Productivity Info - the month picker only offered the current and the previous month, so October (and any older month) could not be opened in December. It now lists every month in which the employee has entries (plus current and previous), newest first; View / Edit / Delete work on them as before.
   * Update334: NOVA 2027 redesign - new default theme \"Nova 2027\" (fonts, colour system, glass navigation, cards, KPI tiles, tables, tabs, buttons, forms, alerts, scrollbars, mobile spacing) applied to every Admin and Employee page, plus a new animated Admin / Employee login skin (aurora mesh, rotating-gradient glass card, animated sign-in button). CSS-only: routes, forms, sheets, scripts and workflows are untouched. Admin > Theme & Layout has a switch to return to the previous look; Design Studio / Login Layout choices still override it.
   * Update333: the celebration banner (gradient bar - emoji + bold title, the Admin message under it) now looks the same and shows on EVERY Employee page for every employee the celebration is sent to (previously only Home / Team Logs). It replaces the Update332 card; the old top banner is not drawn twice.
   * Update332: Admin > Celebrations Log > Message (optional) now shows on the Employee page as a persistent, responsive greeting card (theme colours + emoji, large readable text) for as long as the celebration is Live - not only in the short animation pop-up. The text is shown exactly as typed (line breaks and spacing kept, HTML-escaped); no message = no card, no empty box. The card disappears by itself when the Admin stops the celebration.
@@ -221,7 +222,7 @@ HEADERS = {
                       "Section", "Action", "Details"],
     # Audit Log permissions set by Admin: one row per employee. Processes = the ticked process names "A | B | C".
     "Audit Access": ["Employee ID", "Employee name", "Enabled", "Processes", "Updated at", "Updated by"],
-    # Mahizhchi (Update62): Admin's questions (A-D options, one âœ“ correct answer) and which employees may view them.
+    # Mahizhchi (Update62): Admin's questions (A-D options, one ✓ correct answer) and which employees may view them.
     "Mahizhchi Log": ["Question", "A", "B", "C", "D", "Correct Answer"],
     "Mahizhchi Access": ["Employee ID", "Employee name", "Enabled", "Updated at", "Updated by"],
     "Admin Notes": ["Note ID", "Created at", "Title", "Message", "Kind", "Priority", "Audience", "Recipients", "Pinned", "Status", "Created by", "Expires on", "Updated at", "Display from", "Stop at"],
@@ -1426,7 +1427,7 @@ def _log_logout(sid, emp_id, name, band, now, logout_type="Manual"):
         else:                                            # login row missing: still keep the logout
             ws.append_row([sid, str(now.date()), emp_id, name, band, "", now.strftime(TIME_FMT), "", logout_type],
                           value_input_option="RAW")
-    notify(emp_id, name, "Logged out" if logout_type == "Manual" else f"Logged out â€” {logout_type}", now)
+    notify(emp_id, name, "Logged out" if logout_type == "Manual" else f"Logged out — {logout_type}", now)
 
 def track_login(emp_id, name, band):
     """Start the day's clock: called right after a successful login (Admin or Employee)."""
@@ -3217,7 +3218,7 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <div class="panel-ttl">{{ 'Admin Panel' if session.role=='admin' else 'Employee Panel' }}</div>
 {% for h,l,on,kids in nav %}{% if kids %}<div class="ng{{' open' if (on and session.role!='admin') else ''}}{{' ng-act' if on else ''}}"><a class="ng-h" href="{{h}}" role="button" aria-expanded="{{'true' if (on and session.role!='admin') else 'false'}}" onclick="var g=this.parentNode;var w=!g.classList.contains('open');document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')});if(w){g.classList.add('open');this.setAttribute('aria-expanded','true')}return false">{{l}}<span class="chev">&#9650;</span></a>
 <div class="kids">{% for kh,kl,kon in kids %}<a href="{{kh}}" class="{{'on' if kon else ''}}" onclick="var g=this.closest('.ng');g.classList.remove('open');g.firstElementChild.setAttribute('aria-expanded','false')">{{kl}}</a>{% endfor %}</div></div>
-{% elif h == '/employee/mahizhchi' %}<a href="{{h}}" class="mzn{{' on' if on else ''}}" aria-label="{{l}}"><span class="mzn-em e1" aria-hidden="true">âœ¨</span><span class="mzn-em e2" aria-hidden="true">ðŸŽ‰</span><span class="mzn-em e3" aria-hidden="true">ðŸŒŸ</span>{% for ch in l %}<span class="mzn-c" aria-hidden="true" style="--i:{{loop.index0}}">{{ch}}</span>{% endfor %}</a>
+{% elif h == '/employee/mahizhchi' %}<a href="{{h}}" class="mzn{{' on' if on else ''}}" aria-label="{{l}}"><span class="mzn-em e1" aria-hidden="true">✨</span><span class="mzn-em e2" aria-hidden="true">🎉</span><span class="mzn-em e3" aria-hidden="true">🌟</span>{% for ch in l %}<span class="mzn-c" aria-hidden="true" style="--i:{{loop.index0}}">{{ch}}</span>{% endfor %}</a>
 {% else %}<a href="{{h}}" class="{{'on' if on else ''}}">{{l}}</a>{% endif %}{% endfor %}
 <details class="cal" id="cal"><summary>Calendar</summary><div class="cal-pop"><div class="cal-ct" id="cal_ct" hidden></div><div class="cal-h"><button type="button" id="cal_p" aria-label="Previous month">&lsaquo;</button><b id="cal_t"></b><button type="button" id="cal_n" aria-label="Next month">&rsaquo;</button></div><div class="cal-g" id="cal_g"></div><div class="cal-up" id="cal_up" hidden></div><button type="button" class="cal-today" id="cal_td">Today</button></div></details>
 <div class="prof{{' prof-emp' if session.role=='employee' else ''}}"><div class="prof-row">{{side_avatar|safe}}<div class="prof-info"><div class="prof-name" title="{{side_name or session.name}}">{% if side_name_html %}{{side_name_html|safe}}{% else %}{{session.name}}{% endif %}</div></div></div>
@@ -3364,7 +3365,7 @@ fit();setTimeout(fit,400);setTimeout(fit,1500)
 </script>{% endif %}
 {% if session.role=='admin' %}<div id="toasts"></div><script>
 (function(){var since="0",first=1;
-function toast(t){if(window.cartoon){window.cartoon('info','New notification ðŸ””',t,8);return}var d=document.createElement('div');d.className='toast';d.textContent=t;
+function toast(t){if(window.cartoon){window.cartoon('info','New notification 🔔',t,8);return}var d=document.createElement('div');d.className='toast';d.textContent=t;
  document.getElementById('toasts').appendChild(d);setTimeout(function(){d.remove()},10000)}
 function poll(){fetch('/admin/notify/poll?since='+since+'&first='+first,{credentials:'same-origin'})
  .then(function(r){return r.json()}).then(function(j){
@@ -3413,9 +3414,9 @@ poll();setInterval(poll,15000)})();
 </style><div id="cmwrap" class="cmroot" role="status" aria-live="polite"></div><script>
 (function(){var W=document.getElementById('cmwrap');if(!W)return;
 var NEG=/(fail|could not|couldn|cannot|can't|not (sent|saved|found|allowed|available|possible|configured|deleted)|invalid|denied|unable|error|already|nothing|missing|required|wrong|incorrect|expired|no (employee|mail|recipient|record|data))/i;
-var ICON={ok:'âœ“',err:'âœ•',warn:'!',info:'i',work:'âŸ³'};
-var TITLE={ok:'Success! ðŸ˜Š',err:'Oops! ðŸ˜Ÿ',warn:'Please note âš ï¸',info:'Heads up ðŸ’¡'};
-var COLS=['#facc15','#fb7185','#38bdf8','#a78bfa','#fb923c','#ffffff'],SYM=['â˜…','âœ¦','â—'];
+var ICON={ok:'✓',err:'✕',warn:'!',info:'i',work:'⟳'};
+var TITLE={ok:'Success! 😊',err:'Oops! 😟',warn:'Please note ⚠️',info:'Heads up 💡'};
+var COLS=['#facc15','#fb7185','#38bdf8','#a78bfa','#fb923c','#ffffff'],SYM=['★','✦','●'];
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 function kill(c){if(c&&c.parentNode)c.parentNode.removeChild(c)}
 function bye(c){if(!c||c.className.indexOf(' bye')>-1)return;c.className+=' bye';setTimeout(function(){kill(c)},450)}
@@ -3424,7 +3425,7 @@ function burst(c,n){for(var i=0;i<n;i++){var st=document.createElement('span');s
  st.style.cssText='--dx:'+Math.round(Math.cos(a)*d*1.3)+'px;--dy:'+Math.round(Math.sin(a)*d)+'px;--r:'+Math.round(Math.random()*540-270)+'deg;--sz:'+Math.round(9+Math.random()*8)+'px;color:'+COLS[i%COLS.length];c.appendChild(st)}}
 function make(kind,title,msg,delay,secs){
  var c=document.createElement('div'),f=document.createElement('div'),k=document.createElement('div'),t=document.createElement('div'),b=document.createElement('b');
- c.className='cm '+kind;f.className='cmc';k.className='cmk';k.textContent=ICON[kind]||'âœ“';t.className='cmt';
+ c.className='cm '+kind;f.className='cmc';k.className='cmk';k.textContent=ICON[kind]||'✓';t.className='cmt';
  b.textContent=title;t.appendChild(b);
  if(msg){var sm=document.createElement('small');sm.textContent=msg;t.appendChild(sm)}
  f.appendChild(k);f.appendChild(t);c.appendChild(f);
@@ -3446,15 +3447,15 @@ var saved=window.__cmSaved,d=0;
 Array.prototype.forEach.call(document.querySelectorAll('.app main > p.flash,.lg > p.flash'),function(p){
  var t=(p.textContent||'').replace(/\\s+/g,' ').trim();p.style.display='none';if(!t)return;
  var k=p.className.indexOf('err')>-1?'err':(NEG.test(t)?'warn':'ok'),ti=TITLE[k],m=t;
- if(saved&&k!=='err'&&/^Saved\\./.test(t)){ti=saved+' â€“ Saved Successfully! ðŸŽ‰';m=t.replace(/^Saved\\.\\s*/,'')||'Your daily productivity entry is saved.';k='ok';saved=null}
+ if(saved&&k!=='err'&&/^Saved\\./.test(t)){ti=saved+' – Saved Successfully! 🎉';m=t.replace(/^Saved\\.\\s*/,'')||'Your daily productivity entry is saved.';k='ok';saved=null}
  window.cartoon(k,ti,m,Math.min(12,Math.max(3.6,3.4+m.length/35)),d);d+=0.5});
-if(saved)window.cartoon('ok',saved+' â€“ Saved Successfully! ðŸŽ‰','Your daily productivity entry is saved.',3.4,0);
+if(saved)window.cartoon('ok',saved+' – Saved Successfully! 🎉','Your daily productivity entry is saved.',3.4,0);
 
 /* ---- notifications: page notices (.warn) pop up once per session as a notification box ---- */
 setTimeout(function(){var n=0;Array.prototype.forEach.call(document.querySelectorAll('.app main .warn'),function(w){
  if(n>=2||!w.offsetParent)return;var t=(w.textContent||'').replace(/\\s+/g,' ').trim();if(!t)return;
  var key='cmw:'+t.slice(0,80);try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
- window.cartoon('warn','Notification ðŸ””',t.length>170?t.slice(0,167)+'â€¦':t,6.5,1.2+n*.5);n++})},400);
+ window.cartoon('warn','Notification 🔔',t.length>170?t.slice(0,167)+'…':t,6.5,1.2+n*.5);n++})},400);
 
 /* ---- confirmations: the browser's grey confirm() box is replaced by a cartoon 3D box ---- */
 var nat=window.confirm,pass=false,mask=null;
@@ -3464,7 +3465,7 @@ function ask(msg,yes){
  var danger=/delete|remove|disable|reject|cancel|revoke|permanently/i.test(msg);
  m.id='cmask';m.className='cmroot';m.setAttribute('role','alertdialog');m.setAttribute('aria-modal','true');
  c.className='cm dlg '+(danger?'err':'info');f.className='cmc';k.className='cmk';k.textContent='?';t.className='cmt';
- b.textContent=danger?'Are you sure? ðŸ¤”':'Please confirm ðŸ¤”';sm.textContent=msg;row.className='cmbtn';
+ b.textContent=danger?'Are you sure? 🤔':'Please confirm 🤔';sm.textContent=msg;row.className='cmbtn';
  y.type='button';y.className='cmb yes'+(danger?' danger':'');y.textContent='Yes, go ahead';
  n.type='button';n.className='cmb no';n.textContent='No, cancel';
  row.appendChild(y);row.appendChild(n);t.appendChild(b);t.appendChild(sm);t.appendChild(row);f.appendChild(k);f.appendChild(t);c.appendChild(f);m.appendChild(c);
@@ -3485,15 +3486,15 @@ window.confirm=function(msg){
 /* ---- actions: Save / Edit / Delete / Send ... show a "working" box until the result page opens ---- */
 var work=null;
 function verb(l){var s=l.toLowerCase();
- if(/delete|remove/.test(s))return['Deletingâ€¦ ðŸ—‘ï¸','Removing it â€“ please wait.'];
- if(/cancel/.test(s))return['Cancellingâ€¦ âŒ','Cancelling â€“ please wait.'];
- if(/download|export/.test(s))return['Preparing downloadâ€¦ â¬‡ï¸','Your file is being prepared.'];
- if(/print/.test(s))return['Preparing printâ€¦ ðŸ–¨ï¸','Opening the print preview.'];
- if(/send|retry|mail|remind/.test(s))return['Sendingâ€¦ âœ‰ï¸','Sending â€“ please wait.'];
- if(/access|enable|disable|grant|revoke|login/.test(s))return['Updating accessâ€¦ ðŸ”‘','Applying the access change.'];
- if(/edit|update|modify|change|extend|reject|approve/.test(s))return['Updatingâ€¦ âœï¸','Updating â€“ please wait.'];
- if(/save|submit|add|create|schedule|apply|import|upload|set/.test(s))return['Savingâ€¦ ðŸ’¾','Saving â€“ please wait.'];
- return['Workingâ€¦ â³','Your request is being processed â€“ please wait.']}
+ if(/delete|remove/.test(s))return['Deleting… 🗑️','Removing it – please wait.'];
+ if(/cancel/.test(s))return['Cancelling… ❌','Cancelling – please wait.'];
+ if(/download|export/.test(s))return['Preparing download… ⬇️','Your file is being prepared.'];
+ if(/print/.test(s))return['Preparing print… 🖨️','Opening the print preview.'];
+ if(/send|retry|mail|remind/.test(s))return['Sending… ✉️','Sending – please wait.'];
+ if(/access|enable|disable|grant|revoke|login/.test(s))return['Updating access… 🔑','Applying the access change.'];
+ if(/edit|update|modify|change|extend|reject|approve/.test(s))return['Updating… ✏️','Updating – please wait.'];
+ if(/save|submit|add|create|schedule|apply|import|upload|set/.test(s))return['Saving… 💾','Saving – please wait.'];
+ return['Working… ⏳','Your request is being processed – please wait.']}
 document.addEventListener('submit',function(e){var f=e.target;if(e.defaultPrevented||!f||f.tagName!=='FORM')return;
  var sb=e.submitter,mt=((sb&&sb.getAttribute&&sb.getAttribute('formmethod'))||f.method||'get').toLowerCase(),tg=(sb&&sb.getAttribute&&sb.getAttribute('formtarget'))||f.target;
  if(mt!=='post'||tg==='_blank'||f.hasAttribute('data-no-a3')||(f.closest&&f.closest('.cmroot')))return;
@@ -3502,11 +3503,11 @@ document.addEventListener('submit',function(e){var f=e.target;if(e.defaultPreven
 window.addEventListener('pageshow',function(e){if(e.persisted&&work){kill(work);work=null}});
 
 /* ---- Access / Download / View / Print / Edit links and buttons: instant box ---- */
-var CLS=[[/download|export/i,'Download started â¬‡ï¸','Your file is being prepared â€“ check your downloads.',3.6],
- [/print/i,'Printing ðŸ–¨ï¸','Opening the print previewâ€¦',3.2],
- [/^(view|open|show|details?|see)( |$)/i,'Opening view ðŸ‘€','Loading the detailsâ€¦',2.6],
- [/access/i,'Access ðŸ”‘','Opening access settingsâ€¦',2.6],
- [/^(edit|update|modify)( |$)/i,'Edit mode âœï¸','Opening the editorâ€¦',2.6]],LO=[/^log ?out|sign ?out/i,'Logging out ðŸ‘‹','Signing you out â€“ see you soon!',2.2],lastL='',lastT=0;CLS.push(LO);
+var CLS=[[/download|export/i,'Download started ⬇️','Your file is being prepared – check your downloads.',3.6],
+ [/print/i,'Printing 🖨️','Opening the print preview…',3.2],
+ [/^(view|open|show|details?|see)( |$)/i,'Opening view 👀','Loading the details…',2.6],
+ [/access/i,'Access 🔑','Opening access settings…',2.6],
+ [/^(edit|update|modify)( |$)/i,'Edit mode ✏️','Opening the editor…',2.6]],LO=[/^log ?out|sign ?out/i,'Logging out 👋','Signing you out – see you soon!',2.2],lastL='',lastT=0;CLS.push(LO);
 document.addEventListener('click',function(e){if(e.button>0)return;var tg=e.target;if(!tg||!tg.closest)return;
  var el=tg.closest('a[href],button,input[type=submit],input[type=button]');if(!el||el.closest('.cmroot')||el.closest('.tm-g,.tmo')||el.disabled)return;
  var oc=el.getAttribute('onclick')||'';
@@ -3530,9 +3531,9 @@ document.addEventListener('click',function(e){if(e.button>0)return;var tg=e.targ
 try{var raw=sessionStorage.getItem(K);seen=raw?JSON.parse(raw):null}catch(e){seen=null}
 function toast(t){}   /* Update129: employees get no pop-up notifications */
 function board(j){var b=document.getElementById('mzboard');if(!b)return;b.textContent='';
- if(j.overall){var o=document.createElement('div');o.className='mz-win';o.style.fontWeight='700';o.textContent='ðŸ† Overall Winner: '+j.overall.name+' â€” first to complete all Sets';b.appendChild(o)}
+ if(j.overall){var o=document.createElement('div');o.className='mz-win';o.style.fontWeight='700';o.textContent='🏆 Overall Winner: '+j.overall.name+' — first to complete all Sets';b.appendChild(o)}
  j.board.forEach(function(x){var d=document.createElement('div');d.className='mz-win'+(x.name?'':' none');
-  d.textContent=x.name?('ðŸ† Set '+x.n+' Winner: '+x.name):('Set '+x.n+' â€” no winner yet');b.appendChild(d)})}
+  d.textContent=x.name?('🏆 Set '+x.n+' Winner: '+x.name):('Set '+x.n+' — no winner yet');b.appendChild(d)})}
 function poll(){fetch('/employee/mahizhchi/winners',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
  if(!j.show)return;board(j);var cur=j.winners.map(function(w){return w.set});if(j.overall)cur.push('ALL');
  if(seen===null){seen=cur}else{j.winners.forEach(function(w){if(seen.indexOf(w.set)<0){seen.push(w.set);toast(w.text)}});
@@ -4516,7 +4517,7 @@ WELCOME_CSS = """<style id="wlc-css">
 # ---------------------------------------------------------------- Update281: Daily Inspirational Quote after every Employee login
 # One quote per day (language ta / en / tg picked at random for the day), shown in a full-screen 3D overlay after EVERY employee login (also repeated logins the same day).
 # The employee must press "Close & Continue"; nothing is written to the Productivity log, so the quote is never counted as productive time.
-QUOTE_LABEL = {"en": "English", "ta": "à®¤à®®à®¿à®´à¯", "tg": "Thanglish"}
+QUOTE_LABEL = {"en": "English", "ta": "தமிழ்", "tg": "Thanglish"}
 _QUOTE_DONE = set()
 _QUOTE_PENDING = {}                                      # {attendance session id: {"n": login number, "t": time}} - quotes waiting for the Close click (server-side, so a stale cookie can never bring one back)
 _LOGIN_N, _LOGIN_N_LOCK = {}, threading.Lock()           # {employee id: logins so far} - seeded once from the Attendance sheet
@@ -4670,7 +4671,7 @@ _QL_OFF = ("no", "n", "inactive", "disabled", "deleted", "hidden", "archived", "
 def _ql_lang(v):
     t = str(v or "").strip(); k = t.lower()
     if not t: return ""
-    if k in ("ta", "tamil") or t == "à®¤à®®à®¿à®´à¯": return "ta"
+    if k in ("ta", "tamil") or t == "தமிழ்": return "ta"
     if k in ("tg", "tanglish", "thanglish", "tamilish", "tamil english"): return "tg"
     if k in ("en", "english"): return "en"
     return t[:20]
@@ -4782,12 +4783,12 @@ def ql_employee_keys():
 # Result is cached in memory and saved ONCE into an EMPTY Thanglish cell of the Quotes sheet (so every quote is converted only once). If the online services fail, the English quote still shows.
 _TG_CACHE, _TG_FAIL, _TG_LOCKS, _TG_GLOCK = {}, {}, {}, threading.Lock()
 _TA_RE = re.compile(r"[\u0B80-\u0BFF]")
-_TA_CONS = {"à®•": "k", "à®™": "ng", "à®š": "ch", "à®ž": "nj", "à®Ÿ": "t", "à®£": "n", "à®¤": "th", "à®¨": "n", "à®ª": "p", "à®®": "m", "à®¯": "y", "à®°": "r", "à®²": "l", "à®µ": "v", "à®´": "zh", "à®³": "l", "à®±": "r", "à®©": "n", "à®œ": "j", "à®·": "sh", "à®¸": "s", "à®¹": "h"}
-_TA_VIND = {"à®…": "a", "à®†": "aa", "à®‡": "i", "à®ˆ": "ee", "à®‰": "u", "à®Š": "oo", "à®Ž": "e", "à®": "e", "à®": "ai", "à®’": "o", "à®“": "o", "à®”": "au"}
+_TA_CONS = {"க": "k", "ங": "ng", "ச": "ch", "ஞ": "nj", "ட": "t", "ண": "n", "த": "th", "ந": "n", "ப": "p", "ம": "m", "ய": "y", "ர": "r", "ல": "l", "வ": "v", "ழ": "zh", "ள": "l", "ற": "r", "ன": "n", "ஜ": "j", "ஷ": "sh", "ஸ": "s", "ஹ": "h"}
+_TA_VIND = {"அ": "a", "ஆ": "aa", "இ": "i", "ஈ": "ee", "உ": "u", "ஊ": "oo", "எ": "e", "ஏ": "e", "ஐ": "ai", "ஒ": "o", "ஓ": "o", "ஔ": "au"}
 _TA_VSIGN = {"\u0bbe": "aa", "\u0bbf": "i", "\u0bc0": "ee", "\u0bc1": "u", "\u0bc2": "oo", "\u0bc6": "e", "\u0bc7": "e", "\u0bc8": "ai", "\u0bca": "o", "\u0bcb": "o", "\u0bcc": "au"}
-_TA_CLUSTER = (("à®±à¯à®±", "tr"), ("à®©à¯à®±", "ndr"), ("à®™à¯à®•", "ng"), ("à®žà¯à®š", "nj"), ("à®®à¯à®ª", "mb"), ("à®£à¯à®Ÿ", "nd"))
+_TA_CLUSTER = (("ற்ற", "tr"), ("ன்ற", "ndr"), ("ங்க", "ng"), ("ஞ்ச", "nj"), ("ம்ப", "mb"), ("ண்ட", "nd"))
 _TA_VOICE, _TA_VOICE_N = {"k": "g", "ch": "s", "t": "d", "th": "dh", "p": "b"}, {"k": "g", "ch": "j", "t": "d", "th": "dh", "p": "b"}
-_TA_NASAL = set("à®™à®žà®£à®¨à®®à®©")
+_TA_NASAL = set("ஙஞணநமன")
 
 def _tamil_to_thanglish(ta):
     s = str(ta or "").replace("\u0bc6\u0bbe", "\u0bca").replace("\u0bc7\u0bbe", "\u0bcb").replace("\u0bc6\u0bd7", "\u0bcc")
@@ -4805,7 +4806,7 @@ def _tamil_to_thanglish(ta):
             if not pul and prev is not None:
                 if prev["vowel"] and c in _TA_VOICE: c = _TA_VOICE[c]
                 elif prev["nasal"] and c in _TA_VOICE_N: c = _TA_VOICE_N[c]
-            if ch == "à®š" and prev is None and not pul: c = "s"
+            if ch == "ச" and prev is None and not pul: c = "s"
             out.append(c + v); prev = dict(vowel=not pul, nasal=bool(pul and ch in _TA_NASAL)); i = j
         elif ch in _TA_VIND: out.append(_TA_VIND[ch]); prev = dict(vowel=True, nasal=False); i += 1
         elif ch == "\u0b83": out.append("k"); prev = dict(vowel=False, nasal=False); i += 1
@@ -5556,7 +5557,7 @@ html{scrollbar-gutter:stable}
 {% for i in range(5) %}<g transform="translate(16 {{ 53 + i*40 }})"><rect width="98" height="32" rx="5" fill="#0d1a3f" stroke="#2f4fb0"/><path d="M8 7v18M14 7v18M20 7v18M26 7v18" stroke="#7aa2ff" stroke-opacity=".55" stroke-width="2.2"/><circle class="lx-led" cx="78" cy="10" r="3" style="animation-delay:{{ i*0.35 }}s"/><circle class="lx-led g" cx="88" cy="10" r="3" style="animation-delay:{{ i*0.5 }}s"/><rect x="54" y="20" width="36" height="4" rx="2" fill="#1c2f6e"/></g>{% endfor %}
 <ellipse class="lx-ring" cx="70" cy="292" rx="64" ry="9" fill="none" stroke="var(--c1)" stroke-width="2"/></g>{% endmacro %}
 <div class="lx {{ 'adm' if role=='admin' else 'emp' }}" data-role="{{role}}">
-<div class="lx-bar"><i></i><i></i><i></i><div class="lx-chip"><b></b><span data-go="{{ 'Boss' if role=='admin' else 'FTE' }} Â· Signing in...">{{ 'Boss Â· Receiving from server' if role=='admin' else 'FTE Â· Sending to server' }}</span></div></div>
+<div class="lx-bar"><i></i><i></i><i></i><div class="lx-chip"><b></b><span data-go="{{ 'Boss' if role=='admin' else 'FTE' }} · Signing in...">{{ 'Boss · Receiving from server' if role=='admin' else 'FTE · Sending to server' }}</span></div></div>
 <div class="lx-body"><div class="scene lx-scene" aria-hidden="true"><div class="lx-floor"></div>
 <i class="lx-d" style="--c:var(--c1);left:6%;top:18%"></i><i class="lx-d" style="--c:var(--c2);left:22%;top:8%;--t:7s"></i><i class="lx-d" style="--c:var(--c3);left:44%;top:6%;--t:8s"></i><i class="lx-d" style="--c:var(--c4);right:22%;top:10%;--t:6.5s"></i><i class="lx-d" style="--c:var(--c5);right:7%;top:20%;--t:7.5s"></i><i class="lx-d" style="--c:var(--c2);right:30%;bottom:16%;--t:9s"></i><i class="lx-d lx-xd" style="--c:var(--c3);left:14%;top:44%;--t:5s"></i><i class="lx-d lx-xd" style="--c:var(--c4);left:33%;top:70%;--t:6.5s"></i><i class="lx-d lx-xd" style="--c:var(--c1);left:41%;top:24%;--t:7s"></i><i class="lx-d lx-xd" style="--c:var(--c5);right:36%;top:62%;--t:5.5s"></i><i class="lx-d lx-xd" style="--c:var(--c2);right:14%;top:50%;--t:8s"></i><i class="lx-d lx-xd" style="--c:var(--c3);right:42%;top:12%;--t:6s"></i></div>
 <svg class="lx-art" viewBox="0 0 1000 400" aria-hidden="true" focusable="false"><defs>
@@ -6871,13 +6872,13 @@ function calc(){const s=q=>[...document.querySelectorAll(q)].reduce((a,e)=>a+(+e
  tgtBadge.className=met?'met':'miss';
  const low=[];prows.forEach(row=>{const nm=(row.querySelector('[name=pn]')||{}).value,rate=T[nm]||0,hr=rowH(row),ct=+((row.querySelector('[name=pc]')||{}).value)||0,need=rate*hr;
   if(need>0&&ct<need)low.push(nm+': '+ct+' of '+Math.round(need*100)/100)});
- tgtMsg.textContent=low.length?('âš  Target not achieved (count per hour Ã— hours worked) â€“ '+low.join(' | ')):'';tgtMsg.style.display=low.length?'block':'none'}
+ tgtMsg.textContent=low.length?('⚠ Target not achieved (count per hour × hours worked) – '+low.join(' | ')):'';tgtMsg.style.display=low.length?'block':'none'}
 document.querySelector('[name=date]').addEventListener('change',calc);
 const SAVED={sid:'',date:''};      /* Update267: id + date of the entry saved from this page */
 function showErr(m){formerr.textContent=m;formerr.style.display='block';formerr.scrollIntoView({behavior:'smooth',block:'center'})}
 function saveBanner(ok,lines){lines=(lines||[]).map(function(x){return String(x).replace(/^Saved\\.\\s*/,'')}).filter(Boolean);
- if(ok)window.cartoon('ok',{{sub.emp_name|tojson}}+' â€“ Saved Successfully! ðŸŽ‰',lines.join(' ')||'Your daily productivity entry is saved.',lines.length?3.9:2.9);
- else window.cartoon('err','Oops! Not saved ðŸ˜Ÿ',lines.join(' ')||'Please try again.',6)}
+ if(ok)window.cartoon('ok',{{sub.emp_name|tojson}}+' – Saved Successfully! 🎉',lines.join(' ')||'Your daily productivity entry is saved.',lines.length?3.9:2.9);
+ else window.cartoon('err','Oops! Not saved 😟',lines.join(' ')||'Please try again.',6)}
 document.querySelector('form[action="{{action}}"]').addEventListener('submit',function(e){
  formerr.style.display='none';
  const d=document.querySelector('[name=date]').value;
@@ -9627,11 +9628,18 @@ def employee_home():
                 today_perm=today_perm, perm_limit=PERMISSION_MONTHLY_LIMIT, perm_used=perm_used,
                 perm_remaining=round(PERMISSION_MONTHLY_LIMIT - perm_used, 2), perm_taken=perm_taken, **ctx)
 
-def prod_months():
-    """Update91: months an employee can open on Productivity Info - the current month and the previous month."""
+def prod_months(dates=()):
+    """Update91: months an employee can open on Productivity Info - the current month and the previous month.
+    Update335: PLUS every earlier month in which the employee has entries (e.g. October when it is December), newest first - before, anything older than last month was missing from the month picker."""
     t = today_local(); cur = t.replace(day=1)
     prev = (cur - dt.timedelta(days=1)).replace(day=1)
-    return [cur, prev]
+    seen = {cur, prev}
+    for d in dates:
+        try:
+            y, m_ = int(str(d)[:4]), int(str(d)[5:7]); first = dt.date(y, m_, 1)
+        except Exception: continue
+        if first <= cur: seen.add(first)
+    return sorted(seen, reverse=True)
 
 @app.route("/employee/productivity")
 @need("employee")
@@ -9641,13 +9649,14 @@ def employee_productivity():
     if hide_entry_pages(): return redirect("/employee/team-logs")
     prefetch("Productivity log", "Processes", "Employees", "Settings", "Permissions", "Holidays")
     today = today_local()
-    months = prod_months()
-    pick = (request.args.get("month") or "").strip()
-    sel = next((m for m in months if str(m)[:7] == pick), months[0])
-    month = str(sel)[:7]                                # e.g. 2026-09
-    is_cur = sel == months[0]
-    mlabel = sel.strftime("%B %Y")
     all_mine = [s for s in load_subs(session["emp_id"]) if s["emp_id"] == session["emp_id"]]
+    months = prod_months([s_["date"] for s_ in all_mine])         # Update335: current + previous month + every month that has entries
+    pick = (request.args.get("month") or "").strip()
+    cur_m = today.replace(day=1)
+    sel = next((m for m in months if str(m)[:7] == pick), cur_m)
+    month = str(sel)[:7]                                # e.g. 2026-09
+    is_cur = sel == cur_m
+    mlabel = sel.strftime("%B %Y")
     month_subs = sorted((s for s in all_mine if str(s["date"]).startswith(month)),
                         key=lambda s: s["date"], reverse=True)
     counted = [s for s in month_subs if not s["off"]]    # weekly-off entries are not calculated
@@ -9668,8 +9677,8 @@ def employee_productivity():
         '<label style="margin:0"><b>Month</b> <select name="month" onchange="this.form.submit()">'
         '{% for m in months %}<option value="{{m.strftime(\'%Y-%m\')}}"{{\' selected\' if m==sel else \'\'}}>{{m.strftime(\'%B %Y\')}} &ndash; Productivity</option>{% endfor %}'
         '</select></label><noscript><button class="primary">Show</button></noscript>'
-        '{% if not is_cur %}<span class="mut">Previous month &ndash; you can view, edit or delete your own entries.</span>{% endif %}</form>'
-        '<h2>{{ \'This month\' if is_cur else \'Previous month\' }} ({{mlabel}})</h2>'
+        '{% if not is_cur %}<span class="mut">{{ \'Previous month\' if sel==months[1] else \'Earlier month\' }} &ndash; you can view, edit or delete your own entries.</span>{% endif %}</form>'
+        '<h2>{{ \'This month\' if is_cur else (\'Previous month\' if sel==months[1] else \'Earlier month\') }} ({{mlabel}})</h2>'
         '<div class="totals">Entries: <b>{{m_count}}</b> &middot; '
         'Productive: <b>{{m_prod|g}}</b> hrs &middot; '
         'Non-productive: <b>{{m_non|g}}</b> hrs &middot; '
@@ -10256,7 +10265,7 @@ SUMMARY = """<div class="head ov-head"><div><h1>Overview</h1>
 function cell(tr,txt,cls){var td=tr.insertCell();if(cls){var s=document.createElement('span');s.className='pill '+cls;s.textContent=txt;td.appendChild(s)}else td.textContent=txt}
 function draw(list){while(t.rows.length>1)t.deleteRow(1);n.textContent=list.length;
  if(!list.length){var r=t.insertRow(),c=r.insertCell();c.colSpan=3;c.textContent='No employees are online right now.';return}
- list.forEach(function(e){var r=t.insertRow();cell(r,e.id+' Â· '+e.name);cell(r,'â— '+e.status,e.status==='Online'?'in':'act');cell(r,e.since)})}
+ list.forEach(function(e){var r=t.insertRow();cell(r,e.id+' · '+e.name);cell(r,'● '+e.status,e.status==='Online'?'in':'act');cell(r,e.since)})}
 function poll(){fetch('/admin/online/poll',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json()}).then(function(j){draw(j.items)}).catch(function(){})}
 setInterval(poll,5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()})})();
 </script>
@@ -11229,9 +11238,9 @@ def _aud_att_days(eid, subs, sess, start, end):
         elif is_off(d): st = "Weekly off"
         elif d < today_local(): st = "Absent"
         else: st = "-"
-        if ds in half_days: note = (note + " Â· " if note else "") + "Half-day leave (4 hrs)"
+        if ds in half_days: note = (note + " · " if note else "") + "Half-day leave (4 hrs)"
         if ss:
-            note = (note + " Â· " if note else "") + f"{len(ss)} login{'s' if len(ss) > 1 else ''}"
+            note = (note + " · " if note else "") + f"{len(ss)} login{'s' if len(ss) > 1 else ''}"
         out.append(dict(date=ds, status=st, note=note,
                         login=ss[0]["Login time"] if ss else "",
                         logout=ss[-1]["Logout time"] if ss else "",
@@ -11605,7 +11614,7 @@ def employee_audit_detail(acc, eid): return _audit_detail("/employee/audit", eid
 # ================================================================ Mahizhchi (Question & Answer)  - Update62
 # Admin keeps multiple-choice questions in the "Mahizhchi Log" Google Sheet (or pastes them on the Admin page):
 #     Question | A | B | C | D | Correct Answer
-# The correct option carries ONE tick mark (âœ“) - either in the option cell ("Pacific Ocean âœ“"), in the
+# The correct option carries ONE tick mark (✓) - either in the option cell ("Pacific Ocean ✓"), in the
 # Correct Answer column ("C"), or both (they must agree). Admin publishes the log and chooses which employees
 # may see it ("Mahizhchi Access" sheet). Employees tick ONE option per question and submit (saved once, in the
 # "Mahizhchi Answers" sheet, under their own ID only). They can never edit questions/options/the correct answer,
@@ -11630,7 +11639,7 @@ def _mz_dur(sec):
     return " ".join(parts)
 app.jinja_env.globals["mz_dur"] = _mz_dur
 MZ_LETTERS = "ABCD"
-MZ_TICKS = "âœ“âœ”â˜‘âœ…"                      # any of these typed by Admin is treated as "the correct answer" and shown as âœ“
+MZ_TICKS = "✓✔☑✅"                      # any of these typed by Admin is treated as "the correct answer" and shown as ✓
 MZ_PUB_KEY = "Mahizhchi Log published"   # row in the Settings sheet: Yes / No
 MZ_MAX_PASTE = 60000                     # characters accepted in one paste
 app.jinja_env.globals["MZ_TITLE"] = MZ_TITLE
@@ -11655,7 +11664,7 @@ def mz_parse(r):
             opts.append(dict(letter=L, text=txt))
             if has: ticked.append(L)
         elif has:
-            issues.append(f"Option {L} has a âœ“ but no answer text")
+            issues.append(f"Option {L} has a ✓ but no answer text")
     letters = [o["letter"] for o in opts]
     if len(opts) < 2: issues.append("Needs at least 2 answer options")
     ca_raw, _ = _mz_strip(r.get("Correct Answer", ""))
@@ -11666,12 +11675,12 @@ def mz_parse(r):
         else:
             m = [o["letter"] for o in opts if o["text"].casefold() == ca_raw.casefold()]
             if len(m) == 1: ca = m[0]
-            else: issues.append(f"Correct Answer â€œ{ca_raw}â€ does not match any option")
-    if len(ticked) > 1: issues.append("More than one option has a âœ“ (only one correct answer is allowed)")
+            else: issues.append(f"Correct Answer “{ca_raw}” does not match any option")
+    if len(ticked) > 1: issues.append("More than one option has a ✓ (only one correct answer is allowed)")
     tk = ticked[0] if len(ticked) == 1 else None
-    if ca and tk and ca != tk: issues.append(f"Correct Answer column says {ca} but the âœ“ is on {tk}")
+    if ca and tk and ca != tk: issues.append(f"Correct Answer column says {ca} but the ✓ is on {tk}")
     correct = ca or tk
-    if not correct and not issues: issues.append("No correct answer marked (put a âœ“ or fill the Correct Answer column)")
+    if not correct and not issues: issues.append("No correct answer marked (put a ✓ or fill the Correct Answer column)")
     qid = _hl.sha1(q.casefold().encode("utf-8")).hexdigest()[:10]      # stable id from the question text (survives row moves)
     return dict(row=r.get("_row"), qid=qid, q=q, opts=opts, correct=None if issues else correct, issues=issues, ok=not issues)
 
@@ -11830,9 +11839,9 @@ def mz_conn_puzzles():
         seen = set()
         for g in p["groups"]:
             if not g["name"]: p["issues"].append("A group has no name")
-            if any(not w for w in g["words"]): p["issues"].append(f"Group â€œ{g['name']}â€ needs 4 words")
+            if any(not w for w in g["words"]): p["issues"].append(f"Group “{g['name']}” needs 4 words")
             for w in g["words"]:
-                if w and w.casefold() in seen: p["issues"].append(f"Word â€œ{w}â€ appears twice (all 16 words must be different)")
+                if w and w.casefold() in seen: p["issues"].append(f"Word “{w}” appears twice (all 16 words must be different)")
                 seen.add(w.casefold())
         p["ok"] = not p["issues"]
     return out
@@ -11849,11 +11858,11 @@ def mz_conn_parse_paste(text, next_id):
         rws, why, seen = [], None, set()
         for ln in b:
             m = _re.match(r"^(.+?)\s*[:\-\u2013]\s*(.+)$", ln)
-            if not m: why = f"line â€œ{_short(ln, 30)}â€ should look like  Group name: w1, w2, w3, w4"; break
+            if not m: why = f"line “{_short(ln, 30)}” should look like  Group name: w1, w2, w3, w4"; break
             ws = [" ".join(w.split()) for w in _re.split(r"[,|]", m.group(2)) if w.strip()]
-            if len(ws) != 4: why = f"group â€œ{_short(m.group(1), 30)}â€ has {len(ws)} words (need 4)"; break
+            if len(ws) != 4: why = f"group “{_short(m.group(1), 30)}” has {len(ws)} words (need 4)"; break
             for w in ws:
-                if w.casefold() in seen: why = f"word â€œ{w}â€ appears twice"; break
+                if w.casefold() in seen: why = f"word “{w}” appears twice"; break
                 seen.add(w.casefold())
             if why: break
             rws.append([str(gid), m.group(1).strip()] + ws)
@@ -11883,7 +11892,7 @@ def mz_conn_left(att):
     return max(0, min(lim, int(lim - (now_local() - att["start"]).total_seconds())))
 
 def mz_conn_status(att):
-    if not att: return "â€”"
+    if not att: return "—"
     if att["result"]: return att["result"]
     return "Playing" if mz_conn_left(att) > 0 else "Lost"
 
@@ -11988,12 +11997,12 @@ def mz_overall_winner(nsets):
     done = [(max(d["sets"].values()), d["row"], d) for d in per.values() if len(d["sets"]) == nsets]
     if not done: return None
     at, _row, d = min(done, key=lambda x: (x[0], x[1]))
-    return dict(id=d["id"], name=d["name"], at=at, text="ðŸ† " + d["name"] + " is the overall winner - first to complete all Sets!")
+    return dict(id=d["id"], name=d["name"], at=at, text="🏆 " + d["name"] + " is the overall winner - first to complete all Sets!")
 
 def mz_board(nsets):
     w = mz_set_winners()
     return [dict(n=n, name=w[n]["name"] if n in w else None,
-                 text=("ðŸ† " + w[n]["name"] + " has completed Set " + str(n) + " first!") if n in w else "") for n in range(1, nsets + 1)]
+                 text=("🏆 " + w[n]["name"] + " has completed Set " + str(n) + " first!") if n in w else "") for n in range(1, nsets + 1)]
 
 def mz_can_see_board(eid):
     """Winner board / notifications: only while Mahizhchi is published; every logged-in employee (MZ_ANNOUNCE_TO=all) or only those with access."""
@@ -12040,14 +12049,14 @@ def mz_set_access(emps, enabled):
 
 # ---- paste importer: understands the layout Admin types, e.g.
 #   1. Which is the largest ocean on Earth?
-#   A. Atlantic Ocean   B. Indian Ocean   C. Pacific Ocean âœ“   D. Arctic Ocean       (one option per line)
+#   A. Atlantic Ocean   B. Indian Ocean   C. Pacific Ocean ✓   D. Arctic Ocean       (one option per line)
 _MZ_OPT = _re.compile(r"^\s*\(?([A-Za-z])\s*[.):]\s*(.*?)\s*$")
 _MZ_NUM = _re.compile(r"^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.):\-]\s*(.+?)\s*$", _re.I)
 _MZ_LABEL = _re.compile(r"^\s*(questions?|options?|answers?)\s*:?\s*$", _re.I)
 
 def mz_parse_paste(text):
     """Pasted text -> (rows ready for the sheet, list of problems). Only questions with 2-4 options and exactly
-    one âœ“ are accepted; anything else is reported and skipped, never guessed."""
+    one ✓ are accepted; anything else is reported and skipped, never guessed."""
     blocks, cur = [], None
     for line in str(text).replace("\r", "").split("\n"):
         if not line.strip() or _MZ_LABEL.match(line): continue
@@ -12069,9 +12078,9 @@ def mz_parse_paste(text):
         elif not (2 <= len(letters) <= len(MZ_LETTERS)): why = f"has {len(letters)} options (need 2 to {len(MZ_LETTERS)})"
         elif letters != list(MZ_LETTERS[:len(letters)]): why = "options must be lettered A, B, C, D in order"
         elif any(not texts[a][0] for a in letters): why = "an option is empty"
-        elif len(ticks) != 1: why = "no âœ“ found" if not ticks else "more than one âœ“ (only one correct answer is allowed)"
-        if why: bad.append(f"Question {n} (â€œ{_short(q, 40)}â€): {why}"); continue
-        row = [q] + [(texts[L][0] + (" âœ“" if L in ticks else "")) if L in texts else "" for L in MZ_LETTERS] + [ticks[0]]
+        elif len(ticks) != 1: why = "no ✓ found" if not ticks else "more than one ✓ (only one correct answer is allowed)"
+        if why: bad.append(f"Question {n} (“{_short(q, 40)}”): {why}"); continue
+        row = [q] + [(texts[L][0] + (" ✓" if L in ticks else "")) if L in texts else "" for L in MZ_LETTERS] + [ticks[0]]
         good.append(row)
     return good, bad
 
@@ -12134,7 +12143,7 @@ background:linear-gradient(120deg,#eef0ff,#fdf2f8,#fff7e6);border:1px solid #d6d
 @media(prefers-reduced-motion:reduce){.mz-run span{animation:none!important;opacity:1}.mz-em,.mz-conf{display:none}.mz-badge,.mz-cele .big,tr.mz-new td{animation:none!important}}
 </style>
 {% macro mzrun() %}<span class="mz-run" aria-label="Mahizhchi">{% for ch in 'Mahizhchi' %}<span aria-hidden="true" style="--i:{{loop.index0}}">{{ch}}</span>{% endfor %}</span>{% endmacro %}
-{% macro mzbadge(label, burst) %}<span class="mz-badge {{'burst' if burst}}"><span class="mz-em e1">âœ¨</span><span class="mz-em e2">ðŸŽ‰</span><span class="mz-em e3">ðŸŒŸ</span><span class="mz-em e4">ðŸŽŠ</span>{{ mzrun() }}<span class="mz-lbl">{{label}}</span></span>{% endmacro %}
+{% macro mzbadge(label, burst) %}<span class="mz-badge {{'burst' if burst}}"><span class="mz-em e1">✨</span><span class="mz-em e2">🎉</span><span class="mz-em e3">🌟</span><span class="mz-em e4">🎊</span>{{ mzrun() }}<span class="mz-lbl">{{label}}</span></span>{% endmacro %}
 {% macro mzcard(q, n, admin) %}<div class="mz-q {{'bad' if q.issues}}"><h3><span class="no">{{n}}.</span>{{q.q}}</h3>
 {% for o in q.opts %}<div class="mz-o {{'ok' if o.letter==q.correct}}"><span class="l">{{o.letter}}.</span><span>{{o.text}}{% if o.letter==q.correct %} <span class="tick" title="Correct answer">&#10003;</span>{% endif %}</span></div>{% endfor %}
 {% for i in q.issues %}<p class="mz-issue">&#9888; {{i}}</p>{% endfor %}
@@ -12147,24 +12156,24 @@ MZ_TABS = """<div class="tabs no-print"><a href="/admin/mahizhchi" class="{{'on'
 <a href="/admin/mahizhchi?tab=results" class="{{'on' if tab=='results' else ''}}">Results</a></div>"""
 
 MZ_HEAD = """<div class="head"><div><h1>{{MZ_TITLE}}</h1>
-<p class="mut">Admin sets the questions and the âœ“ correct answer. Employees tick their own answer; they never see the correct one.</p></div></div>""" + MZ_TABS
+<p class="mut">Admin sets the questions and the ✓ correct answer. Employees tick their own answer; they never see the correct one.</p></div></div>""" + MZ_TABS
 
 MZ_ADMIN_Q = MZ_CSS + MZ_HEAD + """
 <div class="card"><h2>Status: <span class="pill {{'in' if pub else 'out'}}">{{'Published' if pub else 'Not published'}}</span></h2>
 <div class="mz-stats"><span>Questions: <b>{{qs|length}}</b></span><span>Ready: <b>{{ok_n}}</b></span>
 <span>Need fixing: <b>{{qs|length - ok_n}}</b></span><span>Shared with: <b>{{shared_n}}</b> of <b>{{emp_n}}</b> employees</span><span>Sets ready: <b>{{sets_n}}</b> of <b>{{nsets}}</b> ({{per}} questions each)</span><span>Time limit: <b>{{mz_dur(limit)}}</b> per Set</span><span>To win a Set: answer all {{per}}, at least <b>{{need}}</b> correct</span></div>
 {% if sets_n < nsets %}<p class="mz-issue">&#9888; Only {{sets_n}} full Set(s) are ready. Questions are grouped in sheet order: rows 1-{{per}} = Set 1, next {{per}} = Set 2 and so on. Add {{nsets*per - ok_n}} more ready question(s) so all {{nsets}} Sets can be played.</p>{% endif %}
-<p class="mut">{% if pub %}Employees it is shared with can answer the {{ok_n}} ready question(s); the âœ“ correct answer is never shown to them. Un-publish to hide it from everyone at once.
+<p class="mut">{% if pub %}Employees it is shared with can answer the {{ok_n}} ready question(s); the ✓ correct answer is never shown to them. Un-publish to hide it from everyone at once.
 {% else %}Nobody but you can see the log until you publish it <i>and</i> share it with employees (Share / Access tab).{% endif %}</p>
 <form method="post" action="/admin/mahizhchi/publish" style="display:inline">
 <input type="hidden" name="on" value="{{0 if pub else 1}}"><button class="{{'danger' if pub else 'primary'}}">{{'Un-publish' if pub else 'Publish'}}</button></form>
 <a class="btnl" href="https://docs.google.com/spreadsheets/d/{{sheet_id}}" target="_blank" rel="noopener">Open Google Sheet &#8599;</a>
-<p class="mut">In the sheet use the tab <b>{{sheet}}</b>: columns <b>Question, A, B, C, D, Correct Answer</b>. Mark the right option with one âœ“ (e.g. <i>Pacific Ocean âœ“</i>; only you see it) and/or put its letter in Correct Answer.</p></div>
+<p class="mut">In the sheet use the tab <b>{{sheet}}</b>: columns <b>Question, A, B, C, D, Correct Answer</b>. Mark the right option with one ✓ (e.g. <i>Pacific Ocean ✓</i>; only you see it) and/or put its letter in Correct Answer.</p></div>
 {% for q in qs %}{{ mzcard(q, loop.index, true) }}{% else %}<div class="card"><p>No questions yet. Add rows in the Google Sheet or use <a href="/admin/mahizhchi?tab=add">Paste questions</a>.</p></div>{% endfor %}"""
 
 MZ_ADMIN_ACCESS = MZ_CSS + MZ_HEAD + """
-{% if granted %}<div class="mz-cele"><span class="mz-conf" aria-hidden="true">{% for em in ['ðŸŽ‰','âœ¨','ðŸŽŠ','â­','ðŸ’«','ðŸŽˆ','ðŸŒŸ','ðŸŽ‰','âœ¨','ðŸŽŠ'] %}<span style="left:{{ 4 + loop.index0*10 }}%;animation-delay:{{ loop.index0*0.25 }}s">{{em}}</span>{% endfor %}</span>
-<span class="big">ðŸŽ‰</span>{{ mzrun() }}<span class="txt">access granted to {{granted}} employee{{'s' if granted != 1}}!</span></div>{% endif %}
+{% if granted %}<div class="mz-cele"><span class="mz-conf" aria-hidden="true">{% for em in ['🎉','✨','🎊','⭐','💫','🎈','🌟','🎉','✨','🎊'] %}<span style="left:{{ 4 + loop.index0*10 }}%;animation-delay:{{ loop.index0*0.25 }}s">{{em}}</span>{% endfor %}</span>
+<span class="big">🎉</span>{{ mzrun() }}<span class="txt">access granted to {{granted}} employee{{'s' if granted != 1}}!</span></div>{% endif %}
 <div class="card"><h2>Who can see the {{MZ_TITLE}}</h2>
 <p class="mut">Status: <span class="pill {{'in' if pub else 'out'}}">{{'Published' if pub else 'Not published'}}</span>
 {% if not pub %} &mdash; nothing is visible to employees while un-published.{% endif %} Sharing with someone publishes it automatically.
@@ -12192,10 +12201,10 @@ Each employee sees the 16 words in their own order. If several ready puzzles exi
 
 MZ_ADMIN_ADD = MZ_CSS + MZ_HEAD + """
 <div class="card"><h2>Paste questions</h2>
-<p class="mut">Paste questions in this layout &mdash; one âœ“ on the correct option. They are added to the <b>{{sheet}}</b> sheet (existing rows are not changed).
-A question is skipped, and reported, if it has no âœ“, more than one âœ“, or fewer than 2 options.</p>
+<p class="mut">Paste questions in this layout &mdash; one ✓ on the correct option. They are added to the <b>{{sheet}}</b> sheet (existing rows are not changed).
+A question is skipped, and reported, if it has no ✓, more than one ✓, or fewer than 2 options.</p>
 <form method="post" action="/admin/mahizhchi/import">
-<textarea name="text" rows="14" maxlength="{{maxlen}}" required style="width:100%;font-family:inherit" placeholder="1. Which is the largest ocean on Earth?&#10;A. Atlantic Ocean&#10;B. Indian Ocean&#10;C. Pacific Ocean âœ“&#10;D. Arctic Ocean"></textarea><br><br>
+<textarea name="text" rows="14" maxlength="{{maxlen}}" required style="width:100%;font-family:inherit" placeholder="1. Which is the largest ocean on Earth?&#10;A. Atlantic Ocean&#10;B. Indian Ocean&#10;C. Pacific Ocean ✓&#10;D. Arctic Ocean"></textarea><br><br>
 <button class="primary">Add to sheet</button> <a href="/admin/mahizhchi">Cancel</a></form></div>"""
 
 MZ_DETAIL = """{% if detail.shared and detail.pub %}<div class="mz-cele" style="animation:none;padding:10px 16px">{{ mzbadge('Access enabled', true) }}<span class="txt">{{detail.name}} can open the Mahizhchi Log.</span></div>{% endif %}
@@ -12267,8 +12276,8 @@ f.addEventListener('submit',function(e){if(over)return;
   if(n>c&&!confirm((n-c)+' question(s) are not answered. You need to answer all of them to win this Set. Submit anyway? You cannot answer them later.')){e.preventDefault();return}
   over=true;clearInterval(iv)});
 tick();iv=setInterval(tick,250);})();</script>
-{% elif state=='winner' %}<div class="mz-cele"><span class="mz-conf" aria-hidden="true">{% for em in ['ðŸŽ‰','âœ¨','ðŸŽŠ','â­','ðŸ’«','ðŸŽˆ','ðŸŒŸ','ðŸŽ‰','âœ¨','ðŸŽŠ'] %}<span style="left:{{ 4 + loop.index0*10 }}%;animation-delay:{{ loop.index0*0.25 }}s">{{em}}</span>{% endfor %}</span>
-<span class="big">ðŸ†</span><span class="txt">&#9989; Completed! You have won all {{prog|length}} Sets.{% if overall and overall.id|upper == me|upper %} You are the <b>overall winner</b> &mdash; the first to complete every Set!{% elif overall %} The overall winner is <b>{{overall.name}}</b>.{% endif %}</span></div>
+{% elif state=='winner' %}<div class="mz-cele"><span class="mz-conf" aria-hidden="true">{% for em in ['🎉','✨','🎊','⭐','💫','🎈','🌟','🎉','✨','🎊'] %}<span style="left:{{ 4 + loop.index0*10 }}%;animation-delay:{{ loop.index0*0.25 }}s">{{em}}</span>{% endfor %}</span>
+<span class="big">🏆</span><span class="txt">&#9989; Completed! You have won all {{prog|length}} Sets.{% if overall and overall.id|upper == me|upper %} You are the <b>overall winner</b> &mdash; the first to complete every Set!{% elif overall %} The overall winner is <b>{{overall.name}}</b>.{% endif %}</span></div>
 {% if conn %}<div class="card"><h2>&#128279; Bonus round: Connection Game</h2>
 {% for g in conn.solved %}<div class="cg-band {{g.tone}}">{{g.name}}<small>{{g.words|join(', ')}}</small></div>{% endfor %}
 {% if conn.state=='intro' %}<p>Find the <b>4 hidden groups of 4 words</b>. Pick 4 words you think belong together and press <b>Submit group</b>. You have <b>{{mz_dur(conn.limit)}}</b> and can make at most <b>{{conn.max_m}}</b> mistakes. You can play only once.</p>
@@ -12319,7 +12328,7 @@ def admin_mahizhchi():
         for e in emps:
             k = _key(e["Employee ID"]); d = per.get(k)
             if not d and not amap.get(k): continue
-            d = d or dict(answered=0, last="", prog=[], won_n=0, status="Not started", conn="â€”")
+            d = d or dict(answered=0, last="", prog=[], won_n=0, status="Not started", conn="—")
             res.append(dict(id=e["Employee ID"], name=e["Name"], answered=d["answered"], last=d["last"], prog=d["prog"],
                             won_n=d["won_n"], status=d["status"], conn=d["conn"]))
         res.sort(key=lambda r: (-r["won_n"], str(r["name"]).lower()))        # winners first
@@ -12345,7 +12354,7 @@ def admin_mahizhchi():
 def admin_mahizhchi_publish():
     on = request.form.get("on") == "1"
     if on and not any(q["ok"] for q in (mz_parse(r) for r in _fetch_rows(MZ_SHEET)) if q):
-        flash("Add at least one complete question (with one âœ“ correct answer) before publishing.", "error")
+        flash("Add at least one complete question (with one ✓ correct answer) before publishing.", "error")
         return redirect("/admin/mahizhchi")
     mz_set_published(on)
     flash(f"{MZ_TITLE} published. Employees it is shared with can now view it." if on
@@ -12373,7 +12382,7 @@ def admin_mahizhchi_access():
         if any(q["ok"] for q in mz_questions()):
             mz_set_published(True); note = " It has also been published, so they can see it now."
         else:
-            note = " Add at least one complete question (with one âœ“) - until then employees cannot see anything."
+            note = " Add at least one complete question (with one ✓) - until then employees cannot see anything."
     flash(f"{MZ_TITLE} {'shared with' if share else 'removed from'} {len(chosen)} employee(s)." + note)
     return redirect("/admin/mahizhchi?tab=access")
 
@@ -12442,7 +12451,7 @@ def admin_mahizhchi_import():
     elif not bad:
         flash("Nothing to add - no questions were found in the pasted text.", "error")
     for b in bad[:10]: flash("Skipped: " + b, "error")
-    if len(bad) > 10: flash(f"â€¦and {len(bad) - 10} more skipped.", "error")
+    if len(bad) > 10: flash(f"…and {len(bad) - 10} more skipped.", "error")
     return redirect("/admin/mahizhchi" if good else "/admin/mahizhchi?tab=add")
 
 # ---- Employee side. The correct answer is deliberately NOT passed to the template (only qid / text / options / their own pick).
@@ -12589,7 +12598,7 @@ def employee_mahizhchi_connect_guess():
     if kind == "invalid":
         flash("Pick exactly 4 of the words shown.", "error"); return redirect("/employee/mahizhchi")
     if kind == "correct":
-        solved.append(gi); flash(f"Correct! That group is â€œ{puz['groups'][gi]['name']}â€.")
+        solved.append(gi); flash(f"Correct! That group is “{puz['groups'][gi]['name']}”.")
         if len(solved) == 4: result = "Won"; flash("You found all 4 groups - you win the Connection Game!")
     else:
         mist += 1
@@ -13957,9 +13966,9 @@ def manager_summary_message(rcp, summary, today):
     msg = EmailMessage()
     msg["Subject"] = f"Missed Entries summary - {n_emp} employee{'' if n_emp == 1 else 's'}, {total} missed entr{'y' if total == 1 else 'ies'} ({today.strftime('%d %b %Y')})"
     msg["From"] = formataddr(mail_sender()); msg["To"] = rcp[2]
-    plain = "\n".join(f"  {', '.join(ds)}  |  {eid} Â· {name}  |  {len(ds)}" for eid, name, ds in summary)
+    plain = "\n".join(f"  {', '.join(ds)}  |  {eid} · {name}  |  {len(ds)}" for eid, name, ds in summary)
     msg.set_content(f"Hello {rcp[1]},\n\nThese {n_emp} employee{'' if n_emp == 1 else 's'} have missed Productivity Entries (total missed entries: {total}).\n\n"
-                    f"Date | Employee ID Â· Name | Missed Entries\n{plain}\n\nWeekly offs, holidays, approved leave and dates before the joining date are excluded.\n\n"
+                    f"Date | Employee ID · Name | Missed Entries\n{plain}\n\nWeekly offs, holidays, approved leave and dates before the joining date are excluded.\n\n"
                     "This is an automated email. Please do not reply to this email.\n\nThanks,\nProductivity Tracker (LN_Map)")
     th = f"padding:8px 10px;{F}font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#7c2d12;background:#fed7aa;border-bottom:2px solid #ea580c;"
     td = f"padding:8px 10px;{F}font-size:13px;color:#431407;border-bottom:1px solid #fdba74;"
@@ -14141,7 +14150,7 @@ def admin_email_controls():
         st = mail_status(r.get("Status"))
         if status in counts and st != status: continue
         if q and q not in str(r.get("Employee ID", "")).lower() and q not in str(r.get("Employee name", "")).lower(): continue
-        hist.append(dict(at=str(r.get("Sent at", "")), emp=f"{r.get('Employee ID', '')} Â· {r.get('Employee name', '')}", email=str(r.get("Email", "")),
+        hist.append(dict(at=str(r.get("Sent at", "")), emp=f"{r.get('Employee ID', '')} · {r.get('Employee name', '')}", email=str(r.get("Email", "")),
                          dates=str(r.get("Missed dates", "")), mode=str(r.get("Mode", "")), status=st,
                          detail=str(r.get("Status", ""))[:200] if st == "Failed" else "", by=str(r.get("Sent by", ""))))
     nm, em = mail_sender()
@@ -14325,7 +14334,7 @@ def _mn_clean(raw):
 def _mn_visible_text(h):
     import html as _h
     t = re.sub(r"<br\s*/?>|</div>|</li>|</ul>|</ol>", "\n", h)
-    t = _h.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<li[^>]*>", "â€¢ ", t)))
+    t = _h.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<li[^>]*>", "• ", t)))
     return re.sub(r"\n{3,}", "\n\n", t.replace("\xa0", " ")).strip()
 
 def _mn_posted_message(f):
@@ -16024,7 +16033,7 @@ NOTES_ADM = _nt_tabs("n") + r"""<style>
 
 
 # ================================================================ Update275: file attachments on Notes & Messages
-# Admin > Notes & Messages: attach several files (images, PDF, Word, Excel, text, zip ...) with the ðŸ“Ž button; images preview before sending.
+# Admin > Notes & Messages: attach several files (images, PDF, Word, Excel, text, zip ...) with the 📎 button; images preview before sending.
 # Employees who may view the note (its audience) see the images and can download every file; nobody else can open them. Files are stored in the
 # Google Sheet (sheets 'Note Attachment Index' + 'Note Attachment Data', created automatically) so they survive a server restart.
 NA_INDEX, NA_DATA = "Note Attachment Index", "Note Attachment Data"

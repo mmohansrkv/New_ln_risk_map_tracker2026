@@ -1,4 +1,7 @@
 """Productivity Tracker - Flask + Google Sheets.
+  * Update338: EMPLOYEE STUDIO - a completely new design for every Employee page ("Coastal Sunrise": deep ocean-teal, coral and mango on warm sand; Sora headings + Outfit text; ocean-teal navigation with coral active pill; teal hero greeting; tiles with colour stripes and big numerals; new Daily-entry card with rainbow top edge, soft sand inputs, coral Save pill; teal-header tables). CSS only - nothing in the forms, saving, tracking or festival effects changes. Admin > Theme & Layout has a switch to return to the previous Employee look; Admin pages are untouched.
+  * Update337: Mobius login (10 designs) - the heading / sub-heading now change with the design exactly like the reference (Welcome Back, Employee Login, Sign in to your account, Access your account, Welcome!, Enter your credentials; Admin shows Admin Login) and the Admin login also shows "Forgot password?", so both login pages have the same layout.
+  * Update336: NEW Mobius login for BOTH Admin and Employee - portrait card with the Mobius logo, user / lock field icons, Show, Log in, Forgot password, in 10 designs (Earth Night, Bright Office, Neon Glow, Sunrise Valley, Glass Cubes, Paper Plane, Night Moon, Orange Pop, Aurora, Violet Glass). A design picker (10 dots + AUTO) sits under the card on both pages; a different design shows on each visit and while idle. Default for both logins; Admin > Login Layout can still choose any other login (Nova 2027, Classic, ...). Sign-in form / scripts unchanged.
   * Update335: Employee > Productivity Info - the month picker only offered the current and the previous month, so October (and any older month) could not be opened in December. It now lists every month in which the employee has entries (plus current and previous), newest first; View / Edit / Delete work on them as before.
   * Update334: NOVA 2027 redesign - new default theme \"Nova 2027\" (fonts, colour system, glass navigation, cards, KPI tiles, tables, tabs, buttons, forms, alerts, scrollbars, mobile spacing) applied to every Admin and Employee page, plus a new animated Admin / Employee login skin (aurora mesh, rotating-gradient glass card, animated sign-in button). CSS-only: routes, forms, sheets, scripts and workflows are untouched. Admin > Theme & Layout has a switch to return to the previous look; Design Studio / Login Layout choices still override it.
   * Update333: the celebration banner (gradient bar - emoji + bold title, the Admin message under it) now looks the same and shows on EVERY Employee page for every employee the celebration is sent to (previously only Home / Team Logs). It replaces the Update332 card; the old top banner is not drawn twice.
@@ -2176,7 +2179,7 @@ def temp_password():
 # ---------------------------------------------------------------- templates
 BASE = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1c2340;--mut:#6b7390;--pri:#4f46e5;--line:#e6e9f2}
 *{box-sizing:border-box}
@@ -4142,9 +4145,80 @@ def _nova_on():
     try: return (_setting("ui_2027") or "1") != "0"
     except Exception: return True
 
+EMP_STUDIO_CSS = r'''
+/* ===== Update338: EMPLOYEE STUDIO - a completely new Employee-page design: "Coastal Sunrise" (deep ocean-teal + coral + mango on warm sand), Sora headings / Outfit text. CSS only (every Employee page; the Admin pages are not touched). ===== */
+body .app.emp3d{--ink:#0d2b2b;--mut:#5f7a78;--line:#f0dfcb;--pri:#0e7c7b;--pri2:#17a398;--cor:#ff5e5b;--man:#ffb627;--ocean:#0b3d3d;--sand:#fff7ec;--n-r:22px;
+ background:radial-gradient(900px 520px at 100% -8%,#ffd9c299,transparent 62%),radial-gradient(800px 520px at -6% 108%,#b8efe566,transparent 62%),linear-gradient(180deg,#fffaf2,#fff3e4)!important;color:var(--ink);font-family:"Outfit","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+body .app.emp3d h1,body .app.emp3d h2,body .app.emp3d h3,body .app.emp3d .kpi b,body .app.emp3d .panel-ttl{font-family:"Sora","Outfit",system-ui,sans-serif}
+body .app.emp3d h2{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ocean)}
+body .app.emp3d h2:before{content:"";display:inline-block;width:8px;height:18px;margin-right:9px;vertical-align:-3px;border-radius:4px;background:linear-gradient(180deg,var(--cor),var(--man))}
+/* navigation */
+body .app.emp3d aside.emp{background:linear-gradient(105deg,#082f2f,#0b4a49 55%,#0e6362)!important;border-bottom:3px solid var(--man);box-shadow:0 16px 34px -18px #062222;border-radius:0 0 26px 26px}
+body .app.emp3d aside.emp a{color:#d8f3ef;font-family:"Outfit",sans-serif;font-weight:600;border-radius:999px;padding:8px 16px}
+body .app.emp3d aside.emp a:hover{background:#ffffff1f;color:#fff}
+body .app.emp3d aside.emp a.on{background:linear-gradient(135deg,var(--cor),#ff8a4c)!important;color:#fff;box-shadow:0 10px 18px -8px #ff5e5b}
+body .app.emp3d aside.emp .panel-ttl{color:#ffe7b3;font-weight:800;letter-spacing:.02em}
+/* welcome hero */
+body .app.emp3d .welcome.g3d,body .app.emp3d .welcome{background:linear-gradient(118deg,#0b3d3d 0%,#0e7c7b 58%,#17a398 100%)!important;color:#fff;border:0;border-radius:28px;box-shadow:0 30px 50px -28px #0b3d3d,inset 0 1px 0 #ffffff33}
+body .app.emp3d .welcome .wt,body .app.emp3d .welcome .wt *{font-family:"Sora",sans-serif;font-weight:800;letter-spacing:-.03em;font-size:clamp(22px,3.4vw,32px);color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:0 2px 14px #0b3d3d99}
+body .app.emp3d .welcome .wsub,body .app.emp3d .welcome .wsub .mut{color:#d5f2ee!important;font-size:13px;letter-spacing:.01em}
+body .app.emp3d .welcome .seg{display:inline-block;padding:3px 11px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff33;font-weight:500}
+body .app.emp3d .welcome .dot{display:none}
+body .app.emp3d .welcome .g3-grid{opacity:.35}
+/* KPI tiles */
+body .app.emp3d .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+body .app.emp3d .kpi{position:relative;overflow:hidden;border:0;border-radius:var(--n-r);background:#fff;box-shadow:0 1px 0 #fff inset,0 18px 34px -22px #0b3d3d99,0 0 0 1px #f4e6d3;padding:18px 20px 16px 24px}
+body .app.emp3d .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;height:auto;background:linear-gradient(180deg,var(--pri2),var(--pri))}
+body .app.emp3d .kpi:nth-child(2):before{background:linear-gradient(180deg,var(--cor),#ff8a4c)}
+body .app.emp3d .kpi:nth-child(3):before{background:linear-gradient(180deg,var(--man),#ffd166)}
+body .app.emp3d .kpi:nth-child(4):before{background:linear-gradient(180deg,#5b8def,#7aa7ff)}
+body .app.emp3d .kpi span{font-family:"Outfit",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+body .app.emp3d .kpi b{font-size:36px;font-weight:800;letter-spacing:-.04em;color:var(--ocean);font-variant-numeric:tabular-nums}
+body .app.emp3d .bar{height:9px;border-radius:99px;background:#f3e8d8}
+body .app.emp3d .bar u{border-radius:99px;background:linear-gradient(90deg,var(--pri2),var(--man))}
+body .app.emp3d .bar.r u{background:linear-gradient(90deg,var(--cor),#ff8a4c)}body .app.emp3d .bar.a u{background:linear-gradient(90deg,var(--man),#ffd166)}
+/* month strip */
+body .app.emp3d .msum{background:#fff;border:1px solid #f1dfc7;color:var(--ink);border-radius:16px;padding:7px 16px;box-shadow:0 10px 20px -16px #0b3d3d88;font-size:12.5px}
+body .app.emp3d .msum .mt{color:var(--pri);font-family:"Sora",sans-serif}body .app.emp3d .msum .ms{background:#ecd9be}
+body .app.emp3d .msum .mp{background:linear-gradient(135deg,var(--pri),var(--pri2))}
+/* cards + the daily entry form */
+body .app.emp3d .card{background:#fff!important;border:1px solid #f1e2cd;border-radius:var(--n-r);box-shadow:0 24px 40px -30px #0b3d3d99;padding:22px 24px;position:relative}
+body .app.emp3d .card:hover{transform:none;box-shadow:0 28px 46px -30px #0b3d3dbb}
+body .app.emp3d #entryCard{overflow:hidden;border-top:0;padding-top:26px}
+body .app.emp3d #entryCard:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pri),var(--pri2),var(--man),var(--cor))}
+body .app.emp3d .card h2,body .app.emp3d .card h3{margin-top:0}
+body .app.emp3d label{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#4b6b69}
+body .app.emp3d input,body .app.emp3d select,body .app.emp3d textarea{font-family:"Outfit",sans-serif;font-size:15px;border:1.5px solid #ecd9bd;background:#fffaf3;border-radius:14px;padding:11px 14px;color:var(--ink)}
+body .app.emp3d input:hover,body .app.emp3d select:hover,body .app.emp3d textarea:hover{border-color:#e0c49b}
+body .app.emp3d input:focus,body .app.emp3d select:focus,body .app.emp3d textarea:focus{outline:0;border-color:var(--pri);background:#fff;box-shadow:0 0 0 4px #0e7c7b26}
+body .app.emp3d input[readonly],body .app.emp3d input:disabled{background:#eef6f4;border-color:#d3e7e2;color:#355b58}
+body .app.emp3d .primary,body .app.emp3d .btnl.primary,body .app.emp3d button.primary{background:linear-gradient(135deg,var(--cor),#ff8a4c 60%,var(--man))!important;color:#fff;border:0;border-radius:999px;font-family:"Sora",sans-serif;font-weight:700;letter-spacing:.01em;padding:11px 26px;box-shadow:0 16px 26px -14px #ff5e5b,inset 0 1px 0 #ffffff66}
+body .app.emp3d .primary:hover{filter:saturate(1.1) brightness(1.04);transform:translateY(-2px);box-shadow:0 20px 30px -14px #ff5e5b}
+body .app.emp3d .btnl,body .app.emp3d button.back,body .app.emp3d .back{background:#fff;color:var(--pri);border:1.5px solid #b6dcd7;border-radius:999px;font-weight:600;padding:9px 20px;box-shadow:none}
+body .app.emp3d .btnl:hover,body .app.emp3d .back:hover{background:#e9f7f4;border-color:var(--pri)}
+body .app.emp3d .sm{border-radius:999px;font-size:12.5px;padding:7px 14px;font-weight:600}
+body .app.emp3d .totals{background:linear-gradient(90deg,#e6f6f3,#fff3dd);border:1px solid #d6ece7;border-radius:16px;color:#2a4f4c}
+body .app.emp3d .warn{background:#fff1e8;border:1px solid #ffd2b8;border-left:6px solid var(--cor);border-radius:16px;color:#7a3417}
+body .app.emp3d .flash{background:#e9f7f4;border:1px solid #bfe3dd;border-left:6px solid var(--pri);border-radius:16px;color:#0b4a49}
+body .app.emp3d .flash.err{background:#fff1ee;border-color:#ffc9bf;border-left-color:var(--cor);color:#8a2a1a}
+/* tables + tags */
+body .app.emp3d table{border:1px solid #f1e2cd;border-radius:18px;overflow:hidden;box-shadow:0 18px 32px -26px #0b3d3d99;background:#fff}
+body .app.emp3d th{background:linear-gradient(180deg,#0e6362,#0b4a49);color:#e6fbf7;font-family:"Outfit",sans-serif;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;border:0}
+body .app.emp3d td{border-bottom:1px solid #f6ead8}
+body .app.emp3d tbody tr:nth-child(even){background:#fffaf2}body .app.emp3d tbody tr:hover{background:#e9f7f4!important}
+body .app.emp3d .pill{border-radius:999px;font-weight:700}
+body .app.emp3d .tabs{background:#f6ead8;border-radius:999px}body .app.emp3d .tabs a.on{background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 8px 16px -8px var(--pri)}
+body .app.emp3d ::selection{background:#ffb62755}
+@media(max-width:800px){body .app.emp3d .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body .app.emp3d .kpi{padding:14px 14px 12px 18px}body .app.emp3d .kpi b{font-size:28px}body .app.emp3d .welcome.g3d,body .app.emp3d .welcome{border-radius:22px}body .app.emp3d aside.emp{border-radius:0 0 18px 18px}body .app.emp3d .card{padding:16px 14px;border-radius:18px}body .app.emp3d .primary{padding:10px 22px}}
+@media(prefers-color-scheme:dark){body .app.emp3d .msum{background:#fff;color:var(--ink);border-color:#f1dfc7}}
+'''
+def _emp_studio_on():
+    try: return (_setting("emp_studio") or "1") != "0" and session.get("role") == "employee"
+    except Exception: return False
+
 def _theme_css():
     try:
-        tid, pl, ll = theme_choice(); return _theme_css_for(tid, False, ll == "1") + (re.sub(r"\s*\n\s*", "", NOVA27_CSS) if _nova_on() else "") + _design_css_now() + (_topbar_css_now() if pl == "1" else _TB_HIDE)
+        tid, pl, ll = theme_choice(); return _theme_css_for(tid, False, ll == "1") + (re.sub(r"\s*\n\s*", "", NOVA27_CSS) if _nova_on() else "") + (re.sub(r"\s*\n\s*", "", EMP_STUDIO_CSS) if _emp_studio_on() else "") + _design_css_now() + (_topbar_css_now() if pl == "1" else _TB_HIDE)
     except Exception as ex:
         print("theme css error:", repr(ex)); return ""
 
@@ -4178,6 +4252,7 @@ THEME_PAGE = """<style>
 </style>
 <div class="head"><div><h1>Theme &amp; Layout</h1><p class="mut">Manage how the <b>Admin</b> and <b>Employee</b> panels look. Each panel has its own theme and layout. Pick options and check the preview first - nothing changes until you press Apply. <a href="/admin/designs">Design Studio</a> (3D designs) is separate and keeps working on top of these choices.</p></div></div>
 <form method="post" action="/admin/theme/2027" class="tp-box" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0 0 4px">Nova 2027 look</h2><p class="tp-note" style="margin:0">The 2027 design (new fonts, colours, cards, tables, buttons and the animated Admin + Employee login pages) is <b>{{ 'ON' if nova_on else 'OFF' }}</b>. Turning it off restores the previous look; no data or feature changes either way.</p></div><button class="{{ 'btnl' if not nova_on else 'primary' }}" type="submit" name="to" value="{{ '0' if nova_on else '1' }}">{{ 'Switch to previous look' if nova_on else 'Switch on Nova 2027' }}</button></form>
+<form method="post" action="/admin/theme/emp-studio" class="tp-box" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0 0 4px">Employee Studio design</h2><p class="tp-note" style="margin:0">The new Employee-page design (Coastal Sunrise colours, Sora / Outfit fonts, new header, tiles, forms and tables) is <b>{{ 'ON' if emp_on else 'OFF' }}</b>. It only changes how Employee pages look; the Admin pages, data and features are not affected.</p></div><button class="{{ 'btnl' if not emp_on else 'primary' }}" type="submit" name="to" value="{{ '0' if emp_on else '1' }}">{{ 'Switch to previous Employee look' if emp_on else 'Switch on Employee Studio' }}</button></form>
 <div class="tp-two">
 <form method="post" class="tp-box" id="tpf-e">
 <h2 style="margin-top:0">Employee Panel</h2>
@@ -4247,7 +4322,19 @@ def admin_theme():
         print("theme page read error:", repr(ex)); a_t, a_pl, ll, e_raw, e_pl = "indigo", "1", "0", "", "1"
     cur = dict(a_theme=a_t, a_layout=("side" if a_pl == "0" else "top"), e_theme=e_raw, e_layout=("side" if e_pl == "0" else "top"), login=ll,
                a_pal=next((x for x in THEMES if x["id"] == a_t), THEMES[0]))
-    return page(THEME_PAGE, title="Theme & Layout", themes=THEMES, layouts=PANEL_LAYOUTS, logins=LOGIN_LAYOUTS, cur=cur, nova_on=_nova_on())
+    return page(THEME_PAGE, title="Theme & Layout", themes=THEMES, layouts=PANEL_LAYOUTS, logins=LOGIN_LAYOUTS, cur=cur, nova_on=_nova_on(), emp_on=((_setting("emp_studio") or "1") != "0"))
+
+@app.route("/admin/theme/emp-studio", methods=["POST"])
+@need("admin")
+def admin_theme_emp_studio():
+    """Update338: switch the Employee Studio design on / off (look only)."""
+    on = request.form.get("to", "1") != "0"
+    try:
+        _set_setting("emp_studio", "1" if on else "0")
+        flash("Employee Studio design is ON for every Employee page." if on else "Previous Employee look restored.")
+    except Exception as ex:
+        print("employee studio switch error:", repr(ex)); flash("Could not save. Please try again.", "error")
+    return redirect("/admin/theme")
 
 @app.route("/admin/theme/2027", methods=["POST"])
 @need("admin")
@@ -5166,7 +5253,7 @@ LOGIN_CLASSIC = """<div class="win admin" data-role="{{role}}"><div class="wbar"
 <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
 <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.1-5.9M9.9 4.2A10.6 10.6 0 0 1 12 5c7 0 11 7 11 7a19.7 19.7 0 0 1-3.2 4.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>
 <span class="pw-t">Show</span></button></div>
-<button>Log in</button></form>{% if role!='admin' %}<span class="fgt" title="Please contact your admin to reset your password">Forgot password?</span>{% endif %}</div></div></div>
+<button>Log in</button></form>{% if role=='admin' %}<span class="fgt" title="Please contact the system owner to reset the Admin password">Forgot password?</span>{% else %}<span class="fgt" title="Please contact your admin to reset your password">Forgot password?</span>{% endif %}</div></div></div>
 {% if role=='employee' and WT_LOGIN_PROMPT %}<script>
 /* Update131: the Log in click is the user gesture the browser needs, so screen-lock tracking permission is requested right there - once per browser.
    After "Allow", every later login starts tracking by itself. Login is never blocked: any error / no support / no answer within 20 s just signs in. */
@@ -6203,7 +6290,7 @@ LT_THEMES.insert(0, dict(id="nova27", name="Nova 2027", note="Animated aurora me
 _LT_IDS[:] = [t["id"] for t in LT_THEMES]
 
 def lt_choice(role):
-    """Update334: '' (never chosen) = the new Nova 2027 login (unless the Admin switched the 2027 look off); 'classic' = the previous login design; any other choice is kept."""
+    """Update336: '' (never chosen) = the new Mobius login (10 designs; Nova 2027 is still selectable). Update334: '' (never chosen) = the new Nova 2027 login (unless the Admin switched the 2027 look off); 'classic' = the previous login design; any other choice is kept."""
     try:
         now = time.time()
         if now - _LT_CACHE["t"] > 30:
@@ -6211,7 +6298,7 @@ def lt_choice(role):
         raw = _LT_CACHE["v"].get(role, "")
         if raw == "classic": return ""
         if raw in _LT_IDS: return raw
-        return "nova27" if _nova_on() else ""
+        return "mobius" if _nova_on() else ""
     except Exception as ex:
         print("login theme lookup failed (existing design used):", repr(ex)); return ""
 
@@ -6237,6 +6324,181 @@ def _lts_prep(tpl):
 _lt_template_u299 = _lt_template
 def _lt_template(tid):      # the Update299 themes are served by the original function, unchanged; only the new skin ids are handled here
     return _lts_template(tid) if tid in _LTS_CSS else _lt_template_u299(tid)
+
+# ---------------------------------------------------------------- Update336: MOBIUS login - 10 designs (Earth Night, Bright Office, Neon, Sunrise Valley, Glass Cubes, Paper Plane, Night Moon, Orange Pop, Aurora, Violet Glass)
+# One login theme ("mobius") used by BOTH the Admin and the Employee login pages: same portrait card layout, same logo / title / fields / Show / Log in / Forgot password.
+# The sign-in form, ids, scripts and messages are the existing ones (nothing is rewritten); only the look changes. A picker under the card shows all 10 designs on both pages;
+# without a pick, a different design is shown on every visit and the designs also change by themselves while the page is idle.
+import urllib.parse as _mbu
+def _mb_svg(s): return 'url("data:image/svg+xml,' + _mbu.quote(s, safe="") + '")'
+def _mb_logo(c):
+    return _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96"><text x="150" y="58" text-anchor="middle" font-family="Poppins,Arial Black,Arial,sans-serif" font-weight="800" font-size="62" letter-spacing="-3" fill="%s">m<tspan fill="#ff7a18">o</tspan>bius</text><text x="150" y="84" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="500" font-size="15" fill="%s">Technologies and Services</text></svg>' % (c, c))
+def _mb_user(c): return _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="%s"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="%s"/></svg>' % (c, c))
+def _mb_lock(c): return _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.4" fill="%s"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="%s" stroke-width="2.2"/></svg>' % (c, c))
+_MB_STARS = "radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),radial-gradient(1.4px 1.4px at 44% 8%,#cfe3ff,transparent),radial-gradient(1px 1px at 88% 40%,#fff,transparent),radial-gradient(1px 1px at 22% 62%,#fff,transparent),radial-gradient(1.2px 1.2px at 64% 30%,#fff,transparent),radial-gradient(1px 1px at 6% 44%,#fff,transparent),radial-gradient(1px 1px at 52% 52%,#dfe9ff,transparent)"
+_MB_MOUNT = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 300" preserveAspectRatio="none"><path d="M0 120 L90 50 L170 110 L250 30 L340 100 L430 60 V300 H0Z" fill="#6d8fa6" opacity=".75"/><path d="M0 170 L110 100 L200 160 L300 90 L430 150 V300 H0Z" fill="#3f7066"/><path d="M0 230 Q110 205 215 232 T430 220 V300 H0Z" fill="#8cc3d6"/><path d="M0 262 Q120 245 230 265 T430 258 V300 H0Z" fill="#5b95ad"/></svg>')
+_MB_PINES = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 130" preserveAspectRatio="none"><path d="M0 130V92l14-34 10 20 12-44 14 52 10-26 12 40 16-58 12 46 12-24 14 38 14-52 12 44 12-30 14 40 12-36 14 46 14-50 12 40 14-26 12 36 12-44 14 50 12-30 14 34 12-20V130Z" fill="#06092a"/></svg>')
+_MB_AUR_MT = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 300" preserveAspectRatio="none"><path d="M0 110 L70 40 L140 100 L230 20 L320 96 L380 60 L430 90 V210 H0Z" fill="#06222c"/><path d="M0 150 L90 90 L170 140 L260 80 L350 135 L430 100 V210 H0Z" fill="#041a23"/><rect y="200" width="430" height="100" fill="#0b5a66"/><path d="M0 215 Q110 205 215 218 T430 212 V300 H0Z" fill="#14827e" opacity=".8"/><path d="M0 255 Q120 245 230 258 T430 250 V300 H0Z" fill="#0a4d5e"/></svg>')
+_MB_PLANE = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M4 30 60 6 44 58 31 38z" fill="#1f6bff"/><path d="M31 38 60 6 22 33z" fill="#0b3fd4"/><path d="M31 38l-3 14 8-9z" fill="#7fb0ff"/></svg>')
+_MB_PERSON = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4.4" fill="#fff"/><path d="M3.6 21c0-4.8 3.8-7.6 8.4-7.6s8.4 2.8 8.4 7.6z" fill="#fff"/></svg>')
+_MB_M = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 70"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#e11dff"/></linearGradient></defs><path d="M8 62V10l32 36 20-24 20 24 32-36v52" fill="none" stroke="url(#g)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/></svg>')
+_MB_T = [   # (swatch, vars, extra CSS)
+ ("linear-gradient(135deg,#02051a,#2b8cff)", dict(
+   bg="%s,linear-gradient(180deg,#02051a,#04103a 70%%,#041a52)" % _MB_STARS, cbg="rgba(4,12,38,.82)", cbd="#ffffff2e", h="#fff", s="#c9d6f5", ibg="#ffffff14", itx="#fff", ibd="#ffffff2e", ph="#b7c4e8",
+   btn="linear-gradient(180deg,#2c8bff,#0b57e8)", bsh="0 0 0 2px #8ccaff inset,0 14px 26px -10px #1d7bff", bt="#fff", fg="#e6edff", sh="#e6edff", logo=_mb_logo("#ffffff"), ic=_mb_user("#7fb6ff"), il=_mb_lock("#7fb6ff")),
+  ".b:before{left:-35%;right:-35%;top:-34%;height:52%;border-radius:50%;background:radial-gradient(closest-side at 50% 100%,#0b2f78 72%,#3d9bff 96%,#bfe0ff 99%,transparent)}"
+  ".b:after{left:-35%;right:-35%;bottom:-30%;height:46%;border-radius:50%;background:radial-gradient(closest-side at 50% 0%,#0b2f78 72%,#3d9bff 96%,#bfe0ff 99%,transparent)}"),
+ ("linear-gradient(135deg,#f3f7fd,#8b5cf6)", dict(
+   bg="linear-gradient(180deg,#f3f7fd,#dfe8f5)", cbg="rgba(255,255,255,.88)", cbd="#ffffffd9", h="#141a2e", s="#6b7390", ibg="#fff", itx="#1d2440", ibd="#dfe4f2", ph="#7b84a3",
+   btn="linear-gradient(90deg,#8b5cf6,#3b82f6)", bsh="0 14px 24px -12px #6d5efc,inset 0 1px 0 #ffffff66", bt="#fff", fg="#1d2440", sh="#3b5bdb", logo=_mb_logo("#12151f"), ic=_mb_user("#1f2a55"), il=_mb_lock("#1f2a55")),
+  ".b:before{left:0;right:0;top:0;height:62%;background:repeating-linear-gradient(98deg,#ffffff00 0 70px,#ffffffd9 70px 76px,#ffffff00 76px 140px),linear-gradient(180deg,#bcd3f0aa,transparent)}"
+  ".b:after{right:-26%;bottom:-20%;width:92%;height:46%;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#3b82f6);opacity:.4}"),
+ ("linear-gradient(135deg,#10053a,#e11dff)", dict(
+   bg="radial-gradient(70% 40% at 50% 0%,#5b21ff88,transparent 70%),linear-gradient(165deg,#10053a,#2a0b86 55%,#150a52)", cbg="rgba(14,8,66,.84)", cbd="#7a5cff", h="#fff", s="#cdbfff", ibg="#ffffff14", itx="#fff", ibd="#8f7bff66", ph="#c7b9ff",
+   btn="linear-gradient(90deg,#e11dff,#6d28ff)", bsh="0 0 26px #c026d3aa,inset 0 1px 0 #ffffff55", bt="#fff", fg="#fff", sh="#e3d9ff", logo=_mb_logo("#ffffff"), ic=_mb_user("#cbb8ff"), il=_mb_lock("#cbb8ff")),
+  ".b:before{inset:0;background:linear-gradient(120deg,transparent 46%,#7a5cff 46.4%,#22d3ee 47%,transparent 47.8%),linear-gradient(-58deg,transparent 80%,#ff3cf0 80.4%,transparent 81.2%)}"
+  ".b:after{left:50%;top:4.5%;width:96px;height:56px;transform:translateX(-50%);background:@M@ center/contain no-repeat;filter:drop-shadow(0 0 12px #7a5cff)}"
+  ".c .lx-card{box-shadow:0 0 0 2px #7a5cff,0 0 0 4px #22d3ee55,0 0 44px #7a5cffaa,inset 0 0 30px #7a5cff33!important;border-color:transparent!important}"),
+ ("linear-gradient(180deg,#f5c9a6,#6fa6c8,#35706c)", dict(
+   bg="radial-gradient(50% 26% at 72% 14%,#ffe6bfcc,transparent 70%),linear-gradient(180deg,#f5c9a6 0%,#e6c4b8 18%,#9fc3e6 42%,#6fa6c8 62%,#35706c 100%)", cbg="rgba(255,255,255,.8)", cbd="#ffffffcc", h="#161b2b", s="#5d667d", ibg="#ffffffd9", itx="#1d2440", ibd="#dfe3ee", ph="#7b84a3",
+   btn="linear-gradient(180deg,#2bb84e,#12853a)", bsh="0 14px 22px -12px #12853a,inset 0 1px 0 #ffffff66", bt="#fff", fg="#1d2440", sh="#12853a", logo=_mb_logo("#12151f"), ic=_mb_user("#1f2937"), il=_mb_lock("#1f2937")),
+  ".b:after{left:0;right:0;bottom:0;height:48%;background:@MOUNT@ center bottom/100% 100% no-repeat}"),
+ ("linear-gradient(135deg,#0a1b66,#17b4ff)", dict(
+   bg="radial-gradient(70% 40% at 80% 0%,#3a7bff88,transparent 70%),linear-gradient(170deg,#0a1b66,#1038c4 55%,#0a2a95)", cbg="rgba(10,24,96,.62)", cbd="#ffffff33", h="#fff", s="#cbd8ff", ibg="#ffffff14", itx="#fff", ibd="#ffffff33", ph="#bccaf5",
+   btn="linear-gradient(90deg,#17b4ff,#0a6bff)", bsh="0 14px 26px -10px #0a8bff,inset 0 1px 0 #ffffff66", bt="#fff", fg="#eaf0ff", sh="#eaf0ff", logo=_mb_logo("#ffffff"), ic=_mb_user("#8ec0ff"), il=_mb_lock("#8ec0ff")),
+  ".b:before{right:-9%;top:-3%;width:46%;aspect-ratio:1;transform:rotate(18deg) skew(-8deg);border-radius:14%;background:linear-gradient(135deg,#9fe0ff,#2f6bff 55%,#1535b8);box-shadow:inset 0 0 26px #ffffff99,0 24px 40px -10px #001a8c}"
+  ".b:after{left:-5%;top:-1%;width:30%;aspect-ratio:1;transform:rotate(-14deg) skew(6deg);border-radius:12%;background:linear-gradient(135deg,#1a2e8a,#0a1450);border:2px solid #4b6cff66;box-shadow:0 18px 30px -12px #00083a}"),
+ ("linear-gradient(135deg,#ffffff,#1f5bff)", dict(
+   bg="linear-gradient(180deg,#ffffff,#eef3ff)", cbg="rgba(255,255,255,.95)", cbd="#e6ebf7", h="#10162b", s="#6b7390", ibg="#f6f8fd", itx="#1d2440", ibd="#dde3f2", ph="#7b84a3",
+   btn="linear-gradient(180deg,#1f5bff,#0a35e0)", bsh="0 14px 24px -12px #0a35e0,inset 0 1px 0 #ffffff55", bt="#fff", fg="#1d2440", sh="#1f5bff", logo=_mb_logo("#12151f"), ic=_mb_user("#1f5bff"), il=_mb_lock("#1f5bff")),
+  ".b:before{left:-38%;top:-26%;width:96%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#2e6bff,#0a2fd6);box-shadow:0 0 0 26px #8fb2ff55,0 0 0 54px #bcd0ff44}"
+  ".b:after{left:-25%;right:-25%;bottom:-26%;height:46%;border-radius:50%;background:linear-gradient(90deg,#1f4dff,#0a2fd6);box-shadow:0 -22px 0 -2px #9bb7ff77}"
+  ".c .lx-card:before{content:\"\";position:absolute;right:-6px;top:-64px;width:58px;height:58px;background:@PLANE@ center/contain no-repeat;animation:mbxFly 4s ease-in-out infinite}"),
+ ("linear-gradient(135deg,#050a3a,#8a3f9e)", dict(
+   bg="%s,linear-gradient(180deg,#050a3a 0%%,#0c1560 45%%,#35207a 75%%,#8a3f9e 100%%)" % _MB_STARS, cbg="rgba(8,16,70,.66)", cbd="#ffffff2e", h="#fff", s="#cdd6ff", ibg="#ffffff12", itx="#fff", ibd="#ffffff2e", ph="#bccaf5",
+   btn="rgba(12,34,120,.4)", bsh="0 0 0 2px #d6e5ff inset,0 0 24px #5b8cffaa", bt="#fff", fg="#eaf0ff", sh="#eaf0ff", logo=_mb_logo("#ffffff"), ic=_mb_user("#9cc0ff"), il=_mb_lock("#9cc0ff")),
+  ".b:before{right:11%;top:4%;width:54px;height:54px;border-radius:50%;box-shadow:inset -15px 0 0 0 #e6edff,0 0 26px #9db8ff66}"
+  ".b:after{left:0;right:0;bottom:0;height:26%;background:@PINES@ center bottom/100% 100% no-repeat}"),
+ ("linear-gradient(135deg,#ffffff,#ff8a00)", dict(
+   bg="linear-gradient(180deg,#ffffff,#f1f2f6)", cbg="rgba(255,255,255,.97)", cbd="#eceef4", h="#11141f", s="#6b7390", ibg="#f6f7fb", itx="#1d2440", ibd="#e1e4ee", ph="#7b84a3",
+   btn="linear-gradient(90deg,#ff9a00,#ff6a00)", bsh="0 14px 24px -12px #ff6a00,inset 0 1px 0 #ffffff66", bt="#fff", fg="#1d2440", sh="#e8590c", logo=_mb_logo("#12151f"), ic=_mb_user("#1f2937"), il=_mb_lock("#1f2937")),
+  ".b:before{inset:0;background:linear-gradient(135deg,#ff8a00 0 11%,#ffc069 11% 14%,transparent 14.4%)}"
+  ".b:after{inset:0;background:linear-gradient(-45deg,#ff7a00 0 12%,#ffc069 12% 15%,transparent 15.4%)}"
+  ".c .lx-card:before{content:\"\";position:absolute;right:-30px;top:-52px;width:92px;height:76px;background:radial-gradient(circle at 36% 34%,#ffd08a,#ff8a00 55%,#e66a00) 0 14px/58px 58px no-repeat,radial-gradient(circle at 36% 34%,#ffd08a,#ff8a00 55%,#e66a00) 54px 38px/34px 34px no-repeat,radial-gradient(circle at 36% 34%,#fff,#d7dae3 70%) 44px 2px/32px 32px no-repeat;filter:drop-shadow(0 8px 10px #0003)}"
+  ".c .lx-card:after{content:\"\";position:absolute;left:-30px;bottom:-34px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#ffd08a,#ff8a00 55%,#e66a00);filter:drop-shadow(0 8px 10px #0003)}"),
+ ("linear-gradient(135deg,#02161c,#22f5a0)", dict(
+   bg="radial-gradient(60% 24% at 60% 6%,#22f5a088,transparent 70%),radial-gradient(50% 18% at 30% 12%,#12c9a577,transparent 70%),linear-gradient(180deg,#02161c,#05353a 55%,#062a38)", cbg="rgba(2,26,34,.82)", cbd="#ffffff26", h="#fff", s="#c3e6e0", ibg="#ffffff12", itx="#fff", ibd="#ffffff2e", ph="#a9d3cb",
+   btn="rgba(8,70,50,.38)", bsh="0 0 0 2px #2cff9a inset,0 0 24px #16e08a88", bt="#eafff5", fg="#e6fff6", sh="#e6fff6", logo=_mb_logo("#ffffff"), ic=_mb_user("#7ff0c4"), il=_mb_lock("#7ff0c4")),
+  ".b:before{left:-12%;right:-12%;top:-2%;height:36%;background:linear-gradient(100deg,transparent 8%,#3dffa866 30%,#19d3c499 50%,#7bffd455 70%,transparent 92%);filter:blur(14px);transform:skewY(-8deg);animation:mbxAur 9s ease-in-out infinite alternate}"
+  ".b:after{left:0;right:0;bottom:0;height:42%;background:@AUR@ center bottom/100% 100% no-repeat}"),
+ ("linear-gradient(135deg,#ff3fd0,#8a3cff,#2f50ff)", dict(
+   bg="radial-gradient(40% 25% at 20% 8%,#ffffff55,transparent 70%),radial-gradient(50% 30% at 90% 92%,#00e0ff55,transparent 70%),linear-gradient(160deg,#ff3fd0 0%,#8a3cff 42%,#2f50ff 100%)", cbg="rgba(255,255,255,.17)", cbd="#ffffff4d", h="#fff", s="#f1e8ff", ibg="#ffffff26", itx="#fff", ibd="#ffffff4d", ph="#efe3ff",
+   btn="linear-gradient(90deg,#e11dff,#7c3aed)", bsh="0 14px 26px -10px #c026d3,inset 0 1px 0 #ffffff77", bt="#fff", fg="#fff", sh="#fff", logo=_mb_logo("#ffffff"), ic=_mb_user("#ffffff"), il=_mb_lock("#ffffff")),
+  ".c{padding-top:64px!important}.c .lx-card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}"
+  ".c .lx-card:before{content:\"\";position:absolute;left:50%;top:-44px;width:84px;height:84px;margin-left:-42px;border-radius:50%;background:@PERSON@ center/52px 52px no-repeat,linear-gradient(135deg,#b58cff,#6d28d9);border:3px solid #ffffff66;box-shadow:0 12px 24px -8px #3a0ca3}"),
+]
+_MB_NAMES = ["Earth Night", "Bright Office", "Neon Glow", "Sunrise Valley", "Glass Cubes", "Paper Plane", "Night Moon", "Orange Pop", "Aurora", "Violet Glass"]
+
+def _mb_build_css():
+    css = ["@keyframes mbxFly{50%{transform:translate(-5px,-7px) rotate(-5deg)}}@keyframes mbxAur{to{transform:skewY(-4deg) translateX(18px)}}@keyframes mbxF{from{opacity:.2;filter:saturate(.5)}to{opacity:1;filter:none}}@keyframes mbxIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}"]
+    css.append(r"""
+.lg:has(.lts-mobius){background:radial-gradient(900px 480px at 50% -10%,#1b2358 0,transparent 70%),#05070f!important}
+.lg:has(.lts-mobius) .site-foot{color:#9aa6d6!important}
+.lx.lts-mobius{--bg:#05070f;--cbg:rgba(5,12,36,.8);--cbd:#ffffff2e;--h:#fff;--s:#cbd6f5;--ibg:#ffffff14;--itx:#fff;--ibd:#ffffff2e;--ph:#b7c4e8;--btn:linear-gradient(180deg,#2c8bff,#0b57e8);--bsh:none;--bt:#fff;--fg:#fff;--sh:#fff;width:min(430px,100%);border-radius:30px;background:#05070f;font-family:"Plus Jakarta Sans",Poppins,system-ui,"Segoe UI",sans-serif;box-shadow:0 46px 90px -34px #000d,0 0 0 1px #ffffff26;contain:none}
+.lx.lts-mobius .lx-bar,.lx.lts-mobius .lx-art,.lx.lts-mobius .lx-chr,.lx.lts-mobius .lx-srv,.lx.lts-mobius .lx-floor,.lx.lts-mobius .lx-d,.lx.lts-mobius .lx-xd,.lx.lts-mobius .lx-role,.lx.lts-mobius .lx-cap{display:none!important}
+.lx.lts-mobius.lts-mobius .lx-body{height:690px;min-height:690px;padding:30px 18px 66px;flex-direction:column;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.lx.lts-mobius .lx-body:before,.lx.lts-mobius .lx-body:after{content:"";position:absolute;pointer-events:none;z-index:0}
+.lx.lts-mobius .lx-card{position:relative;z-index:2;width:min(330px,100%);padding:24px 22px 20px;border-radius:22px;text-align:center;background:var(--cbg);border:1px solid var(--cbd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 60px -26px #000a;animation:mbxIn .8s cubic-bezier(.2,1,.3,1) both}
+.lx.lts-mobius .lx-card img{display:block;box-sizing:content-box;width:150px;height:0!important;padding-top:78px;margin:0 auto 6px;overflow:hidden;background:var(--logo) center/contain no-repeat}
+.lx.lts-mobius .lx-card:before{z-index:3}
+.lx.lts-mobius .lx-card h2{margin:2px 0 2px;font:800 23px/1.2 "Plus Jakarta Sans",Poppins,system-ui,sans-serif;letter-spacing:-.02em;color:var(--h);background:none;-webkit-text-fill-color:currentColor}
+.lx.lts-mobius .lx-card p{margin:0 0 14px;font-size:13px;color:var(--s)}
+.lx.lts-mobius .lx-card .field{margin:10px 0;text-align:left}
+.lx.lts-mobius .lx-card input{padding:12px 12px 12px 44px;border-radius:12px;border:1px solid var(--ibd);background-color:var(--ibg);color:var(--itx);font-size:14px;box-shadow:none;background-repeat:no-repeat;background-position:13px center;background-size:19px}
+.lx.lts-mobius .lx-card input::placeholder{color:var(--ph);opacity:1}
+.lx.lts-mobius .lx-card input:-webkit-autofill{-webkit-text-fill-color:var(--itx);transition:background-color 9999s}
+.lx.lts-mobius .lx-card input:focus{border-color:#7fb6ff;box-shadow:0 0 0 3px #5b8cff40;transform:none}
+.lx.lts-mobius .lx-card .field.pw input{padding-right:70px}
+.lx.lts-mobius .lx-card .pw-toggle{color:var(--sh);background:transparent}.lx.lts-mobius .lx-card .pw-toggle:hover{background:#ffffff1f}
+.lx.lts-mobius .lx-card form>button:not(.pw-toggle){width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;color:var(--bt);font:800 15px "Plus Jakarta Sans",Poppins,system-ui,sans-serif;letter-spacing:.01em;background:var(--btn);box-shadow:var(--bsh);animation:none;transition:transform .15s,filter .15s}
+.lx.lts-mobius .lx-card form>button:not(.pw-toggle):hover{filter:brightness(1.08);transform:translateY(-2px)}
+.lx.lts-mobius .lx-card form>button:not(.pw-toggle):active{transform:translateY(1px) scale(.985)}
+.lx.lts-mobius .lx-card .fgt,.lx.lts-mobius .lx-card .fgt a{color:var(--fg)}.lx.lts-mobius .lx-card .fgt{margin-top:14px;font-size:12.5px;font-weight:600}
+.lx.lts-mobius .lx-card #login_u{background-image:var(--ic)}.lx.lts-mobius .lx-card #login_p{background-image:var(--il)}
+.lx.lts-mobius .lx-card:after{z-index:3}
+.mbx-pick{position:absolute;left:0;right:0;bottom:16px;z-index:4;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:0 14px}
+.mbx-pick button{all:unset;box-sizing:border-box;cursor:pointer;width:20px;height:20px;border-radius:50%;border:2px solid #ffffffcc;box-shadow:0 2px 8px #0006;transition:transform .15s,box-shadow .15s}
+.mbx-pick button:hover{transform:scale(1.2)}.mbx-pick button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mbx-pick button.on{transform:scale(1.3);box-shadow:0 0 0 3px #ffffff66,0 4px 12px #0008}
+.mbx-pick .mbx-a{width:auto;height:20px;padding:0 9px;border-radius:99px;background:#0b1230cc;color:#fff;font:700 10.5px/16px "Plus Jakarta Sans",Poppins,sans-serif;letter-spacing:.04em}
+.mbx-pick .mbx-a.on{background:#fff;color:#0b1230;transform:none}
+.mbx-fade{animation:mbxF .7s ease both}
+@media(max-width:480px){.lx.lts-mobius{border-radius:22px}.lx.lts-mobius.lts-mobius .lx-body{height:auto;min-height:640px;padding:26px 12px 62px}}
+@media(prefers-reduced-motion:reduce){.lx.lts-mobius *{animation:none!important}}
+""")
+    for n, (sw, v, extra) in enumerate(_MB_T, 1):
+        sel = 'html[data-mb="%d"] .lx.lts-mobius' % n
+        css.append(sel + "{--bg:%(bg)s;--cbg:%(cbg)s;--cbd:%(cbd)s;--h:%(h)s;--s:%(s)s;--ibg:%(ibg)s;--itx:%(itx)s;--ibd:%(ibd)s;--ph:%(ph)s;--btn:%(btn)s;--bsh:%(bsh)s;--bt:%(bt)s;--fg:%(fg)s;--sh:%(sh)s;--ic:%(ic)s;--il:%(il)s;--logo:%(logo)s}" % v)
+        # extra rules use .b (= body pseudo) and .c (= body / card) shortcuts
+        ex = extra.replace(".b:before", sel + " .lx-body:before").replace(".b:after", sel + " .lx-body:after").replace(".c .lx-card", sel + " .lx-card").replace(".c{", sel + " .lx-body{")
+        for tk, val in (("@M@", _MB_M), ("@MOUNT@", _MB_MOUNT), ("@PLANE@", _MB_PLANE), ("@PINES@", _MB_PINES), ("@AUR@", _MB_AUR_MT), ("@PERSON@", _MB_PERSON)): ex = ex.replace(tk, val)
+        css.append(ex)
+    return "".join(css)
+
+_MB_HEAD_JS = "<script>(function(){var i=0,p=0;try{i=parseInt(localStorage.getItem('mbx_i'),10)||0;p=localStorage.getItem('mbx_pin')==='1';if(i<1||i>10)i=1+Math.floor(Math.random()*10);else if(!p&&!sessionStorage.getItem('mbx_s'))i=i%10+1;sessionStorage.setItem('mbx_s','1');localStorage.setItem('mbx_i',i)}catch(e){if(!i)i=1+Math.floor(Math.random()*10)}document.documentElement.setAttribute('data-mb',i)})();</script>"
+_MB_JS = """<script>
+(function(){
+  var lx = document.querySelector('.lx.lts-mobius'); if (!lx) return;
+  var body = lx.querySelector('.lx-body'); if (!body) return;
+  var N = 10, SW = %s, NM = %s, root = document.documentElement;
+  var ls = {g: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, s: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
+  var pinned = ls.g('mbx_pin') === '1';
+  var pick = document.createElement('div'); pick.className = 'mbx-pick'; pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Login design');
+  var dots = [];
+  for (var k = 1; k <= N; k++) (function(n){
+    var b = document.createElement('button'); b.type = 'button'; b.style.background = SW[n - 1]; b.title = NM[n - 1]; b.setAttribute('aria-label', 'Design ' + n + ': ' + NM[n - 1]);
+    b.addEventListener('click', function(){ pinned = true; ls.s('mbx_pin', '1'); auto.classList.remove('on'); show(n, true); });
+    pick.appendChild(b); dots.push(b);
+  })(k);
+  var auto = document.createElement('button'); auto.type = 'button'; auto.className = 'mbx-a' + (pinned ? '' : ' on'); auto.textContent = 'AUTO'; auto.title = 'Change the design automatically';
+  auto.addEventListener('click', function(){ pinned = false; ls.s('mbx_pin', '0'); auto.classList.add('on'); show(cur() + 1, true); });
+  pick.appendChild(auto); body.appendChild(pick);
+  var card = lx.querySelector('.lx-card'), h2 = card && card.querySelector('h2'), sp = card && card.querySelector('p'), RT = sp ? sp.textContent : '';
+  var HD = [['Welcome Back', '@'], ['@', 'Sign in to your account'], ['Welcome Back', '@'], ['@', 'Access your account'], ['@', ''], ['Welcome!', 'Sign in to continue'], ['@', 'Sign in to your account'], ['@', 'Enter your credentials'], ['Welcome Back', '@'], ['@', '']];
+  function head(n){
+    if (!h2 || !sp || !RT) return;
+    var d = HD[n - 1] || HD[0], f = function(t){ return t === '@' ? RT : t; };
+    h2.textContent = f(d[0]); sp.textContent = f(d[1]); sp.style.display = d[1] ? '' : 'none';
+  }
+  function cur(){ return parseInt(root.getAttribute('data-mb'), 10) || 1; }
+  function show(n, fade){
+    n = ((n - 1 + N) %% N) + 1;
+    if (fade) { body.classList.remove('mbx-fade'); void body.offsetWidth; body.classList.add('mbx-fade'); }
+    root.setAttribute('data-mb', n); ls.s('mbx_i', n);
+    dots.forEach(function(d, i){ d.classList.toggle('on', i === n - 1); });
+    head(n);
+  }
+  show(cur(), false);
+  setInterval(function(){
+    if (pinned || document.hidden || lx.classList.contains('go')) return;
+    var a = document.activeElement; if (a && a.tagName === 'INPUT') return;
+    var u = document.getElementById('login_u'), p = document.getElementById('login_p'); if ((u && u.value) || (p && p.value)) return;
+    show(cur() + 1, true);
+  }, 12000);
+})();
+</script>"""
+_LTS_CSS["mobius"] = _mb_build_css()
+LT_THEMES.insert(0, dict(id="mobius", name="Mobius - 10 designs", note="Portrait card with the Mobius logo; 10 designs (Earth Night, Bright Office, Neon Glow, Sunrise Valley, Glass Cubes, Paper Plane, Night Moon, Orange Pop, Aurora, Violet Glass) with a design picker - same on the Admin and Employee login (new default)"))
+_LT_IDS[:] = [t["id"] for t in LT_THEMES]
+_MB_TPL = {}
+_lts_template_u336 = _lts_template
+def _lts_template(tid):
+    t = _lts_template_u336(tid)
+    if tid != "mobius": return t
+    if tid not in _MB_TPL:
+        _MB_TPL[tid] = t.replace('<style id="lts300">', _MB_HEAD_JS + '<style id="lts300">', 1) + (_MB_JS % (json.dumps([x[0] for x in _MB_T]), json.dumps(_MB_NAMES)))
+    return _MB_TPL[tid]
+
 
 # ---- four new panel designs (appended to the Admin and Employee lists; Classic and the existing designs are not touched)
 _DZN = [

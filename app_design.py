@@ -1,39 +1,5 @@
 """Productivity Tracker - Flask + Google Sheets.
-  * Update334: NOVA 2027 redesign - new default theme \"Nova 2027\" (fonts, colour system, glass navigation, cards, KPI tiles, tables, tabs, buttons, forms, alerts, scrollbars, mobile spacing) applied to every Admin and Employee page, plus a new animated Admin / Employee login skin (aurora mesh, rotating-gradient glass card, animated sign-in button). CSS-only: routes, forms, sheets, scripts and workflows are untouched. Admin > Theme & Layout has a switch to return to the previous look; Design Studio / Login Layout choices still override it.
-  * Update333: the celebration banner (gradient bar - emoji + bold title, the Admin message under it) now looks the same and shows on EVERY Employee page for every employee the celebration is sent to (previously only Home / Team Logs). It replaces the Update332 card; the old top banner is not drawn twice.
-  * Update332: Admin > Celebrations Log > Message (optional) now shows on the Employee page as a persistent, responsive greeting card (theme colours + emoji, large readable text) for as long as the celebration is Live - not only in the short animation pop-up. The text is shown exactly as typed (line breaks and spacing kept, HTML-escaped); no message = no card, no empty box. The card disappears by itself when the Admin stops the celebration.
-  * Update331: Productivity log sheet - Productivity % showed 100.00% / 10000.00% because a whole-number value (100) was written into a percent-formatted column. It is now written as text exactly as shown, e.g. 100% or 87.5% (new entries, Import, and Admin > Productivity log > \"Recalculate sheet columns\", which also repairs the existing rows).
-  * Update330: Meet The Team - employee photos are VIEW-ONLY: no right-click save / copy / drag / long-press, served inline only; clicking or viewing a photo is NOT tracked (photo requests no longer count as activity, reset the idle timer or mark the user online, and the click is ignored by the page-click handlers).
-  * Update328: Meet The Team status - a green dot next to every Active employee (name card, details panel and popup); clicking a photo shows the current Status (Active / Resigned / NCNS); Resigned / NCNS employees get a blurred photo (or blurred initials when there is no photo) with a Resigned / NCNS label across it, and the date and month they were marked (the Relieving date the Admin enters) on the card, in the details panel and in the popup. Employee names use a professional indigo that matches the theme instead of grey / red; red is kept only for the Resigned status.
-  * Update327: Meet The Team - nobody drops out of the list any more just because their LOGIN is disabled / not yet enabled (the old filter hid every "Account locked" employee from colleagues, so people disappeared when the Admin changed login access). Resigned / NCNS still show at the bottom with their badge. Removal is now an explicit, Admin-only decision: Admin Team page > details panel > "Remove from Meet The Team" / "Show in Meet The Team" (new sheet "Team Visibility", created automatically; the employee's data is kept; a hidden person is marked on the Admin page). If that sheet cannot be read, everybody is shown.
-  * Update326: Meet The Team FIX - the section and every uploaded employee detail (photo, designation, contact, bio, responsibilities, daily activities, type of work, skills) stay visible to ALL employee accounts again (read-only). Update324 had wrongly stopped sending bio data to employee accounts, which made the popup look empty. Only the Admin can add / edit / DELETE bios (new Admin-only "Delete bio" button + server check) or remove a picture; nothing is ever removed automatically. If Google Sheets has a hiccup, the last good Team list is shown instead of an empty / failed page, and the Meet The Team menu item is always present for every signed-in employee.
-  * Update325: Group Chat alerts - every new message from another employee now triggers a ping: soft two-tone sound, ringing chat button with a red unread badge, an in-page "new message" popup (click opens the chat), a browser desktop notification when the tab is in the background (permission asked once), a flashing tab title and a highlighted bubble inside the open chat. A bell button in the chat header mutes / unmutes it (remembered per browser). History loaded on page open never pings.
-  * Update324: NEW "Reports Log" (/employee/reports-log) for Manager, Team Lead and Senior Team Lead only (checked live on every route, 403 otherwise; same visibility rule as Employee Report): Weekly / Monthly / Date-range (or single date) reports with views for Summary, Productivity Log (date-wise and process-wise, read from the Productivity log sheet), Leave, Permission and Attendance, each viewable and downloadable as CSV, plus one "Download all" file; Download CSV buttons added to Employee Report. Employee Bio is now Admin-only: bio data is no longer sent to employee accounts (the Meet The Team popup for employees shows photo, name, role and contact only).
-  * Update323: Meet The Team - clicking a photo now opens a clean Employee Bio POPUP (photo, name, job role, contact, About, Roles & responsibilities, Daily activities, Type of work, Skills chips) for every employee account; Admin sees an Edit bio button in the popup (new Admin-only route /admin/team/bio/<id>); SECURITY: the manager-level Employee Details edit page can no longer change bio fields (Admin only, enforced on the server).
-  * Update322: Meet The Team - Bio section in each details panel: About (short bio), Roles & responsibilities, Daily activities, Type of work and Skills (shown as chips); new Employees columns Bio / Daily Activities / Skills / Type of Work, maintained by Admin in the personal-details edit form; each block is shown only when filled and is searchable. Update321: Meet The Team - new Description section (roles & responsibilities) in each employee's details panel; new Employees column Description, maintained by Admin (textarea in the Admin personal-details edit form, 'Edit description' link on the Admin Team page); shown only when filled, searchable. Update320: the 3D scenes now match the dark / neon login themes (neon glow colours, sit on the horizon beside the card) and scale down on short screens (hidden only below 500 px height). Update319: Employee login page - new 3D activity scenes behind the login window (Data Entry: 3D sheet whose cells rise as they are typed; Data Analysis: 3D bar chart; Web Research: spinning globe with orbiting magnifier and result pages), glowing colour orbs and an Enter / Analyse / Research banner. Pure CSS 3D; hidden on small screens; LOGIN_ACTIVITY_ANIM=0 switches it off.
-  * Update317: Employee login page - employee pictures are now part of the background DESIGN: a soft mosaic of round pictures (no sliding, only a gentle fade-in / breathing) fills the background behind the login window and fades out towards the centre so the login stays readable.
-  * Update316: Employee login page - pictures appear one by one in the background with a plain cross-fade (no sliding, zoom or left-to-right movement) and the employee name; the sliding name strip above the footer is removed.
-  * Update315: Employee login page - employee profile pictures cross-fade one by one (every 4.5 s, soft blur + slow zoom) in the page background, behind the login window; only employees who have a picture; pauses when the tab is hidden.
-  * Update314: Login team strip - numbering removed; picture + name only, one row sliding continuously LEFT to RIGHT (seamless loop, 3D tilt / float, pauses on hover).
-  * Update313: Login team strip - the position counter (e.g. 3 / 12) now sits under each name and is always visible (it was a separate element that could be hidden); pictures enlarged from 64 to 80 px.
-  * Update312: Login team strip shows ONE employee at a time (picture + name) above the footer text; every 3 seconds the next employee turns in with a 3D animation, in order through the whole list, then it starts again (no wall of all photos).
-  * Update311: Login team strip moved directly ABOVE the footer text @2026_Mobius365 | LN_Map_AI (single row, 46 px pictures, name under each, smooth 3D glide / float / hover tilt; works with every login theme).
-  * Update310: Login team wall is now ONE compact horizontal row (68 px pictures, name below, smooth 3D glide / float / hover tilt).
-  * Update309: Employee login page - a 3D animated "Meet our team" wall (profile pictures + names of all active employees; initials card when there is no picture; Resigned / NCNS / locked employees and Employee IDs are not shown) is added under the login window (works with every login theme). Public picture URLs use an opaque token, not the Employee ID. Set LOGIN_TEAM_WALL=0 to switch it off.
-  * Update308: Meet The Team - fixed picture sizes (card 96x96, details 200x200, every picture cropped to a square, never stretched). Admin only: Upload / Replace / Remove profile picture buttons in the Admin Team page details panel (employees see no such controls and their photo URLs / upload route reject non-Admin).
-  * Update307: Employee profile pictures are now ALSO stored in the Google Sheet (new sheets Employee Photo Index / Employee Photo Data, created automatically) and restored to PHOTO_DIR automatically, so they no longer disappear when the server disk is wiped by a restart / redeploy (pictures already on disk are backed up at start-up). Meet The Team: Employee ID shown on every card and in the details panel; optional Instagram / Facebook / LinkedIn / Twitter (X) / Website fields (Personal details, Employee + Admin; new Employees columns added automatically) shown as icons ONLY when filled; empty details are not shown at all; Resigned / NCNS employees are now listed too (last, with a status badge). Nothing else changed.
-  * Update305: Render deployment - start command is gunicorn <this file name without .py>:app (Flask variable \"app\"); optional GOOGLE_CREDS_JSON env variable (service-account JSON) when no credentials file is present; local run honours PORT. requirements.txt added. No other change.
-  * Update306: NEW \"Meet The Team\" tab on the Employee page (menu item for every signed-in employee, /employee/team): the same Meet The Team layout - profile pictures with name and designation under each, click a picture for Name, Office Email ID, Phone Number and Designation; photos served to signed-in employees at /employee/team/photo/<id>; locked / Resigned / NCNS employees are hidden from it. /admin/team is unchanged and still Admin only.
-  * Update304: NEW employee profile pictures (Admin uploads them on Employee Info or an employee's Personal Details tab; saved as real files in the PHOTO_DIR folder, default \"employee_photos\" next to this file) shown with Name and Designation on All Employees, and a new Admin-only Team page (/admin/team, last item of the Log menu) in the \"Meet The Team\" layout: clicking a picture shows Profile Picture, Name, Office Email ID, Phone Number and Designation. Logins and every other page are unchanged.
-  * Update303: NEW Admin > /admin/loginbg \"Employee Login Background\" (linked from Theme Studio and Login Layout): an animated 3D TEAM group background for the Employee login page. Six designs (Team Spotlight, Skyline Squad, Team Carousel, Hex Network, Winners' Podium, and Your Team Photo from an https link) with a live preview of the real Employee login (Desktop / Mobile) and a small still preview of each; the Admin applies one, or removes it to return to the current page. Decorative layer only, behind the existing login window - login form, checks, routes and messages unchanged. GPU-only animation, tiny inline artwork, paused when the tab is hidden, off for reduce-motion, lighter on phones. Works with the Classic login and the new Glacier / Emerald / Lavender / Coral login themes.
-  * Update302: FIX - the chosen theme / design / layout now shows on EVERY Admin and Employee page, including Daily Quotes, Theme & Layout, Celebrations Log, Theme Studio and Login Layout. Those pages have their own built-in indigo styles that the shared theme CSS could not reach; the active palette now replaces them on all pages (one place, so new pages follow automatically). Theme Studio also re-reads the saved settings after Apply and reports a lost save. Classic / Indigo Night unchanged.
-  * Update301: Theme Studio now applies the chosen design to EVERY Admin and Employee page: a new all-pages layer (headings, links, tabs, Back / small buttons, totals, notices, pills, borders, focus rings, details, check boxes, text selection) carries each non-Classic design's colours into every shared component, not only cards / KPIs / tables / main buttons. Studio also sets the page LAYOUT (Left sidebar / Top bar) for Admin and Employee together with the theme (same settings as Theme & Layout), and its page previews show the chosen layout. Classic is untouched.
-  * Update300: NEW Admin > /admin/studio \"Theme Studio\" (also linked from Login Layout and Design Studio): preview a look LIVE on the Employee login, Admin login, Admin pages and Employee pages side by side (Desktop / Mobile), pick a ready pack or choose each of the four parts, and apply it to Employee and Admin together (or Reset all to Classic). Four NEW themes - Glacier Light, Emerald Night / Ledger, Lavender Cloud, Coral Sunset / Pop - each as a login skin INSIDE the current login layout (same window, art, characters and sign-in card; only colours, surfaces and 3D accents change) and as an Admin / Employee page design. Nothing existing is changed: Classic stays the current look and default, the Update299 login themes and the Update274 designs are still listed and work as before; credentials, routes, messages, lock / mobile rules and scripts are untouched.
-  * Update299: NEW Admin > /admin/layoutlogin "Login Layout" (separate link, not in the menu): five modern responsive 3D login themes (Aurora Glass, Split Studio, Neon Horizon, Orbit Core, Soft Clay) with live Desktop / Mobile previews, chosen and applied SEPARATELY for the Employee login and the Admin login (settings ui_login_theme_employee / ui_login_theme_admin; "Classic" = the existing design, the default, unchanged). Only the look of the sign-in page changes - credentials, routes, messages, lock / mobile rules and the screen-lock script are untouched.
-  * Update298: Mobile Access tightened - the mobile LINK is closed without the Admin's approval. A signed-out visitor on a phone / tablet can no longer open the Employee login, home page or any Employee page: they are sent to /mobile-access, where the employee enters Employee ID / e-mail; only if the Admin has enabled Mobile access for that employee does the device receive a signed 'mgate' cookie and the login page opens (unknown, locked and not-approved give the same message). The cookie is re-checked against the Admin's list on every request, so Disable Access closes the link again at once; the per-employee check at login and the sign-out of a signed-in employee (Update297) stay. Admin pages are never gated.
-  * Update297: NEW Admin > Mobile Access (/admin/mobile_access, also under Employee Info > Mobile Access): every employee is listed with Enable Access / Disable Access (one employee at a time, search + Enabled / Disabled filter, saved in the new sheet 'Mobile Access'). The application opens on every mobile device, but an EMPLOYEE can sign in and use it on a phone / tablet only while the Admin has enabled that employee (default = disabled): the login shows 'Mobile access is not enabled for your account. Please contact your Admin.' and an employee already signed in on a mobile device is signed out on the next click when access is off. Computers and the Admin are not affected. Mobile = phone / tablet User-Agent, the Sec-CH-UA-Mobile hint or the touch-screen cookie 'mdev'.
-  * Update296: NEW "Employee Report" page (/employee/emp-report, detail /employee/emp-report/<id>) for Manager, Team Lead and Senior Team Lead (live Designation, active login; read-only; menu item added). Shows Employee ID, Name, Attendance, Productivity, Leave and Permission per employee (month filter, search, Print) and, per employee, every date and record: day-by-day attendance with login / logout, date-wise and process-wise productivity, all leave rows and all permission rows with status, applied / reviewed times. Access rule (checked on the list AND on every detail URL, 403 otherwise): Managers see Team Leads, Senior Team Leads and the other employees; Team Leads / Senior Team Leads see the same list but NEVER a Manager-level employee (Manager / Associate Manager / Senior Manager); Manager-level rows are not shown to anyone here. Attendance / Productivity use the same report() figures as the Admin Overview; Team Leads / Senior Team Leads (View Only, no Productivity entry) get attendance counted from their logins. No existing page, route or calculation changed.
-  * Update1 - Update295: older change history removed to keep this file under 2 MB.
+  Change history removed to keep this file under 2 MB (keep the previous copy for reference).
 """
 import os, io, csv, uuid, hmac, time, random, threading, queue as queue_mod, datetime as dt
 from functools import wraps
@@ -47,7 +13,6 @@ from flask import Flask, request, redirect, session, render_template_string, fla
 
 from zoneinfo import ZoneInfo
 
-# Load settings from a ".env" file placed next to this script (KEY=VALUE per line). Real environment variables always win.
 def _load_dotenv():
     try:
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
@@ -60,16 +25,15 @@ def _load_dotenv():
     except Exception as e:
         print("Could not read .env:", e)
 _load_dotenv()
-# The server clock is often UTC. All app times use this timezone instead (set APP_TZ to change it).
 TZ = ZoneInfo(os.getenv("APP_TZ", "Asia/Kolkata"))
 def now_local(): return dt.datetime.now(TZ).replace(tzinfo=None)
 def today_local(): return now_local().date()
 
 _DATE_ORDER_RETRY = [0.0]
-_DATE_ORDER = [None]          # "MDY" (US sheet: 10/01/2026 = 1 Oct) or "DMY" (India / UK sheet: 10/01/2026 = 10 Jan)
+_DATE_ORDER = [None]
 def _date_order():
     """Update171: day/month order of slash dates, taken from the Google Sheet's own locale (File > Settings). en_US sheets show 1 Oct 2026 as 10/01/2026."""
-    if _DATE_ORDER[0] is None and os.getenv("SHEET_DATE_ORDER", "").strip().upper() in ("MDY", "DMY"): _DATE_ORDER[0] = os.getenv("SHEET_DATE_ORDER").strip().upper()      # manual override
+    if _DATE_ORDER[0] is None and os.getenv("SHEET_DATE_ORDER", "").strip().upper() in ("MDY", "DMY"): _DATE_ORDER[0] = os.getenv("SHEET_DATE_ORDER").strip().upper()
     if _DATE_ORDER[0] is None and time.monotonic() >= _DATE_ORDER_RETRY[0]:
         try:
             loc = str(_with_retry(book().fetch_sheet_metadata, {"fields": "properties.locale"}).get("properties", {}).get("locale", ""))
@@ -134,21 +98,16 @@ if os.getenv("GOOGLE_CREDS_JSON", "").strip() and not os.path.isfile(CREDS_FILE)
         os.chmod(_cf, 0o600); CREDS_FILE = _cf
     except Exception as _ex: print("GOOGLE_CREDS_JSON could not be used:", repr(_ex))
 ADMIN_USER = os.getenv("ADMIN_USER", "Admin_Mobius")
-# The fallback below only kicks in if the ADMIN_PASS environment variable is not set.
-# For real deployments, set ADMIN_PASS as a server/host environment variable (or a secrets
-# manager) instead of relying on this in-code fallback, so the password is never committed
-# to source control.
 ADMIN_PASS = os.getenv("ADMIN_PASS", "H*&hjuiAsi5")
 DAY_HOURS = 8
 LEAVE_MONTHLY_LIMIT = 2
 LEAVE_HIGHLIGHT_DAYS = LEAVE_MONTHLY_LIMIT
 PERMISSION_HIGHLIGHT_HOURS = 2
-PERMISSION_MONTHLY_LIMIT = 2   # hrs of permission an employee may apply for per calendar month
-WEEKOFF = (5, 6)   # weekly off days: 5 = Saturday, 6 = Sunday - working week is Monday-Friday.
-# Idle minutes of no activity before the system automatically logs someone out (recorded as "Auto (Inactivity)").
+PERMISSION_MONTHLY_LIMIT = 2
+WEEKOFF = (5, 6)
 SESSION_IDLE_MINUTES = int(os.getenv("SESSION_IDLE_MINUTES", "30"))
 
-_holidays_cache = None      # (fetched_at, {date: name}); reset whenever the Holidays sheet is written
+_holidays_cache = None
 def holiday_map():
     """{'YYYY-MM-DD': holiday name} read from the 'Holidays' sheet (short-lived cache so an admin change shows up quickly)."""
     global _holidays_cache
@@ -178,14 +137,13 @@ def is_off(d):
     try: return dt.date.fromisoformat(ds).weekday() in WEEKOFF
     except ValueError: return False
 
-# Login pictures are embedded here, so no static folder is needed.
 PHOTOS = {
     "admin": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAFoAWgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKTdQWA60ALRSbxjOeKC2CPfvQAtFNEinJyMCl3CgBaKTPGcGgMMc8fWgBaKQMD0OaXIoAKKAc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",
     "employee": "data:image/jpeg;base64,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",
 }
 
-EMP_CORNER_B64 = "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"
-LOGO_PNG_B64 = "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"
+EMP_CORNER_B64 = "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"
+LOGO_PNG_B64 = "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"
 
 HEADERS = {
     "Employees": ["Employee ID", "Name", "Band", "Email", "Password",
@@ -204,9 +162,7 @@ HEADERS = {
     "Permissions": ["Permission ID", "Date", "Employee ID", "Employee name", "Band", "Hours", "Reason",
                      "Applied at", "Status", "Reviewed at", "Reviewed by"],
     "Holidays": ["Date", "Name"],
-    # Admin-editable settings (currently: the daily productivity target in hours)
     "Settings": ["Key", "Value"],
-    # Background login/logout tracking (never shown to employees)
     "Attendance": ["Session ID", "Date", "Employee ID", "Employee name", "Band",
                    "Login time", "Logout time", "Duration", "Logout type"],
     "Work Time": ["Date", "Employee ID", "Employee name", "Login time", "Logout time", "System-on time", "Break time", "Screen locks",
@@ -219,9 +175,7 @@ HEADERS = {
     "Work Time Share": ["Employee ID", "Employee name", "Shared", "Updated at", "Updated by"],
     "Notifications": ["Notification ID", "Time", "Employee ID", "Employee name", "Event", "Seen",
                       "Section", "Action", "Details"],
-    # Audit Log permissions set by Admin: one row per employee. Processes = the ticked process names "A | B | C".
     "Audit Access": ["Employee ID", "Employee name", "Enabled", "Processes", "Updated at", "Updated by"],
-    # Mahizhchi (Update62): Admin's questions (A-D options, one ✓ correct answer) and which employees may view them.
     "Mahizhchi Log": ["Question", "A", "B", "C", "D", "Correct Answer"],
     "Mahizhchi Access": ["Employee ID", "Employee name", "Enabled", "Updated at", "Updated by"],
     "Admin Notes": ["Note ID", "Created at", "Title", "Message", "Kind", "Priority", "Audience", "Recipients", "Pinned", "Status", "Created by", "Expires on", "Updated at", "Display from", "Stop at"],
@@ -242,7 +196,6 @@ HEADERS = {
     "Mobile Access": ["Employee ID", "Employee name", "Allowed", "Updated at", "Updated by"],
     "Productivity Access": ["Employee ID", "Employee name", "Enabled", "Updated at", "Updated by"],
     "Email Log": ["Date", "Employee ID", "Employee name", "Email", "Sent at", "Status"],
-    # A "__RUN__" row (Mode = Auto) claims one automatic run per day so several workers never double-send.
     "Missed Email Log": ["Date sent", "Employee ID", "Employee name", "Email", "Missed dates", "Count", "Sent at", "Mode", "Status", "Sent by"],
     "Mail Notes": ["ID", "Subject", "Message", "Send at", "Status", "Recipient mode", "Recipient IDs", "Recipients", "Sent", "Failed",
                    "Created by", "Created at", "Completed at", "Claimed by", "Detail", "CC", "Attachments"],
@@ -254,42 +207,29 @@ PERSONAL_FIELDS = ["Gender", "Address Line_1", "Address Line_2", "City", "PIN", 
                     "Emergency no", "Personal Email ID", "Office Email ID", "Profile Name",
                     "Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website", "Description",
                     "Bio", "Daily Activities", "Skills", "Type of Work"]
-# Office Email ID is not typed by anyone: it always mirrors the employee's login Email.
 EDITABLE_PERSONAL = [f for f in PERSONAL_FIELDS if f != "Office Email ID"]
-# Address Line_2 (flat / landmark / area) is genuinely optional, so a blank one must not make a profile
-# "incomplete". Everything else the employee can edit is required.
 SOCIAL_FIELDS = ["Instagram", "Facebook", "LinkedIn", "Twitter (X)", "Website"]
-BIO_FIELDS = ["Bio", "Description", "Daily Activities", "Type of Work", "Skills"]      # Update323: Admin-only
+BIO_FIELDS = ["Bio", "Description", "Daily Activities", "Type of Work", "Skills"]
 OPTIONAL_PERSONAL = {"Address Line_2", "Profile Name", "Description", "Bio", "Daily Activities", "Skills", "Type of Work"} | set(SOCIAL_FIELDS)
 REQUIRED_PERSONAL = [f for f in EDITABLE_PERSONAL if f not in OPTIONAL_PERSONAL]
-# Gender is admin-only: employees never see or submit it on their own Personal details page,
-# so it must not appear as an editable/required field there.
-EMP_EDITABLE_PERSONAL = [f for f in EDITABLE_PERSONAL if f not in ("Gender", "Description", "Bio", "Daily Activities", "Skills", "Type of Work")]      # Gender and Description (roles & responsibilities) are maintained by Admin only
+EMP_EDITABLE_PERSONAL = [f for f in EDITABLE_PERSONAL if f not in ("Gender", "Description", "Bio", "Daily Activities", "Skills", "Type of Work")]
 EMP_REQUIRED_PERSONAL = [f for f in REQUIRED_PERSONAL if f != "Gender"]
 
 def missing_personal(emp_row):
     """Names of the required personal details that are actually blank (empty list = complete).
     Employee-facing, so Gender (admin-only) is excluded even if blank."""
     return [f for f in EMP_REQUIRED_PERSONAL if not str(emp_row.get(f) or "").strip()]
-# Columns shown on Admin -> Employees, in this display order (personal fields live on the
-# Personal details pages). Display order != sheet column order, so reads/writes map by name.
 LIST_HEADERS = {"Employees": ["Employee ID", "Name", "Designation", "Band", "Email", "Password"],
                 "Processes": ["Process name", "Target hours", "Target 100%", "Target count / hour"]}
 def list_heads(sheet): return LIST_HEADERS.get(sheet, HEADERS[sheet])
-OPTIONAL_FIELDS = set(PERSONAL_FIELDS) | {"Status", "Reviewed at", "Reviewed by", "Target count / 8 hrs"}   # Processes: fill EITHER target column   # not required when admin adds/edits an employee
-LOCKED_FIELDS = {}   # nothing locked: admin can add/edit personal details; employees can also edit their own via /employee/profile
+OPTIONAL_FIELDS = set(PERSONAL_FIELDS) | {"Status", "Reviewed at", "Reviewed by", "Target count / 8 hrs"}
+LOCKED_FIELDS = {}
 KINDS = {"employees": "Employees", "processes": "Processes", "leave": "Leave", "holidays": "Holidays"}
 
 app = Flask(__name__)
 
-# ---------------------------------------------------------------- performance: slow-network optimizations
-# 1) Serve /static (e.g. the login background image) with a long cache lifetime, so it is only
-#    downloaded once per browser rather than on every login-page view.
-app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800  # 7 days
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800
 
-# 2) Gzip every response on the way out. Every page here is a single self-contained HTML document
-#    with its CSS/JS inline, so compressing that text is the single biggest win on a slow link -
-#    typically a 70-85% size cut for HTML/CSS/JS with zero effect on how the page looks or behaves.
 import gzip as _gzip
 @app.after_request
 def _compress(resp):
@@ -346,8 +286,6 @@ def _server_error(e):
 
 @app.errorhandler(APIError)
 def _handle_sheets_api_error(e):
-    # Reached only if retries in _with_retry were exhausted (Sheets still
-    # unavailable/rate-limited after ~6 attempts with backoff).
     return ("Google Sheets is temporarily busy handling everyone's requests. "
             "Please wait a few seconds and try again."), 503
 def _load_secret_key():
@@ -378,10 +316,10 @@ def _load_secret_key():
             print("WARNING: SECRET_KEY is not set - generated one in", path,
                   "- set the SECRET_KEY environment variable for production.")
         except FileExistsError:
-            time.sleep(0.1)                     # another worker is creating it; read it on the next loop
+            time.sleep(0.1)
         except OSError:
             break
-    return secrets.token_hex(32)                # last resort (read-only disk): valid for this process only
+    return secrets.token_hex(32)
 
 app.secret_key = _load_secret_key()
 try:
@@ -402,9 +340,9 @@ def app_version():
     """Update192: lets open pages notice a new deploy. Public, tiny, never touches the session / idle timer."""
     r = jsonify(v=BUILD_ID); r.headers["Cache-Control"] = "no-store"; return r
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
-                  SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1")   # set COOKIE_SECURE=1 when served over HTTPS
+                  SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1")
 app.jinja_env.filters["t12"] = t12
-app.jinja_env.filters["cnt"] = lambda x: "{:,.2f}".format(float(x or 0)).rstrip("0").rstrip(".")      # 8000 -> 8,000
+app.jinja_env.filters["cnt"] = lambda x: "{:,.2f}".format(float(x or 0)).rstrip("0").rstrip(".")
 app.jinja_env.filters["g"] = lambda x: "%g" % (float(x) if str(x).strip() else 0)
 app.jinja_env.globals["PERMISSION_MONTHLY_LIMIT"] = PERMISSION_MONTHLY_LIMIT
 app.jinja_env.globals["WT_LOGIN_PROMPT"] = os.getenv("WT_LOGIN_PROMPT", "1") == "1"
@@ -428,16 +366,15 @@ def _idle_auto_logout():
             session.clear()
             flash(f"You were logged out automatically after {SESSION_IDLE_MINUTES} minutes of inactivity.")
             return redirect("/admin/login" if was_admin else "/employee/login")
-        if request.endpoint in ("admin_team_photo", "employee_team_photo"):          # Update330: viewing a Meet The Team photo is passive - no activity / idle-timer / online tracking
+        if request.endpoint in ("admin_team_photo", "employee_team_photo"):
             return
-        if request.endpoint in ("employee_ping", "gc_state", "gm_state", "employee_celebration_poll"):          # heartbeat: shows "online" but must NOT reset the idle timer
+        if request.endpoint in ("employee_ping", "gc_state", "gm_state", "employee_celebration_poll"):
             online_set(session.get("att_id"), session.get("att_eid"), session.get("att_name"), active=last)
             return
         session["last_seen"] = now_ts
         if session.get("role") == "employee":
             online_set(session.get("att_id"), session.get("att_eid"), session.get("att_name"), active=now_ts)
 
-# ---------------------------------------------------------------- role separation (Admin vs Employee)
 LOGIN_URL = {"admin": "/admin/login", "employee": "/employee/login"}
 
 def _area_of(path):
@@ -475,16 +412,6 @@ def _no_store_private(resp):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 
-# ---------------------------------------------------------------- Google Sheets
-#
-# Under concurrent load (multiple users hitting the app at once) Google Sheets'
-# API quota (per-minute read/write limits) gets exceeded quickly, since every
-# page view previously made a fresh API call. That raised an unhandled
-# gspread.exceptions.APIError -> Flask 500 "Internal Server Error".
-#
-# Fix: (1) every Sheets call is retried with exponential backoff+jitter on
-# 429/500/503 instead of failing immediately, and (2) reads are cached for a
-# few seconds so 20 people loading the same page doesn't mean 20 API calls.
 
 _RETRYABLE_CODES = {429, 500, 502, 503, 504}
 
@@ -533,7 +460,7 @@ def book():
                         ws = _with_retry(b.add_worksheet, title=name, rows=1000, cols=max(12, len(h))); wss[name] = ws; cur = []
                     else:
                         cur = heads.get(name)
-                        if cur is None: cur = _with_retry(ws.row_values, 1)      # batch read not available -> the old one-sheet-at-a-time read
+                        if cur is None: cur = _with_retry(ws.row_values, 1)
                     if ws.col_count < len(h): _with_retry(ws.add_cols, len(h) - ws.col_count)
                     if cur != h:
                         if name == "Productivity log": _migrate_log_columns(ws)
@@ -580,9 +507,6 @@ def ws_of(name):
         w = _with_retry(book().worksheet, name); _ws_cache[name] = w
     return w
 
-# Short-lived cache for reads: cuts repeated-page-load API calls under
-# concurrent traffic. Any write (see invalidate_cache) clears the relevant
-# entry immediately, so nobody sees stale data after their own action.
 _ROWS_CACHE_TTL = float(os.getenv("ROWS_CACHE_TTL", "4"))
 _rows_cache = {}
 LIVE_TTL = 10.0
@@ -596,9 +520,6 @@ def invalidate_cache(name=None):
             memo = getattr(_g, "_rows_live", None)
             if memo is not None: memo.pop(name, None) if name else memo.clear()
     except Exception: pass
-    # SAVE FIX: with several server workers each has its own cache, so after a save the redirect could
-    # land on another worker still holding the old rows (looked like "not saved"). Mark this user's
-    # session so their next reads go straight to the sheet.
     try:
         if has_request_context():
             now_ = time.time()
@@ -616,7 +537,7 @@ def invalidate_cache(name=None):
         else:
             _rows_cache.pop(name, None)
 
-_ROWS_STALE_TTL = float(os.getenv("ROWS_STALE_TTL", "90"))   # older than this -> wait for a fresh read
+_ROWS_STALE_TTL = float(os.getenv("ROWS_STALE_TTL", "90"))
 _refreshing = set()
 
 def _fetch_rows(name):
@@ -705,9 +626,9 @@ def _live_parallel(names):
         res = {}
         def run(n):
             try:
-                if forced[n]: res[n] = _fetch_rows(n)                 # the user just wrote this sheet: must be a brand-new read
+                if forced[n]: res[n] = _fetch_rows(n)
                 else:
-                    _safe_fetch(n)                                    # single flight: joins a read that is already running
+                    _safe_fetch(n)
                     c2 = _rows_cache.get(n)
                     if c2 and time.monotonic() - c2[0] < LIVE_TTL + 20: res[n] = c2[1]
             except Exception as ex: print("live prefetch error:", n, repr(ex))
@@ -806,8 +727,7 @@ def parse_rate(x):
     m = re.match(r"^[0-9]*\.?[0-9]+", t)
     return float(m.group(0)) if m else 0.0
 
-# ---------------------------------------------------------------- per-process 8-hour targets
-TARGET_BASIS_HOURS = float(DAY_HOURS)          # Admin's per-process target is for a full 8-hour day
+TARGET_BASIS_HOURS = float(DAY_HOURS)
 def _g4(x): return "%g" % round(float(x), 4)
 
 def process_targets():
@@ -833,7 +753,7 @@ def proc_targets_sync(h, d, old_h="", old_d=""):
     if hn <= 0 and dn <= 0:
         return "", "", "Enter the Target count / hour - it must be more than 0."
     if hn > 0: dn = hn * B
-    else: hn = dn / B                       # legacy rows that only have the 8-hr figure
+    else: hn = dn / B
     return _g4(hn), _g4(dn), None
 
 def miss_lines(date, items):
@@ -898,9 +818,8 @@ def find_designation(emp_id, name="", band=""):
         e = next((e for e in emps if _key(e["Name"]) == _key(name) and _key(e["Band"]) == _key(band)), None)
     return str(e.get("Designation", "")).strip() if e else ""
 
-# ---- Update105: View-Only productivity access, decided ONLY by the employee's Designation field ----
 VIEW_ONLY_DESIGNATIONS = ("Senior Team Lead", "Team Lead", "Associate Manager")
-def _norm_desig(d): return re.sub(r"[^a-z]+", " ", str(d or "").lower()).strip()      # case / spacing / punctuation insensitive
+def _norm_desig(d): return re.sub(r"[^a-z]+", " ", str(d or "").lower()).strip()
 _VIEW_ONLY_SET = {_norm_desig(x) for x in VIEW_ONLY_DESIGNATIONS}
 def desig_view_only(d): return _norm_desig(d) in _VIEW_ONLY_SET
 _vo_cache = [0.0, frozenset(), frozenset()]
@@ -923,7 +842,6 @@ def desig_vo_eff(e):
     return desig_view_only(e.get("Designation", "")) and _key(e.get("Employee ID", "")) not in lead_granted_ids()
 def is_view_only(eid): return _key(eid) in view_only_ids()
 VIEW_ONLY_MSG = "Your designation has View Only access to Productivity - entries cannot be added or edited."
-# ---- Update253: Resigned / NCNS employees have NO Productivity access and are excluded from every pending-productivity calculation and every Missed Entries reminder e-mail ----
 _sep_cache = [0.0, frozenset()]
 def separated_ids():
     """Employee IDs (normalised) whose 'Separation status' is Resigned or NCNS. Re-read every few seconds, so a status change applies automatically."""
@@ -933,9 +851,6 @@ def separated_ids():
     return _sep_cache[1]
 def is_separated(eid): return _key(eid) in separated_ids()
 
-# ---- Update329: Manager / Team Lead / Senior Team Lead pages - the Productivity Log of a Resigned / NCNS employee is shown ONLY up to the date the Admin marked
-# the status (the Relieving date entered with it). Nothing after that date is shown, so from the FOLLOWING month the employee has no Productivity Log at all.
-# Admin pages are NOT affected (they keep the complete log).
 def plog_cut(eid):
     """ISO relieving date (YYYY-MM-DD) of a Resigned / NCNS employee, else None (active employee, or no valid date entered)."""
     k = _key(eid)
@@ -999,7 +914,7 @@ def load_subs(emp_id=None):
     by_name1 = {}
     for e in emps_: by_name1.setdefault(_key(e.get("Name", "")), []).append(str(e.get("Employee ID", "")).strip())
     for r0 in rows("Productivity log"):
-        n_ = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in r0.items() if k != "_row"}      # header lookup ignores case / spaces / punctuation
+        n_ = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in r0.items() if k != "_row"}
         g_ = lambda *ks: next((n_[k] for k in ks if k in n_), "")
         raw_id = str(g_("employeeid")).strip()
         eid_ = known.get(_key(raw_id))
@@ -1035,10 +950,10 @@ def load_subs(emp_id=None):
         s["prod"] = sum(p["hour"] for p in s["procs"])
         s["non"] = sum(n["hour"] for n in s["notes"])
         s["total"] = s["prod"] + s["non"]
-        s["earned"] = sum(p["earned"] for p in s["procs"])     # hours' worth of standard output
-        s["ded"] = ded.get((_key(s["emp_id"]), str(s["date"])), 0.0)          # approved permission / half-day leave hours that day
-        s["avail"] = max(T - s["ded"], 0.0)                                   # working hours left = target hrs less those hours
-        s["off"] = is_off(s["date"])                            # weekly-off / holiday entry: saved, NOT counted
+        s["earned"] = sum(p["earned"] for p in s["procs"])
+        s["ded"] = ded.get((_key(s["emp_id"]), str(s["date"])), 0.0)
+        s["avail"] = max(T - s["ded"], 0.0)
+        s["off"] = is_off(s["date"])
         sd_ = norm_date(s["subat"]); s["late"] = bool(sd_ and s["date"] and sd_ > str(s["date"]))
         s["pct"] = None if s["off"] else _day_pct(s["prod"], s["avail"], tph, s["procs"])
         s["tgt_total"] = round(sum(p["hour"] * tph.get(p["name"], 0) for p in s["procs"]), 2)
@@ -1078,7 +993,7 @@ def approved_perm_hours(emp_id, date):
                if _key(r.get("Employee ID", "")) == _key(emp_id) and norm_date(r.get("Date")) == norm_date(date)
                and str(r.get("Status", "")).strip() == "Approved")
 
-HALF_DAY_HOURS = DAY_HOURS / 2.0          # a Half-Day Leave removes half of the 8-hour working day (4 hrs)
+HALF_DAY_HOURS = DAY_HOURS / 2.0
 
 def leave_is_half(l):
     return str(l.get("Day type", "")).strip().lower().startswith("half")
@@ -1204,10 +1119,10 @@ def write_sub(sid, date, emp, procs, notes):
     if is_view_only(emp[1]): raise PermissionError("View Only designation: productivity entry is not allowed")
     if is_separated(emp[1]): raise PermissionError("Resigned / NCNS employee: productivity access is disabled")
     now = now_local().strftime("%Y-%m-%d %H:%M:%S")
-    base = [sid, date, *emp]      # emp = (band, id, name)
+    base = [sid, date, *emp]
     try: tgts, dpct = entry_metrics(date, emp[1], [(n, h, c) for n, h, c, _d in procs])
     except Exception as ex: print("entry metrics error:", repr(ex)); tgts, dpct = [""] * len(procs), ""
-    dpct = pct_cell(dpct)      # Update331: written as text such as "100%"
+    dpct = pct_cell(dpct)
     out = [base + ["Process", n, h, c, tgts[i], dpct, now, d] for i, (n, h, c, d) in enumerate(procs)] + \
           [base + ["Note", t, h, "", "", dpct, now, ""] for t, h in notes]
     last = None
@@ -1222,12 +1137,9 @@ def write_sub(sid, date, emp, procs, notes):
             last = ex; print("save attempt", attempt + 1, "failed:", repr(ex))
     raise last
 
-# ---------------------------------------------------------------- login / logout tracking
-# Runs silently in a background thread: the employee never sees it and is never slowed down.
-# Sheets used: "Attendance" (one row per login session) and "Notifications" (admin alerts).
 TIME_FMT = "%I:%M:%S %p"
 _att_lock = threading.Lock()
-_notif_cache = [0.0, None]          # [fetched_at, rows] - keeps admin polling light on the Sheets quota
+_notif_cache = [0.0, None]
 
 def _bg(fn, *a):
     def run():
@@ -1347,12 +1259,12 @@ def notif_view(r):
     sec, act, det = (str(r.get(k, "") or "").strip() for k in ("Section", "Action", "Details"))
     kind = "change"
     if not (sec and act):
-        if ev.startswith("Updated "):                       # older profile notifications
+        if ev.startswith("Updated "):
             head, _, d = ev.partition(" \u2013 ")
             sec, act, det = head[len("Updated "):].strip(), "Updated", d.strip()
         elif ev == "Changed password":
             sec, act, det = "Account", "Updated", "Password changed"
-        else:                                               # Logged in / Logged out ...
+        else:
             kind, sec, act, det = "session", "Login / Logout", ev, ""
     t = r.get("Time", "")
     if kind == "change":
@@ -1420,10 +1332,10 @@ def _log_logout(sid, emp_id, name, band, now, logout_type="Manual"):
         if sid in ids:
             r = ids.index(sid) + 1
             v = ws.row_values(r) + [""] * 9
-            if v[6].strip(): return                      # already closed
+            if v[6].strip(): return
             dur = _hms(max((now - _ts(v[1], v[5])).total_seconds(), 0))
             ws.update(range_name=f"G{r}", values=[[now.strftime(TIME_FMT), dur, logout_type]], value_input_option="RAW")
-        else:                                            # login row missing: still keep the logout
+        else:
             ws.append_row([sid, str(now.date()), emp_id, name, band, "", now.strftime(TIME_FMT), "", logout_type],
                           value_input_option="RAW")
     notify(emp_id, name, "Logged out" if logout_type == "Manual" else f"Logged out — {logout_type}", now)
@@ -1457,10 +1369,9 @@ def track_logout(auto=False, reason=""):
             except Exception as e: print("work-time stop error:", e)
         session.pop("att_id", None)
 
-# ---------------------------------------------------------------- online employees (Update71)
-ONLINE_TTL = 90     # seconds without a heartbeat before an employee counts as offline (tab closed / connection lost)
-AWAY_AFTER = 300    # seconds with no clicks / page loads before the status reads "Away" instead of "Online"
-_online, _online_lock = {}, threading.Lock()   # per server process; run one worker (threads are fine) so every request sees the same list
+ONLINE_TTL = 90
+AWAY_AFTER = 300
+_online, _online_lock = {}, threading.Lock()
 
 def online_set(att_id, emp_id, name, active=None):
     if not att_id or not emp_id or str(emp_id).upper() == "ADMIN": return
@@ -1480,7 +1391,7 @@ def online_list():
     with _online_lock:
         for k in [k for k, v in _online.items() if now - v["seen"] > ONLINE_TTL]: del _online[k]
         best = {}
-        for v in _online.values():                       # same employee in two browsers -> one row
+        for v in _online.values():
             b = best.get(v["eid"])
             if not b or v["active"] > b["active"]: best[v["eid"]] = dict(v, since=min(v["since"], b["since"]) if b else v["since"])
         out = [dict(id=v["eid"], name=v["name"], status="Away" if now - v["active"] > AWAY_AFTER else "Online",
@@ -1488,14 +1399,11 @@ def online_list():
     return sorted(out, key=lambda r: r["name"].lower())
 
 
-# ---------------------------------------------------------------- Update128: working time from screen lock / unlock
-# One in-memory state per employee per day (written to the "Work Time" sheet on login, lock, unlock and logout - never on every heartbeat).
-# Lock / unlock events come from the employee's browser (Idle Detection API); the SERVER stamps the time, so the clock cannot be edited by the employee.
 WT_SHEET = "Work Time"
-WT_REQUIRED_SEC = int(float(os.getenv("WT_REQUIRED_HOURS", str(DAY_HOURS))) * 3600)       # 8 h of active (unlocked) time
-WT_ALLOWED_BREAK_SEC = int(float(os.getenv("WT_ALLOWED_BREAK_MIN", "60")) * 60)           # 30 min lunch + 30 min other
-WT_MAX_BREAK_SEC = int(float(os.getenv("WT_MAX_BREAK_HOURS", "3")) * 3600)                # a lock longer than this = left for the day, not a break
-WT_STALE_SEC = 150                                                                         # no heartbeat for this long (and not locked) = page closed
+WT_REQUIRED_SEC = int(float(os.getenv("WT_REQUIRED_HOURS", str(DAY_HOURS))) * 3600)
+WT_ALLOWED_BREAK_SEC = int(float(os.getenv("WT_ALLOWED_BREAK_MIN", "60")) * 60)
+WT_MAX_BREAK_SEC = int(float(os.getenv("WT_MAX_BREAK_HOURS", "3")) * 3600)
+WT_STALE_SEC = 150
 _wt, _wt_lock, _wt_rows, _wt_write_lock = {}, threading.RLock(), {}, threading.Lock()
 
 def _wt_key(eid, d): return f"{d}|{eid}"
@@ -1616,7 +1524,7 @@ def wt_begin(eid, name):
 def wt_login(key, eid, name, now):
     with _wt_lock:
         st = _wt_get(key, eid, name)
-        if st["sess_start"] is not None:                     # an earlier session was never closed (tab / browser just closed): end it where it was last seen
+        if st["sess_start"] is not None:
             _wt_close(st, max(st["seen"] or st["sess_start"], st["lock_start"] or 0))
         if st["lock_start"] is not None and st["sess_start"] is None:
             ls = st["lock_start"]; end = now if now - ls <= WT_MAX_BREAK_SEC else ls
@@ -1643,7 +1551,7 @@ def wt_event(kind, value, ago_ms, reason=None):
         wt_lock_apply(eid, name, kind, time.time() - ago, reason if reason in ("Manual lock", "Automatic lock") else "", "Browser")
         return
     key = session.get("wt_key")
-    if not key:                                              # session that started before this feature: begin tracking now
+    if not key:
         key = session["wt_key"] = _wt_key(eid, str(today_local())); wt_login(key, eid, name, time.time())
     wt_apply(key, eid, name, kind, value, ago_ms, reason=reason if reason in ("Manual lock", "Automatic lock") else None)
 
@@ -1722,17 +1630,12 @@ def _wt_ev_write(ev):
     invalidate_cache("Lock Events")
 
 
-# ---------------------------------------------------------------- Update161: lock / unlock = Google Sheets is the single source of truth
-# Root cause of the missing / wrong Work Time data: the day's state lived in the memory of ONE worker process (gunicorn -w 4 = four separate copies), so a lock
-# handled by one worker and its unlock by another was ignored, and the agent was refused (HTTP 409) unless that same worker held a signed-in session.
-# Now every lock / unlock / reason report (browser OR Windows agent) is applied to the "Lock Events" sheet itself: the open event of the employee is looked up
-# in the sheet, so the result is the same whichever worker answers, a repeated / late report changes nothing, and no web-app login is needed.
 _LK_LOCK = threading.RLock()
 _IDLE_REASONS = ("Screen-off / idle", "Sleep")
 _UNTYPED = "Screen lock (type not detected)"
-LK_DUP_SEC = 15                    # the same lock reported twice (browser + agent, retry) is one event if the start times are this close
+LK_DUP_SEC = 15
 AGENT_SHEET = "Agent Devices"
-AGENT_ACTIVE_SEC = 90 * 60         # agent contact newer than this = "Active (agent)" (each agent reports every minute; the sheet is updated every 20 min)
+AGENT_ACTIVE_SEC = 90 * 60
 
 def _ev_update(v, row, end=None, reason=None, src=None):
     """Rewrite one existing Lock Events row (v = its cells, row = sheet row number)."""
@@ -1760,22 +1663,22 @@ def wt_lock_apply(eid, name, kind, t, reason="", src="Browser"):
             if opn is not None:
                 st0, old, osrc = _fl(opn[8]), str(opn[6]), str(opn[7])
                 better = real and (old.startswith(_IDLE_REASONS) or old == _UNTYPED or (osrc != "Agent" and src == "Agent" and old != reason))
-                if better:                                           # the idle period became a real lock / the agent knows more than the browser
+                if better:
                     _ev_update(opn, orow, None, reason, src); date = str(opn[0]); out = "upgraded"
                     if old.startswith(_IDLE_REASONS): _wt_activity(eid, name, "locked", st0, src, reason)
                 elif kind == "reason" or t - st0 < LK_DUP_SEC: out = "duplicate"
-                else:                                                # missed unlock: close the old event, then record this lock
+                else:
                     end = t if t - st0 <= WT_MAX_BREAK_SEC else st0
                     _ev_update(opn, orow, end); _wt_activity(eid, name, "unlocked", end, osrc, old); opn = None
             if kind == "locked" and opn is None and out == "ignored":
-                if near: out = "duplicate"                           # already recorded by the other source
+                if near: out = "duplicate"
                 else:
                     ev = dict(date=_ev_date(t), eid=eid, name=name, start=t, end=None, src=src, reason=reason or _UNTYPED)
                     _wt_ev_write(ev); date = ev["date"]; out = "locked"; _wt_activity(eid, name, "locked", t, src, ev["reason"])
         elif kind == "unlocked":
             if opn is not None:
                 st0 = _fl(opn[8])
-                if t + 2 < st0: out = "stale"                        # an old unlock arriving after a newer lock started
+                if t + 2 < st0: out = "stale"
                 else:
                     end = max(t, st0); _ev_update(opn, orow, end); date = str(opn[0]); out = "unlocked"
                     _wt_activity(eid, name, "unlocked", end, src, str(opn[6]))
@@ -1800,7 +1703,6 @@ def _wt_row_sync(eid, name, d):
             _with_retry(ws.batch_update, [{"range": f"G{rr}:H{rr}", "values": [[_hms(done + run), n]]}, {"range": f"N{rr}", "values": [[round(done, 1)]]}], value_input_option="RAW")
     invalidate_cache(WT_SHEET)
 
-# ---- agent presence ("Lock tracking" status): one row per employee PC in the "Agent Devices" sheet, refreshed at most every 20 minutes
 _agent_c, _agent_last = {"t": 0.0, "m": {}}, {}
 
 def _agent_map(fresh=False):
@@ -1824,7 +1726,7 @@ def _agent_touch(eid, name, host="", ver=""):
         for i, v in enumerate(recs, start=2):
             v = list(v) + [""] * (7 - len(v))
             if _key(v[0]) != k: continue
-            if now - _fl(v[6]) < 600: _agent_c["m"][k] = _fl(v[6]); return          # another worker has just written it
+            if now - _fl(v[6]) < 600: _agent_c["m"][k] = _fl(v[6]); return
             _with_retry(ws.update, range_name=f"B{i}:G{i}", values=[[name, host or v[2], ver or v[3], v[4] or stamp, stamp, int(now)]], value_input_option="RAW"); break
         else:
             _with_retry(ws.append_row, [str(eid), name, host, ver, stamp, stamp, int(now)], value_input_option="RAW")
@@ -1835,16 +1737,15 @@ def _lt_label(raw, agent_epoch, now=None):
     """The Admin 'Lock tracking' column. The browser's idle-detection permission can never be granted automatically, so without the agent it reads 'Agent not installed'."""
     now = now or time.time(); raw = str(raw or "")
     if agent_epoch and now - agent_epoch <= AGENT_ACTIVE_SEC: return "Active (agent)"
-    if raw == "Active": return "Active"                       # browser idle detection was allowed on that PC
+    if raw == "Active": return "Active"
     if agent_epoch or raw == "Agent": return "Agent offline"
     if raw in ("Unsupported browser", "HTTPS required", "Blocked in browser"): return raw
     return "Agent not installed"
 
 
-# ---------------------------------------------------------------- Update156: Activity Log (one row per event, every employee separately)
 ACT_SHEET = "Activity Log"
 ACT_TYPES = ["Login", "Logoff", "System Locked", "System Unlocked", "Screen OFF", "Screen ON"]
-_act_q, _act_state, _act_lock = None, {}, threading.Lock()      # _act_state: last known state per employee ({eid: {"lock": bool, "screen": bool}}) so repeats are not double counted
+_act_q, _act_state, _act_lock = None, {}, threading.Lock()
 
 def _emp_name_of(eid):
     for r in rows("Employees"):
@@ -1854,7 +1755,7 @@ def _emp_name_of(eid):
 def _act_worker():
     while True:
         item = _act_q.get()
-        for attempt in range(8):                                  # retry on quota / network errors so the event is never dropped
+        for attempt in range(8):
             try:
                 _with_retry(ws_of(ACT_SHEET).append_row, item["vals"], value_input_option="RAW")
                 invalidate_cache(ACT_SHEET); break
@@ -1874,7 +1775,7 @@ def activity_log(eid, name, etype, when=None, source="", details="", dedupe=True
             prev = stt.get(group[0])
             if dedupe and prev and prev[0] == group[1] and abs(when - prev[1]) < 90: return False
             stt[group[0]] = (group[1], when)
-        elif etype == "Login":                                    # a fresh login: screen is on and the PC is unlocked
+        elif etype == "Login":
             _act_state[eid] = {"lock": (False, when), "screen": (False, when)}
         if _act_q is None:
             _act_q = queue_mod.Queue(); threading.Thread(target=_act_worker, daemon=True).start()
@@ -1882,8 +1783,6 @@ def activity_log(eid, name, etype, when=None, source="", details="", dedupe=True
         _act_q.put(dict(vals=[d.strftime("%Y-%m-%d"), d.strftime(TIME_FMT), eid, name or _emp_name_of(eid), etype, source, details, int(when)]))
     return True
 
-# ---- Update132: Windows background agent (no browser permission needed). Per-employee token = HMAC(app secret, employee id).
-# Install with "new credentials" / Disable raise the version, which instantly invalidates every older token. Nothing secret is stored in the sheet and tokens are never listed in any report.
 ENR_SHEET = "Agent Enrollments"
 ENR_COLS = ["Employee ID", "Employee name", "Status", "Token version", "Installer prepared at", "Generated epoch", "Prepared by", "Disabled at", "Last error", "Last error epoch"]
 _enr_lock, _enr_err_seen = threading.Lock(), {}
@@ -2028,7 +1927,7 @@ def _wt_report(d):
     for eid, name in people:
         st = live.get(eid) or (_wt_from_row(sheet[eid], eid, name, d) if eid in sheet else None)
         n_ev, done, run, opn = evagg.get(_key(eid), (0, 0, 0, False)); lt_ = _lt_label(st["lt"] if st else "", agents.get(_key(eid)), now)
-        if not st or (st["first_login"] is None and st["sess_start"] is None and not st["online"]):      # never signed in to the web app (row exists only for the agent's lock data): lock data is still shown
+        if not st or (st["first_login"] is None and st["sess_start"] is None and not st["online"]):
             out.append(dict(eid=eid, name=name, login="", logout="", sys_on="", brk=_hms(done + run) if n_ev else "", locks=n_ev if n_ev else "", work="", status="No login", tone="mut", lt=lt_, state="No login",
                             on_s=0, brk_s=done + run, work_s=0, n_locks=n_ev)); continue
         online, brk, active, state = _wt_calc(st, now)
@@ -2052,7 +1951,6 @@ def _wt_report(d):
     out = [r for r in out if _key(r["eid"]) in shared]
     return sorted(out, key=lambda r: (r["state"] == "No login", r["name"].lower()))
 
-# ---------------------------------------------------------------- Update138: which employees' Work Time is shared with the Admin
 WTS_SHEET = "Work Time Share"
 
 WTS_CFG_KEY = "Work Time access configured"
@@ -2087,7 +1985,6 @@ def wts_apply(keys):
     wts_write([e for e in rows("Employees") if _key(e["Employee ID"]) in keys])
     _set_setting(WTS_CFG_KEY, "Yes")
 
-# ---------------------------------------------------------------- auth helpers
 def need(role=None):
     def deco(f):
         @wraps(f)
@@ -2095,7 +1992,7 @@ def need(role=None):
             r = session.get("role")
             if not r:
                 return redirect(LOGIN_URL.get(role, "/employee/login"))
-            if role and r != role:                      # signed in, but with the wrong role
+            if role and r != role:
                 return _wrong_area(role)
             if r == "employee":
                 try: st = emp_status(session.get("emp_id"))
@@ -2120,7 +2017,6 @@ def next_url():
     return n if ok else ""
 
 
-# ---------------------------------------------------------------- Update96: account lock / unlock / password reset / delete (Admin only)
 SEP_STATUSES = ("Resigned", "NCNS")
 def emp_sep(e):
     """Update252: 'Resigned' / 'NCNS' (set by the Admin) or '' - such an employee's login is always disabled."""
@@ -2172,10 +2068,9 @@ def join_date(emp_id):
 def temp_password():
     return "".join(random.choice("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789") for _ in range(8))
 
-# ---------------------------------------------------------------- templates
 BASE = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1c2340;--mut:#6b7390;--pri:#4f46e5;--line:#e6e9f2}
 *{box-sizing:border-box}
@@ -2191,18 +2086,14 @@ aside a:hover{background:#2b3560;transform:translateX(2px)}aside a.on{background
 .me a:hover{background:#e5484d;transform:translateY(-1px)}
 main{flex:1;display:flex;flex-direction:column;padding:24px 28px;min-width:0;animation:fadeInUp .45s cubic-bezier(.22,1,.36,1)}
 .mbody{flex:1 0 auto;min-width:0}
-/* Update95: colourful copyright footer (same on Admin and Employee pages) */
 .site-ftr{flex:none;margin:22px auto 0;padding:6px 12px;text-align:center;font-weight:700;font-size:11.5px;color:var(--mut);background:none;border:0}
 .site-ftr span{color:var(--mut)}
-/* Update113: subtle page-bottom credit (Admin -> Employees page) */
 .pg-ftr{flex:none;margin:26px auto 0;padding:8px 12px;text-align:center;font-size:11px;font-weight:400;letter-spacing:.2px;color:var(--mut);opacity:.75;background:none;border:0}
 .center{max-width:420px;margin:12vh auto;padding:0 16px}
-/* Update126: profile picture above the employee name (sidebar), same for every employee */
 .prof-pic{display:block;width:96px;height:auto;margin:0 auto;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 8px 12px #0006)}
 .prof-emp .prof-row{flex-direction:column;align-items:center;text-align:center;gap:10px}
 .prof-emp .prof-info{text-align:center}
 @media(max-width:800px){.prof-emp .prof-row{flex-direction:row;text-align:left}.prof-pic{width:44px;margin:0}}
-/* Update123: global footer - same text and bottom-centre position on every page */
 .site-foot{flex:none;margin:auto auto 0;padding:14px 12px calc(10px + env(safe-area-inset-bottom,0px));width:100%;text-align:center;font:400 11px/1.4 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.3px;color:var(--mut);opacity:.8;overflow-wrap:anywhere;pointer-events:none;user-select:none}
 .lg{padding-bottom:44px}
 .lg .site-foot,.wl .site-foot{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));width:auto}
@@ -2226,8 +2117,6 @@ button:focus-visible,.primary:focus-visible,.btnl:focus-visible{outline:2px soli
 .primary:hover,.btnl:hover{background:#4338ca}
 .danger{color:#c62828;border-color:#f3c1c1}
 .danger:hover{background:#fdeaea;border-color:#e5484d;box-shadow:0 6px 16px #e5484d26}
-/* ---- subtle post-login animation for labels, buttons and log/table sections ---- */
-/* perf: per-element entrance animations on every heading/label/table row removed - the page itself still fades in */
 @keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 aside a{animation:navIn .35s ease backwards}
 aside a:nth-child(1){animation-delay:.03s}aside a:nth-child(2){animation-delay:.06s}
@@ -2296,18 +2185,14 @@ tbody tr{transition:background .15s ease}
 #toasts{position:fixed;top:16px;right:16px;z-index:99;display:flex;flex-direction:column;gap:8px;max-width:340px}
 .toast{background:#1c2340;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px #0004;animation:fadeInUp .3s ease}
 @media print{ #toasts{display:none}}
-
-/* ================= Print / export controls ================= */
 .pbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 18px;margin:3px;line-height:1;font-size:14px;font-weight:500;white-space:nowrap;border-radius:8px}
 .ov-head{align-items:flex-start}
 .ov-tools{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto}
 .ov-tools .grid{align-items:center;justify-content:flex-end}
-/* Update292: Resigned / NCNS rows - same highlight on every employee list (Admin, Manager, Team Lead, Senior Team Lead) */
 tr.sep-res>td{background:#fde8e8 !important;box-shadow:inset 0 0 0 9999px #fde8e8}
 tr.sep-ncns>td{background:#fff1db !important;box-shadow:inset 0 0 0 9999px #fff1db}
 tr.sep-res>td:first-child{border-left:4px solid #b42318}
 tr.sep-ncns>td:first-child{border-left:4px solid #b45309}
-/* Overview: compact, animated Print / Show buttons */
 .ov-tools .pbtn{height:30px;padding:0 13px;font-size:13px;gap:5px;margin:2px;border-radius:7px;overflow:hidden;box-shadow:0 3px 0 #3730a3,0 6px 10px -4px #4f46e566,inset 0 1px 0 #ffffff45;animation:btnPop .45s cubic-bezier(.34,1.56,.64,1) backwards}
 .ov-tools .grid .pbtn{animation-delay:.08s}
 .ov-tools .grid input[type=month]{height:30px;padding:0 8px;font-size:13px;margin:2px}
@@ -2334,7 +2219,6 @@ tr.sep-ncns>td:first-child{border-left:4px solid #b45309}
 .rep-title{margin:0 0 4px}.rep-meta{color:var(--mut);font-size:13px;margin:0 0 14px}
 .rep-tools{display:flex;gap:8px;align-items:center;margin-bottom:14px}
 @media print{.exp,.rep-tools,.ov-tools{display:none!important}.rep-title{font-size:20px}table{font-size:11px}thead{display:table-header-group}tr{page-break-inside:avoid}}
-/* ================= Productivity-pending marquee ================= */
 .mq{position:sticky;top:8px;z-index:6;overflow:hidden;border-radius:12px;margin-bottom:16px;background:linear-gradient(180deg,#fff8ec,#ffecc9);border:1px solid #f4c977;color:#7a4b00;font-weight:600;box-shadow:0 1px 0 #fff inset,0 3px 0 #f0c37a88,0 12px 22px -8px #b7791f44;contain:content}
 .mq-track{display:flex;width:max-content;animation:mqScroll 44s linear infinite;will-change:transform;backface-visibility:hidden}
 .mq:hover .mq-track{animation-play-state:paused}
@@ -2342,7 +2226,6 @@ tr.sep-ncns>td:first-child{border-left:4px solid #b45309}
 .mq-item{display:inline-flex;align-items:center;padding:12px 64px 12px 0;white-space:nowrap;font-size:14px}
 @keyframes mqScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media(prefers-reduced-motion:reduce){.mq-track{animation:none!important;width:auto;flex-wrap:wrap}.mq-group[aria-hidden]{display:none}.mq-group{min-width:0}.mq-item{white-space:normal}}
-/* ================= Animated welcome line ================= */
 .hero{display:block}
 .welcome{padding:16px 22px;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#eef0ff 100%);border:1px solid #e2e6f3;box-shadow:0 1px 0 #fff inset,0 4px 0 #dfe3f7,0 18px 30px -14px #4f46e544}
 .wt{font-size:26px;letter-spacing:-.2px;animation:none}
@@ -2357,7 +2240,6 @@ tr.sep-ncns>td:first-child{border-left:4px solid #b45309}
 @keyframes shimmer{from{background-position:0 0}to{background-position:-200% 0}}
 @keyframes sweep{0%,55%{background-position:120% 0}100%{background-position:-120% 0}}
 @media(prefers-reduced-motion:reduce){.wt-name,.wsub .seg{animation:none!important;opacity:1}}
-/* ================= 3D profile avatar (CSS 3D layers: light on CPU, transform-only animation) ================= */
 .wflex{display:flex;align-items:center;gap:18px}.wtxt{min-width:0}
 .av3d{position:relative;flex:none;width:96px;height:96px;perspective:520px;margin-bottom:6px}
 .av3d::after{content:"";position:absolute;left:14%;right:14%;bottom:-8px;height:10px;border-radius:50%;background:radial-gradient(#1c234055,transparent 70%)}
@@ -2366,14 +2248,12 @@ tr.sep-ncns>td:first-child{border-left:4px solid #b45309}
 .av-l{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(var(--z,0px));pointer-events:none}
 .av-l:first-child{border-radius:50%;box-shadow:0 12px 22px -8px #4f46e577,0 0 0 3px #fff}
 @keyframes avSway{0%,100%{transform:rotateX(2deg) rotateY(-11deg) translateY(0)}50%{transform:rotateX(-2deg) rotateY(11deg) translateY(-3px)}}
-/* Update127: sidebar 3D avatar - smooth endless float (transform only, GPU-friendly); pointer tilt (.live) still takes over */
 aside .prof .av3d{width:96px;height:96px;margin:0 0 6px}
 .prof .av3d .av-stage{animation:avFloat 6s ease-in-out infinite;will-change:transform}
 .prof .av3d.live .av-stage{animation:none}
 @keyframes avFloat{0%,100%{transform:rotateX(2deg) rotateY(-14deg) translateY(0)}50%{transform:rotateX(-2deg) rotateY(14deg) translateY(-4px)}}
 @media(max-width:800px){aside .prof .av3d{width:44px;height:44px;margin:0}}
 @media(prefers-reduced-motion:reduce){.prof .av3d .av-stage{animation:none!important}}
-/* Update214: sidebar avatar above Logout = the supplied 3D male / female character of the signed-in employee (served at /char/f.webp, /char/m.webp). Real CSS 3D depth (disc / character / shine on separate Z layers), pointer tilt, breathing, floating, light sweep, glowing floor ring. */
 .av3d.chr3{width:92px;height:92px;perspective:600px;overflow:visible}
 .av3d.chr3::after{left:8%;right:8%;bottom:-7px;height:9px;background:radial-gradient(#000a,transparent 70%)}
 .chr3 .av-stage{transform-style:preserve-3d}
@@ -2390,7 +2270,6 @@ aside .prof .av3d{width:96px;height:96px;margin:0 0 6px}
 @keyframes c3Sh{0%,55%{background-position:130% 0}85%,100%{background-position:-30% 0}}
 @keyframes c3Ring{0%{opacity:.7;transform:translateZ(6px) scale(.8)}100%{opacity:0;transform:translateZ(6px) scale(1.25)}}
 html body .app aside.emp .prof .av3d.chr3{width:92px;height:92px;margin:2px 0 6px}
-/* Update239: Associate Manager / Team Lead / Senior Team Lead - supplied pictures in the Employee panel (cl3 = female, cn3 = male) with the same 3D depth + breathing / shine / ring, plus a gentle sway and bob */
 .chr3.cl3 .c3-img,.chr3.cn3 .c3-img{transform-origin:50% 100%;animation:c3Sway 5.5s ease-in-out infinite}
 .chr3.cl3 .c3-img{background-image:url(/char/lf.webp)}.chr3.cn3 .c3-img{background-image:url(/char/lm.webp)}
 .chr3.cl3 .c3-shine{-webkit-mask:url(/char/lf.webp) 50% 100%/contain no-repeat;mask:url(/char/lf.webp) 50% 100%/contain no-repeat}
@@ -2398,8 +2277,6 @@ html body .app aside.emp .prof .av3d.chr3{width:92px;height:92px;margin:2px 0 6p
 .chr3.cl3 .c3-disc{background:radial-gradient(circle at 35% 25%,#fff7 0,transparent 45%),radial-gradient(circle at 50% 60%,#f472b6,#7e22ce 88%)}
 @keyframes c3Sway{0%,100%{transform:rotate(-2.2deg) translateY(0)}50%{transform:rotate(2.2deg) translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.chr3.cl3 .c3-img,.chr3.cn3 .c3-img{animation:none!important}}
-/* Update258: smooth, natural eye blinking on the profile characters (employee male / female, and the supplied pictures of Associate Manager / Team Lead / Senior Team Lead).
-   Same pictures, same 3D layers: the picture box is sized to the picture's own proportions and two feathered skin-coloured eyelids (transform only) close and open over the eyes. */
 .chr3.cf3 .c3-body,.chr3.cm3 .c3-body,.chr3.cl3 .c3-body,.chr3.cn3 .c3-body{display:flex;align-items:flex-end;justify-content:center}
 .chr3.cf3 .c3-img,.chr3.cm3 .c3-img,.chr3.cl3 .c3-img,.chr3.cn3 .c3-img{position:relative;inset:auto;flex:none;background-size:100% 100%;background-position:0 0}
 .chr3.cf3 .c3-img{width:100%;height:auto;aspect-ratio:431/410}
@@ -2417,11 +2294,9 @@ html body .app aside.emp .prof .av3d.chr3{width:92px;height:92px;margin:2px 0 6p
 .chr3.cn3 .c3-lid.l1{left:22.3%;top:36.8%;width:18%;height:9.2%}.chr3.cn3 .c3-lid.l2{left:54.6%;top:35%;width:19.2%;height:9.2%}
 @keyframes c3Blink{0%,90%,100%{transform:scaleY(0)}92.4%{transform:scaleY(1)}93.4%{transform:scaleY(1)}97%{transform:scaleY(.1)}98.6%{transform:scaleY(0)}}
 @media(prefers-reduced-motion:reduce){.c3-lid{animation:none!important}}
-/* Update239: plain (normal) name above Logout for these designations - no 3D, no animation */
 .prof-name .nm-plain{font-weight:500;letter-spacing:0;text-shadow:none}
 @media(max-width:800px){html body .app aside.emp .prof .av3d.chr3,aside .prof .av3d.chr3{width:48px;height:48px;margin:0}.chr3 .c3-ring{display:none}}
 @media(prefers-reduced-motion:reduce){.chr3 .c3-body,.chr3 .c3-ring,.chr3 .c3-shine{animation:none!important}.chr3 .c3-shine{display:none}}
-/* Update217: Admin avatar = the supplied 3D man with laptop (/char/a2.webp). Same depth layers as the Employee avatar; natural movement: breathing, gentle sway, head turn / nod about the neck, blinking, typing motion of the hand + laptop, light sweep, floor glow. */
 .chr3.ca3 .c3-disc{background:radial-gradient(circle at 35% 25%,#fff7 0,transparent 45%),radial-gradient(circle at 50% 60%,#4f6bff,#1b2350 88%);box-shadow:0 12px 22px -8px #f59e0baa,0 0 0 3px #ffffffd9,inset 0 -8px 14px #0006}
 .chr3.ca3 .c3-ring{border-color:#fbbf24;box-shadow:0 0 12px #f59e0b}
 .chr3.ca3 .c3-body{left:0;right:0;display:flex;align-items:flex-end;justify-content:center}
@@ -2439,20 +2314,18 @@ html body .app aside.emp .prof .av3d.chr3{width:92px;height:92px;margin:2px 0 6p
 html body .app aside.emp .prof .av3d.chr3.ca3,html body .win.admin .lcard-top .lav .av3d.chr3.ca3{width:76px;height:76px;margin:0 0 5px}
 @media(max-width:800px){html body .app aside.emp .prof .av3d.chr3.ca3{width:44px;height:44px;margin:0}}
 @media(prefers-reduced-motion:reduce){.a3-fig,.a3-lap,.a3-hd,.a3-lid,.a3-shine{animation:none!important}.a3-shine{display:none}}
-/* employee profile block in the left panel */
 aside.emp{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}
 .prof{margin-top:auto;padding:14px 4px 6px;border-top:1px solid #2b3560;display:flex;flex-direction:column;gap:10px}
 .prof-row{display:flex;align-items:center;gap:12px}
 .prof-info{min-width:0;text-align:left}
 .prof .av3d{width:84px;height:84px;margin:0 0 6px}
 .prof-name{font-size:14.5px;font-weight:600;color:#fff;letter-spacing:.2px;text-shadow:0 2px 6px #0006;word-break:break-word;line-height:1.25}
-/* Update226: employee nickname (Profile Name, else full name) under the 3D avatar - letter-by-letter 3D flip-in, then a slow wave + gold sheen. Transform / opacity only. */
 .nm3d{display:inline-block;perspective:520px;font-size:1.22em;padding:2px 2px 7px;position:relative}
 .nm3d .w{display:inline-block;white-space:nowrap}
 .nm3d i{font-style:normal;display:inline-block;font-weight:900;letter-spacing:.5px;opacity:1;color:#f8fbff;
-  text-shadow:0 1px 0 #dbeafe,0 2px 0 #bfdbfe,0 3px 0 #93c5fd,0 4px 0 #6d8fd6,0 7px 7px rgba(0,0,0,.5),0 0 10px rgba(224,242,254,.85),0 0 22px rgba(165,243,252,.5);
-  animation:none}      /* Update238: static 3D letters - no animation */
-.nm3d::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:26%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:none;display:none}      /* Update238: no sheen */
+text-shadow:0 1px 0 #dbeafe,0 2px 0 #bfdbfe,0 3px 0 #93c5fd,0 4px 0 #6d8fd6,0 7px 7px rgba(0,0,0,.5),0 0 10px rgba(224,242,254,.85),0 0 22px rgba(165,243,252,.5);
+animation:none}       
+.nm3d::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:26%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:none;display:none}       
 @keyframes nm3In{0%{opacity:0;transform:translateY(20px) rotateX(-110deg) scale(.5)}60%{opacity:1;transform:translateY(-4px) rotateX(14deg) scale(1.15)}100%{opacity:1;transform:none}}
 @keyframes nm3Wave{0%,100%{transform:translateY(0) rotateY(-16deg)}50%{transform:translateY(-3px) rotateY(16deg)}}
 @keyframes nm3Sheen{0%{left:-30%}55%,100%{left:125%}}
@@ -2463,13 +2336,11 @@ aside.emp{position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-sta
 @media(max-width:800px){.av3d{width:72px;height:72px}.wflex{gap:12px}
 aside.emp{position:static;height:auto;overflow:visible;align-self:auto}.prof-sub{display:none}.prof-row{gap:8px}.prof{order:99;margin:0 0 0 auto;border:0;padding:0;flex-direction:row;gap:10px}.prof .av3d{width:44px;height:44px;margin:0}.prof-name{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.av-stage{animation:none!important}}
-/* Admin sidebar: flat, non-3D, non-animated avatar (kept the same size/spot as the old 3D one) */
 .av-flat{position:relative;flex:none;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
- background:radial-gradient(circle at 35% 28%,#dbeafe,#93c5fd 55%,#4f46e5);box-shadow:0 12px 22px -8px #4f46e577,0 0 0 3px #fff;margin-bottom:6px}
+background:radial-gradient(circle at 35% 28%,#dbeafe,#93c5fd 55%,#4f46e5);box-shadow:0 12px 22px -8px #4f46e577,0 0 0 3px #fff;margin-bottom:6px}
 .av-flat span{font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:34px;font-weight:700;color:#fff}
 .prof .av-flat{width:84px;height:84px}
 @media(max-width:800px){.prof .av-flat{width:44px;height:44px}.prof .av-flat span{font-size:18px}}
-/* ================= Professional 3D look (Admin, Employee, Login) ================= */
 body{background:radial-gradient(1100px 520px at 8% -8%,#e7eaff 0%,transparent 60%),radial-gradient(900px 480px at 100% 0%,#f4e9ff 0%,transparent 55%),#f3f5fb}
 aside{background:linear-gradient(180deg,#252f5c 0%,#1c2340 55%,#151b34 100%);box-shadow:10px 0 28px -8px #1c234055,inset -1px 0 0 #ffffff14;position:relative;z-index:2}
 .brand{text-shadow:0 2px 6px #0006}
@@ -2484,7 +2355,6 @@ table{box-shadow:0 1px 0 #fff inset,0 14px 28px -14px #1c234040}
 .primary:hover,.btnl:hover{background:linear-gradient(180deg,#7a7df8,#5249ea);transform:translateY(-2px);box-shadow:0 6px 0 #3730a3,0 16px 22px -8px #4f46e577,inset 0 1px 0 #ffffff45}
 .primary:active,.btnl:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 #3730a3,0 3px 6px #4f46e544,inset 0 1px 0 #ffffff30}
 .warn,.flash{box-shadow:0 1px 0 #fff inset,0 10px 18px -10px #1c234033}
-/* login page */
 .lg{perspective:1400px}
 .win{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out;will-change:transform;box-shadow:0 34px 60px -16px #3b1f7a66,0 18px 34px -18px #0007}
 .wbody{transform-style:preserve-3d}
@@ -2495,13 +2365,11 @@ table{box-shadow:0 1px 0 #fff inset,0 14px 28px -14px #1c234040}
 .blob{box-shadow:inset -20px -24px 42px #0000002e,inset 14px 14px 30px #ffffff66,0 34px 44px -24px #0000004a}
 @media(max-width:800px){.win{transform:none!important}.lcard{transform:none}}
 @media(prefers-reduced-motion:reduce){.win{transform:none!important}.kpi:hover{transform:none}}
-/* ---- compact, consistent text size for all Employee & Admin logs/tables ---- */
 table th,table td{font-size:12px!important;line-height:1.3!important;padding:5px 8px!important;font-weight:400}
 table th{font-weight:600!important;color:var(--mut)}
 table td b,table td a,table td .pill,table td small,table th small{font-size:inherit!important}
 table .pill{padding:1px 8px!important;font-size:11px!important}
 table td small,table th small{font-size:10.5px!important}
-/* ================= Login pages: HD 3D scene + show-password ================= */
 .wbody{position:relative}
 .win.admin .wbody{background:radial-gradient(900px 420px at 20% 0%,#3b5bdb55,transparent 60%),linear-gradient(120deg,#0b1230 0%,#182a6b 48%,#4f46e5 100%)}
 .win.employee .wbody{background:radial-gradient(900px 420px at 80% 0%,#ffb37066,transparent 60%),linear-gradient(120deg,#3b1f6e 0%,#a3407f 48%,#f29a63 100%)}
@@ -2542,7 +2410,6 @@ table td small,table th small{font-size:10.5px!important}
 .lcard .field.pw .fly-letter{right:84px}
 @media(max-width:800px){.scene .hm{display:none}}
 @media(prefers-reduced-motion:reduce){.scene *,.scene *::before{animation:none!important}}
-/* ---- compact text: admin Leave & Permission Log / Mark a Holiday, employee dashboard, tabs, info pages ---- */
 .head h1,h1{font-size:19px}
 .head .mut,.head p{font-size:12px}
 .card>h2,.head h2,h2{font-size:14px;margin:10px 0 6px}
@@ -2555,21 +2422,17 @@ table td small,table th small{font-size:10.5px!important}
 .kpis .kpi b{font-size:17px}
 .tabs a{font-size:12.5px;padding:6px 12px}
 .totals{font-size:12px}
-/* Update94: compact Save + Back buttons (all Save forms, Admin and Employee) */
 .danger.sm{padding:5px 14px;font-size:13px;line-height:1.3;border-radius:6px;margin:4px 6px 4px 0;width:auto}
 .primary.sm,.back.sm{padding:5px 14px;font-size:13px;line-height:1.3;border-radius:6px;margin:4px 6px 4px 0;display:inline-block;width:auto}
 .primary.sm{box-shadow:0 2px 0 #3730a3,0 4px 8px -4px #4f46e566}
 .back.sm{background:#fff;color:#4338ca;border:1px solid #c7c4fb;box-shadow:none;text-decoration:none}
 .back.sm:hover{background:#eef0ff;border-color:#4f46e5;color:#3730a3}
-/* ---- Daily Productivity Entry: red/green box vs the Admin-set Target Count/Hour ---- */
 #entryCard{transition:background .35s ease,border-color .35s ease,box-shadow .35s ease;border:2px solid var(--line)}
 #entryCard.tgt-met{background:#f2fbf5;border-color:#22c55e;box-shadow:0 0 0 3px #22c55e26}
 #entryCard.tgt-miss{background:#fdf3f3;border-color:#ef4444;box-shadow:0 0 0 3px #ef444426}
 #tgtBadge{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;vertical-align:middle}
 #tgtBadge.met{background:#d9f7e3;color:#146c43}
 #tgtBadge.miss{background:#fbe0e0;color:#a52a2a}
-
-/* ---- Update67: login data-flow animations (Employee = upload to server, Admin = incoming feed) ---- */
 .dp{display:none}
 @supports (width:1cqw){
 .dp{display:block;position:absolute;inset:0;container-type:inline-size;pointer-events:none;--pk:#ffe2b8;--pk2:#ff9fd0}
@@ -2595,7 +2458,6 @@ table td small,table th small{font-size:10.5px!important}
 .dp-node.l{left:3cqw;transform:perspective(420px) rotateY(24deg)}
 .dp-node.r{right:3cqw;transform:perspective(420px) rotateY(-24deg)}
 .dp-node::after{content:"";position:absolute;inset:-6px;border-radius:14px;border:2px solid var(--pk2);opacity:0;animation:dpPulse 2.6s ease-out infinite}
-/* Employee login has a round photo at the bottom-left: keep the EMPLOYEE label above its node so nothing is covered */
 .dp.emp .dp-node.l{margin-top:-42px}.dp.emp .dp-node.l small{bottom:auto;top:-20px}
 .dp-node small{white-space:nowrap;position:absolute;left:-30px;right:-30px;bottom:-22px;text-align:center;font:600 9px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;color:#fff;opacity:.85}
 @keyframes dpPulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.5);opacity:0}}
@@ -2614,7 +2476,6 @@ table td small,table th small{font-size:10.5px!important}
 .dp-dash i:nth-child(1){height:40%}.dp-dash i:nth-child(2){height:75%;animation-delay:-.5s}.dp-dash i:nth-child(3){height:55%;animation-delay:-1s}.dp-dash i:nth-child(4){height:90%;animation-delay:-1.5s}
 @keyframes dpBar{50%{transform:scaleY(.6)}}
 .scene.dp-paused *,.scene.dp-paused *::before,.scene.dp-paused *::after{animation-play-state:paused!important}
-/* the older decorative floats would sit on top of the data-flow nodes: keep only the two top cubes while the flow is shown */
 .scene:has(.dp) .fl:nth-child(n+5){display:none}
 @media(max-width:800px){.dp-node,.dp-lab{display:none}.dp-pk:nth-child(n+4){display:none}.dp-lane:nth-child(4){display:none}.dp-lane::before{left:0;right:0}.dp-pk{left:0}.dp.adm .dp-pk{right:0}}
 @media(prefers-reduced-motion:reduce){.dp{display:none}}
@@ -2623,25 +2484,21 @@ table td small,table th small{font-size:10.5px!important}
 #lgm:hover{background:#fff}#lgm[hidden]{display:none}
 .tg-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
 .tg-badge.met{background:#d9f7e3;color:#146c43}.tg-badge.miss{background:#fbe0e0;color:#a52a2a}
-/* Update66: expandable sidebar group (Employee Info > Employees / Notifications / Mahizhchi) */
 aside .ng>a.ng-h{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent}
 aside .ng>a.ng-h .chev{font-size:11px;opacity:.85;transition:transform .2s;transform:rotate(180deg)}
 aside .ng.open>a.ng-h{border:1.5px solid #fff;background:transparent;color:#fff;box-shadow:none;transform:none}
 aside .ng.open>a.ng-h .chev{transform:rotate(0deg)}
-/* Update257: the dropdown holding the current page stays closed after navigation; a light border marks it */
 aside .ng.ng-act:not(.open)>a.ng-h{border-color:#8ea8ff}
 aside .ng .kids{display:none;flex-direction:column;gap:2px;padding:4px 0 4px 14px}
 aside .ng.open .kids{display:flex}
 aside .ng .kids a{font-size:13px;padding:7px 12px}
 aside .ng .kids a.on{background:transparent;color:#fff;font-weight:700;box-shadow:none;transform:none;border-left:3px solid #8ea8ff;border-radius:0 8px 8px 0}
-/* Update103: Log group (reuses the Employee Info expandable-group style) */
 aside .ng .kids a.on::before{content:"";}
 aside .ng .kids a{transition:background .15s,padding-left .15s}
 aside .ng .kids a:hover{padding-left:16px}
 #bgm{position:fixed;right:14px;bottom:14px;z-index:60;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#d8dbe6);background:#fff;color:#1c2340;font-size:17px;line-height:1;cursor:pointer;box-shadow:0 2px 10px #0002;opacity:.85;padding:0}
 #bgm:hover{opacity:1}
 @media print{ #bgm{display:none}}
-/* Update83: employee sidebar - animated "Mahizhchi" running-letter badge */
 aside a.mzn{position:relative;align-self:flex-start;display:inline-flex;margin:auto 0 14px 4px;padding:6px 16px;border:1.5px solid transparent;border-radius:999px;font-weight:800;font-size:15px;letter-spacing:.3px;white-space:nowrap;color:#4f46e5;
 background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#4f46e5,#ec4899,#f59e0b,#10b981,#3b82f6,#4f46e5) border-box;background-size:100% 100%,300% 100%;
 box-shadow:0 0 0 0 rgba(236,72,153,0);animation:mznGlow 2.4s ease-in-out infinite,mznBorder 5s linear infinite}
@@ -2659,7 +2516,6 @@ aside a.mzn ~ .prof{margin-top:0}
 @keyframes mznBorder{to{background-position:0 0,300% 0}}
 @keyframes mznFloat{0%{opacity:0;transform:translateY(6px) scale(.5) rotate(0)}25%{opacity:1}70%{opacity:1;transform:translateY(-8px) scale(1.1) rotate(14deg)}100%{opacity:0;transform:translateY(-16px) scale(.6) rotate(-10deg)}}
 @media(prefers-reduced-motion:reduce){aside a.mzn,.mzn-c{animation:none!important;opacity:1}.mzn-em{display:none}}
-/* Update104: compact UI for Employee + Admin pages (login pages unaffected) */
 body .app{font-size:12px}
 body .app aside{width:176px;padding:12px 8px;gap:2px}
 body .app .brand{font-size:14px;padding:0 8px 8px}body .app .brand small{font-size:10.5px}
@@ -2683,13 +2539,12 @@ body .app .kpis{gap:8px;margin-bottom:11px;grid-template-columns:repeat(auto-fit
 body .app .kpi{padding:8px 11px;border-radius:10px}body .app .kpi span{font-size:11px}body .app .kpi b{font-size:19px;margin:2px 0 4px}
 body .app .flash{padding:6px 10px;font-size:11.5px}
 body .app .site-ftr{font-size:10px;margin-top:12px}
-/* Update104: Admin login - dashboard-style 3D panel */
 .win.admin{width:min(940px,100%);border-radius:16px;box-shadow:0 40px 70px -20px #05081c99,0 20px 36px -18px #000a}
 .win.admin .wbar{height:34px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#232c5c,#161d42);border-bottom:1px solid #2f3a74;position:relative}
 .win.admin .wbar i{width:8px;height:8px;background:#5b67b5}.win.admin .wbar i:first-child{background:#ef6a6a}.win.admin .wbar i:nth-child(2){background:#f2c25b}.win.admin .wbar i:nth-child(3){background:#5fd39a}
 .win.admin[data-role="employee"] .wbody{justify-content:center}
 .win.admin .wbody{min-height:420px;border-radius:0 0 16px 16px;gap:40px;padding:28px 36px;justify-content:space-between;
- background:radial-gradient(700px 380px at 15% 10%,#3b5bdb44,transparent 60%),radial-gradient(500px 300px at 90% 100%,#7c3aed33,transparent 60%),linear-gradient(135deg,#0a1030 0%,#111a4a 55%,#1d2470 100%)}
+background:radial-gradient(700px 380px at 15% 10%,#3b5bdb44,transparent 60%),radial-gradient(500px 300px at 90% 100%,#7c3aed33,transparent 60%),linear-gradient(135deg,#0a1030 0%,#111a4a 55%,#1d2470 100%)}
 .win.admin .scene .fl,.win.admin .scene .dp{display:none}
 .win.admin .scene .gfw{opacity:.55}
 .adp{position:relative;z-index:2;flex:1;min-width:0;color:#fff;transform:translateZ(30px)}
@@ -2709,7 +2564,7 @@ body .app .site-ftr{font-size:10px;margin-top:12px}
 .adp-ring{width:34px;height:34px;border-radius:50%;margin-top:8px;border:5px solid #ffffff2a;border-top-color:#8ea8ff;border-right-color:#8ea8ff}
 .adp-ln{height:6px;border-radius:3px;background:#ffffff59;margin-top:9px}.adp-ln.s{width:60%}
 .win.admin .lcard{width:310px;flex:none;padding:24px 26px;border-radius:14px;text-align:left;background:linear-gradient(180deg,#fff,#f4f6ff);
- box-shadow:0 1px 0 #fff inset,0 36px 54px -16px #000a,0 10px 18px -8px #0005}
+box-shadow:0 1px 0 #fff inset,0 36px 54px -16px #000a,0 10px 18px -8px #0005}
 .win.admin .lav{justify-content:flex-start;margin:0 0 4px}.win.admin .lav .av3d{width:64px;height:64px;margin:0 0 4px}
 .win.admin .lcard h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:20px;color:#1c2340;margin:4px 0 2px}
 .win.admin .lcard p{font-size:12px;margin:0 0 12px}
@@ -2718,24 +2573,22 @@ body .app .site-ftr{font-size:10px;margin-top:12px}
 .win.admin .lcard input.key-pulse{border-color:#4f46e5;box-shadow:0 0 0 4px #4f46e533}
 .win.admin .lcard>form>button:not(.pw-toggle){border-radius:9px;padding:10px;font-size:13.5px;background:linear-gradient(180deg,#6d70f5,#4f46e5);box-shadow:0 4px 0 #3730a3,0 12px 18px -8px #4f46e5aa,inset 0 1px 0 #ffffff55}
 .win.admin .lcard>form>button:not(.pw-toggle):active{transform:translateY(3px);box-shadow:0 1px 0 #3730a3}
-/* Update118: company logo on the Admin login page (UI only) */
 .adp-logo{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.96);padding:10px 18px;border-radius:14px;box-shadow:0 10px 26px -8px #0009;margin:0 0 20px}
 .adp-logo img{display:block;width:clamp(110px,15vw,150px);height:auto}
 @media(max-width:800px){
- .win.admin .wbody{flex-direction:column;justify-content:center;align-items:center;gap:18px}
- .adp{display:flex;flex:none;justify-content:center;width:100%}.adp-body{display:none}
- .adp-logo{margin:0;padding:8px 14px;border-radius:12px}.adp-logo img{width:clamp(100px,34vw,140px)}
+.win.admin .wbody{flex-direction:column;justify-content:center;align-items:center;gap:18px}
+.adp{display:flex;flex:none;justify-content:center;width:100%}.adp-body{display:none}
+.adp-logo{margin:0;padding:8px 14px;border-radius:12px}.adp-logo img{width:clamp(100px,34vw,140px)}
 }
 @media(max-width:480px){.adp-logo{padding:6px 12px}}
 @media(max-width:800px){.win.admin .wbody{justify-content:center;padding:20px 12px}.win.admin .lcard{width:100%}}
 @media(prefers-reduced-motion:reduce){.adp-st{animation:none}}
-/* Update106: Employee login - 3D dashboard-style panel (UI only; form, ids and login route untouched) */
 .scene.employee{--c1:#67e8f9aa;--c2:#3b82f655;--g:#7dd3fc;--r:#93c5fd}
 .win.employee{width:min(900px,100%);border-radius:18px;box-shadow:0 40px 70px -22px #020617b3,0 22px 38px -20px #000a}
 .win.employee .wbar{height:34px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#1b3550,#12263b);border-bottom:1px solid #2a4a6b;position:relative}
 .win.employee .wbar i{width:8px;height:8px;background:#5f7f9f}.win.employee .wbar i:first-child{background:#ef6a6a}.win.employee .wbar i:nth-child(2){background:#f2c25b}.win.employee .wbar i:nth-child(3){background:#5fd39a}
 .win.employee .wbody{min-height:440px;border-radius:0 0 18px 18px;padding:30px 20px;
- background:radial-gradient(700px 360px at 20% 0%,#22d3ee33,transparent 60%),radial-gradient(520px 300px at 90% 100%,#6366f133,transparent 60%),linear-gradient(135deg,#08162b 0%,#0f2b4d 55%,#0e5a73 100%)}
+background:radial-gradient(700px 360px at 20% 0%,#22d3ee33,transparent 60%),radial-gradient(520px 300px at 90% 100%,#6366f133,transparent 60%),linear-gradient(135deg,#08162b 0%,#0f2b4d 55%,#0e5a73 100%)}
 .win.employee .scene{border-radius:0 0 18px 18px}
 .win.employee .scene .gf::before{animation:none;opacity:.28}
 .win.employee .scene .fl{opacity:.8;animation-duration:12s}
@@ -2743,24 +2596,23 @@ body .app .site-ftr{font-size:10px;margin-top:12px}
 .win.employee .scene .ring3d{display:none}
 .win.employee .orb{display:none}
 .win.employee .scene .rb{position:absolute;border-radius:22%;background:linear-gradient(145deg,#ffffff38,#ffffff0d);border:1px solid #ffffff40;
- box-shadow:inset 0 1px 0 #ffffff55,0 16px 26px -10px #000a;animation:bob 13s ease-in-out infinite;will-change:transform}
+box-shadow:inset 0 1px 0 #ffffff55,0 16px 26px -10px #000a;animation:bob 13s ease-in-out infinite;will-change:transform}
 .win.employee .lcard{width:330px;padding:24px 26px 26px;border-radius:20px;text-align:center;position:relative;
- background:linear-gradient(180deg,#ffffff,#eef3fb);
- box-shadow:0 1px 0 #fff inset,0 -2px 0 #d5deee inset,0 40px 60px -18px #000b,0 14px 22px -10px #0007,0 0 0 1px #9fd6ff55,0 0 46px -8px #38bdf855}
+background:linear-gradient(180deg,#ffffff,#eef3fb);
+box-shadow:0 1px 0 #fff inset,0 -2px 0 #d5deee inset,0 40px 60px -18px #000b,0 14px 22px -10px #0007,0 0 0 1px #9fd6ff55,0 0 46px -8px #38bdf855}
 .win.employee .lcard h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:20px;color:#1c2340;margin:6px 0 2px}
 .win.employee .lcard p{font-size:12px;margin:0 0 12px}
 .win.employee .lcard input{border:1px solid #c5cfe3;border-radius:11px;padding:10px 12px;font-size:13px;background:#f6f8fd;
- box-shadow:inset 0 3px 6px #1c234026,inset 0 -1px 0 #fff,0 1px 0 #fff}
+box-shadow:inset 0 3px 6px #1c234026,inset 0 -1px 0 #fff,0 1px 0 #fff}
 .win.employee .lcard input:focus{outline:0;border-color:#4f46e5;background:#fff;box-shadow:inset 0 2px 4px #1c23401a,0 0 0 3px #4f46e535}
 .win.employee .lcard input.key-pulse{border-color:#4f46e5;box-shadow:inset 0 2px 4px #1c23401a,0 0 0 4px #4f46e533}
 .win.employee .lcard>form>button:not(.pw-toggle){border-radius:12px;padding:11px;font-size:14px;font-weight:600;color:#fff;
- background:linear-gradient(180deg,#5b8cff,#4f46e5);
- box-shadow:0 5px 0 #3730a3,0 14px 20px -8px #4f46e5bb,inset 0 1px 0 #ffffff66;transition:transform .12s ease,box-shadow .12s ease}
+background:linear-gradient(180deg,#5b8cff,#4f46e5);
+box-shadow:0 5px 0 #3730a3,0 14px 20px -8px #4f46e5bb,inset 0 1px 0 #ffffff66;transition:transform .12s ease,box-shadow .12s ease}
 .win.employee .lcard>form>button:not(.pw-toggle):hover{transform:translateY(-1px);box-shadow:0 6px 0 #3730a3,0 18px 24px -8px #4f46e5cc,inset 0 1px 0 #ffffff66}
 .win.employee .lcard>form>button:not(.pw-toggle):active{transform:translateY(4px);box-shadow:0 1px 0 #3730a3,0 4px 8px -4px #4f46e588,inset 0 1px 0 #ffffff44}
 @media(max-width:800px){.win.employee .wbody{padding:20px 12px;min-height:0}.win.employee .lcard{width:100%;max-width:360px}.win.employee .scene .rb.hm,.win.employee .scene .fl.hm{display:none}}
 @media(prefers-reduced-motion:reduce){.win.employee .scene .rb,.win.employee .scene .fl,.win.employee .scene .cube{animation:none}}
-/* Update119: Fire-theme login pages (Admin + Employee) - matches the shared reference design. UI only; form, ids and login routes untouched */
 .lg{background:radial-gradient(520px 420px at 0% 0%,#ffb27a 0%,#ffc9a0 40%,transparent 70%),radial-gradient(420px 380px at 100% 12%,#ffc58f 0%,transparent 65%),radial-gradient(460px 400px at 100% 100%,#f4857f 0%,transparent 65%),radial-gradient(380px 320px at 6% 100%,#f8c768 0%,transparent 65%),linear-gradient(135deg,#fde3d8 0%,#fbd3df 50%,#fde7d3 100%);font-family:Poppins,"Segoe UI",system-ui,-apple-system,sans-serif}
 .lg .blob{display:none}
 .lg .win.admin,.lg .win.employee{width:min(1000px,100%);border-radius:22px;transform:perspective(1800px) rotateX(calc(2deg + var(--rx,0deg))) rotateY(calc(-1.5deg + var(--ry,0deg))) rotateZ(-.6deg);box-shadow:0 50px 80px -24px #5a1020aa,0 24px 40px -20px #000a}
@@ -2769,10 +2621,9 @@ body .app .site-ftr{font-size:10px;margin-top:12px}
 .lg .win.admin .wbar i:nth-child(2),.lg .win.employee .wbar i:nth-child(2){background:#febc2e}
 .lg .win.admin .wbar i:nth-child(3),.lg .win.employee .wbar i:nth-child(3){background:#28c840}
 .lg .win.admin .wbody,.lg .win.employee .wbody{min-height:520px;border-radius:0 0 22px 22px;
- background:radial-gradient(620px 380px at 18% 100%,#e8801f 0%,#b4531a66 40%,transparent 72%),radial-gradient(560px 420px at 92% 0%,#c3102b 0%,#9a0f2c88 45%,transparent 75%),radial-gradient(500px 360px at 70% 85%,#7a2418aa,transparent 70%),linear-gradient(135deg,#240b17 0%,#2d0a1a 40%,#4e0e1b 75%,#5c0f1c 100%)}
+background:radial-gradient(620px 380px at 18% 100%,#e8801f 0%,#b4531a66 40%,transparent 72%),radial-gradient(560px 420px at 92% 0%,#c3102b 0%,#9a0f2c88 45%,transparent 75%),radial-gradient(500px 360px at 70% 85%,#7a2418aa,transparent 70%),linear-gradient(135deg,#240b17 0%,#2d0a1a 40%,#4e0e1b 75%,#5c0f1c 100%)}
 .lg .win.admin .wbody{padding:36px 44px;gap:30px}
 .lg .win.employee .wbody{padding:36px 20px}
-/* orange perspective grid floor + fire palette for the animated scene */
 .lg .scene.admin,.lg .scene.employee{--c1:#ffffff26;--c2:#ffffff0d;--g:#ff9a3c;--r:#ffb067;--vt:#240b17;--pk:#ffd9a0;--pk2:#ff9a3c}
 .lg .win .scene .gfw{opacity:.8;height:34%}
 .lg .win .scene .gf::before{opacity:.5;animation:none}
@@ -2787,7 +2638,6 @@ body .app .site-ftr{font-size:10px;margin-top:12px}
 .lg .dp-scr{border:1.5px solid #ffb067;background:linear-gradient(140deg,#ffffff22,#ffffff08);box-shadow:0 0 16px #ff9a3c55}
 .lg .dp-scr i{background:#ffd9a0}
 .lg .dp-node small{color:#ffe3c4;letter-spacing:.3em}
-/* fire card */
 .lg .win.admin .lcard,.lg .win.employee .lcard{background:linear-gradient(180deg,#fff,#fdf3f0);border-radius:20px;box-shadow:0 1px 0 #fff inset,0 40px 60px -18px #000c,0 12px 20px -10px #0006}
 .lg .win.employee .lcard{width:350px;padding:26px 30px 22px;text-align:center}
 .lg .win.admin .lcard{width:360px;padding:26px 30px 28px;text-align:left}
@@ -2806,7 +2656,6 @@ body .app .site-ftr{font-size:10px;margin-top:12px}
 .lcard-top .lav{margin:0}.lcard-top .lcard-logo{margin:0;width:clamp(100px,38%,128px)}
 .win.admin .lcard-top .lav .av3d,.win.admin .lcard-top .lav{width:64px;height:64px}
 .fgt{display:block;margin:12px 0 0;font-size:12.5px;color:#8a6670;text-align:center}
-/* admin left text panel */
 .lg .adp-t{color:#ffc58f;letter-spacing:.3em}
 .lg .adp h3{font-size:34px;font-weight:700;line-height:1.15;margin:0 0 14px}
 .lg .adp-s{color:#f3d3c6;font-size:14px;max-width:330px}
@@ -2817,9 +2666,8 @@ body .app .site-ftr{font-size:10px;margin-top:12px}
 .lg .adp-c.c3{background:linear-gradient(160deg,#f2542dee,#c8102ecc)}
 .lg .adp-3d{height:230px}
 @media(max-width:800px){.lg .win.admin,.lg .win.employee{transform:none!important}.lg .win.admin .wbody,.lg .win.employee .wbody{padding:22px 12px;min-height:0}.lg .win.admin .lcard,.lg .win.employee .lcard{width:100%;max-width:380px}}
-/* Update108: admin 3D avatar + sidebar calendar */
 .av-adm{position:relative;flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #ffffffd9;
- box-shadow:inset 0 -6px 10px #0000004d,inset 0 4px 8px #ffffff59,0 10px 0 -4px #151b3f,0 14px 20px -4px #000a,0 0 0 3px #4f46e555,0 0 18px #6d70f566;transition:transform .25s ease}
+box-shadow:inset 0 -6px 10px #0000004d,inset 0 4px 8px #ffffff59,0 10px 0 -4px #151b3f,0 14px 20px -4px #000a,0 0 0 3px #4f46e555,0 0 18px #6d70f566;transition:transform .25s ease}
 .av-adm svg{display:block;width:100%;height:100%}
 .prof:hover .av-adm{transform:translateY(-2px) rotate(-2deg)}
 .prof .av-adm{width:64px;height:64px}
@@ -2858,10 +2706,9 @@ tr.late-row td{color:#dc2626 !important;font-weight:700;background:#fef2f2 !impo
 @media print{.cal{display:none!important}}
 .panel-ttl{padding:2px 9px 9px;margin:0 0 4px;border-bottom:1px solid #2b3560;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#fff;text-transform:none}
 @media(max-width:800px){.panel-ttl{border:0;padding:4px 8px;margin:0}}
-/* ============ Update149: NEW DESIGN for the Admin and Employee pages (style only - no functionality touched; login / welcome pages unchanged) ============ */
 .app{--ink:#0f172a;--mut:#64748b;--pri:#6366f1;--pri2:#8b5cf6;--line:#e6eaf3;--sh:0 1px 2px #0f172a0a,0 10px 28px -8px #0f172a1a;
-  font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
-  background:radial-gradient(900px 420px at 92% -8%,#e6e3ff 0,transparent 62%),radial-gradient(700px 380px at -6% 105%,#dff3ff 0,transparent 60%),#f5f7fc}
+font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+background:radial-gradient(900px 420px at 92% -8%,#e6e3ff 0,transparent 62%),radial-gradient(700px 380px at -6% 105%,#dff3ff 0,transparent 60%),#f5f7fc}
 .app aside{width:244px;background:linear-gradient(185deg,#0f1535 0%,#1a2050 55%,#2a2a73 100%);padding:22px 14px;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto;box-shadow:6px 0 30px -10px #0f172a55}
 .app aside::-webkit-scrollbar{width:6px}.app aside::-webkit-scrollbar-thumb{background:#ffffff2a;border-radius:6px}
 .app .brand{font-size:18px;font-weight:700;letter-spacing:.2px;color:#fff;padding:2px 10px 18px}
@@ -2897,61 +2744,46 @@ tr.late-row td{color:#dc2626 !important;font-weight:700;background:#fef2f2 !impo
 .app ::-webkit-scrollbar{height:8px;width:8px}.app ::-webkit-scrollbar-thumb{background:#c9d0e6;border-radius:8px}
 @media(max-width:800px){.app aside{position:static;height:auto;width:auto;padding:10px 12px;box-shadow:none;overflow:visible}.app main{padding:16px 14px}.app .card{padding:16px}}
 @media print{.app{background:#fff}.app .card,.app .kpi,.app table{box-shadow:none;border-radius:0}}
-
-/* ================= Update181: small modern 3D animated buttons (Admin + Employee pages) =================
-   Only size, edge shadow, hover / press motion and a light sweep are changed. Colours, labels, links,
-   forms and click handlers are untouched. Login pages, sidebar, calendar, group chat and the editor
-   toolbar keep their own styles. */
 @keyframes btnIn181{from{opacity:0;transform:translate3d(0,4px,0) scale(.94)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle){--bedge:#cfd5e6;padding:3px 10px!important;font-size:11px!important;line-height:1.3!important;font-weight:500;border-radius:6px!important;
- height:auto;min-height:0;vertical-align:middle;
- box-shadow:0 2px 0 var(--bedge),0 4px 8px -3px #1e235047,inset 0 1px 0 #ffffff8c;
- transition:transform .16s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,filter .2s ease,background .2s ease,color .2s ease,border-color .2s ease;
- animation:btnIn181 .35s ease backwards}
+height:auto;min-height:0;vertical-align:middle;
+box-shadow:0 2px 0 var(--bedge),0 4px 8px -3px #1e235047,inset 0 1px 0 #ffffff8c;
+transition:transform .16s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,filter .2s ease,background .2s ease,color .2s ease,border-color .2s ease;
+animation:btnIn181 .35s ease backwards}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle):is(.primary,.btnl){--bedge:#3730a3}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle).danger{--bedge:#f1b4b4}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle).back{--bedge:#c7c4fb}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle).pbtn{height:26px!important;padding:0 11px!important;margin:2px!important;gap:4px}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle):hover{transform:translateY(-1px);filter:brightness(1.06) saturate(1.05);
- box-shadow:0 3px 0 var(--bedge),0 7px 12px -4px #1e235059,inset 0 1px 0 #ffffff8c}
+box-shadow:0 3px 0 var(--bedge),0 7px 12px -4px #1e235059,inset 0 1px 0 #ffffff8c}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle):active{transform:translateY(2px) scale(.97);filter:none;transition-duration:.07s;
- box-shadow:0 0 0 var(--bedge),0 1px 3px #1e23503a,inset 0 1px 2px #00000020}
+box-shadow:0 0 0 var(--bedge),0 1px 3px #1e23503a,inset 0 1px 2px #00000020}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle):disabled,body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle)[disabled]{opacity:.55;cursor:not-allowed;transform:none;filter:none;box-shadow:0 1px 0 var(--bedge),inset 0 1px 0 #ffffff8c}
 body .app main .tabs a{padding:3px 11px!important;font-size:11.5px!important}
 body .app main :is(.primary,.btnl,.pbtn):not(.tb):not(.sw):not(.pw-toggle){position:relative;overflow:hidden}
 body .app main :is(.primary,.btnl,.pbtn):not(.tb):not(.sw):not(.pw-toggle)::after{content:"";position:absolute;top:0;left:0;width:40%;height:100%;pointer-events:none;
- background:linear-gradient(100deg,transparent,#ffffff73,transparent);transform:translate3d(-140%,0,0) skewX(-20deg)}
+background:linear-gradient(100deg,transparent,#ffffff73,transparent);transform:translate3d(-140%,0,0) skewX(-20deg)}
 body .app main :is(.primary,.btnl,.pbtn):not(.tb):not(.sw):not(.pw-toggle):hover::after{transform:translate3d(340%,0,0) skewX(-20deg);transition:transform .6s ease}
 @media(prefers-reduced-motion:reduce){body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle){animation:none!important;transition:none!important}body .app main :is(.primary,.btnl,.pbtn):not(.tb):not(.sw):not(.pw-toggle)::after{display:none}}
 @media print{body .app main :is(button,input[type=submit],input[type=button],.primary,.btnl,.back,.pbtn,.danger,.tabs a):not(.tb):not(.sw):not(.pw-toggle){box-shadow:none!important;animation:none!important}}
-
-/* ================= Update182: full-page flying 3D animation on EVERY Employee page =================
-   A fixed, click-through layer behind the content: 3D cubes, rings and tiles fly across the whole screen
-   at different depths. Pure CSS (no script). Only employee pages get it; Admin, login and Welcome are untouched. */
 @keyframes fly3d{0%{transform:translate3d(var(--x0),var(--y0),var(--z0));opacity:0}8%{opacity:.85}92%{opacity:.85}100%{transform:translate3d(var(--x1),var(--y1),var(--z1));opacity:0}}
 #fly3d{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;perspective:900px;perspective-origin:50% 45%;contain:strict}
 #fly3d .fo{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform-style:preserve-3d;will-change:transform,opacity;
- animation:fly3d var(--d) linear var(--dl) infinite}
+animation:fly3d var(--d) linear var(--dl) infinite}
 #fly3d .cube{animation-duration:var(--t)}
 #fly3d .cube i{border:1px solid #ffffffb0;background:linear-gradient(135deg,var(--c1),var(--c2));opacity:.55;box-shadow:inset 0 0 16px #ffffff66}
 #fly3d .fr{width:var(--s);height:var(--s);box-sizing:border-box;border:calc(var(--s) / 9) solid var(--c1);border-radius:50%;opacity:.5;
- box-shadow:inset 0 0 12px #ffffff80,0 0 14px var(--c1);animation:ringSpin3 calc(var(--t) * 1.2) linear infinite}
+box-shadow:inset 0 0 12px #ffffff80,0 0 14px var(--c1);animation:ringSpin3 calc(var(--t) * 1.2) linear infinite}
 #fly3d .ft{width:var(--s);height:var(--s);border-radius:14%;background:linear-gradient(135deg,var(--c1),var(--c2));opacity:.5;
- border:1px solid #ffffffb0;box-shadow:inset 0 0 14px #ffffff66;animation:dpSpin var(--t) linear infinite}
+border:1px solid #ffffffb0;box-shadow:inset 0 0 14px #ffffff66;animation:dpSpin var(--t) linear infinite}
 body .app.emp3d aside,body .app.emp3d main{position:relative;z-index:2}
 body .app.emp3d main{z-index:1}
 body .app.emp3d .card,body .app.emp3d .kpi{background:#ffffffd9}
 @media(max-width:800px){ #fly3d .fo:nth-child(n+9){display:none}}
 @media(prefers-reduced-motion:reduce){ #fly3d{display:none}}
 @media print{ #fly3d{display:none}}
-
-/* ================= Update188: Employee pages fit the screen - no page scrolling =================
-   A small script (end of this template) wraps the left-panel content (.sbin) and the page content (.fitin),
-   measures them and sets a zoom so everything is visible at once. Desktop / tablet only (>= 801px). */
 .sbin,.fitin{display:contents}
-/* Update245: Associate Manager / Team Lead / Senior Team Lead ONLY (aside.tlside) - compact left panel as in the supplied screenshot:
-   title, Leave & Permission / Personal details / Employee Details / Team Logs, then the holidays-only Calendar (compact grid, next 2 holidays, Today button fully visible), then avatar / name / Logout pinned at the bottom. Other designations: no .tlside class, nothing changes. */
 @media(min-width:801px){
 html.fit188 .app.emp3d aside.emp.tlside .sbin{gap:2px}
 html.fit188 .app.emp3d aside.emp.tlside .sbin>a{padding:7px 12px;font-size:13px;border-radius:9px}
@@ -2973,14 +2805,12 @@ html.fit188 .app.emp3d aside.emp>.prof .prof-row{flex:0 0 108px;width:108px;min-
 html.fit188 .app.emp3d aside.emp>.prof .prof-info{width:100%;min-width:0;text-align:center}
 html.fit188 .app.emp3d aside.emp>.prof .prof-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%;font-size:11.5px;font-weight:600;line-height:1.2;text-align:center;word-break:break-word;white-space:normal;user-select:none}
 html.fit188 .app.emp3d aside.emp .prof .prof-out{flex:none}
-/* Update191: 3D animated Logout button pinned at the very bottom of the Employee panel */
 html.fit188 .app.emp3d aside.emp .prof .prof-out{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;z-index:6;overflow:hidden;width:fit-content;min-width:92px;margin:0;padding:8px 16px;font-size:12.5px;line-height:1.2;font-weight:700;letter-spacing:.5px;color:#fff;text-decoration:none;text-shadow:0 1px 0 rgba(0,0,0,.3);background:linear-gradient(180deg,#ff7a7a 0%,#ef4444 48%,#dc2626 100%);border:0;border-radius:12px;box-shadow:0 5px 0 #991b1b,0 10px 16px -4px rgba(239,68,68,.65),inset 0 1px 0 rgba(255,255,255,.5);transform:perspective(420px) translateY(0) rotateX(0);transition:box-shadow .18s,filter .18s;animation:lo3dFloat 3s ease-in-out infinite}
 html.fit188 .app.emp3d aside.emp .prof .prof-out::before{content:"";flex:none;width:10px;height:10px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;background:linear-gradient(#fff,#fff) center top/2px 6px no-repeat;background-origin:border-box}
 html.fit188 .app.emp3d aside.emp .prof .prof-out::after{content:"";position:absolute;top:0;left:-60%;width:38%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:lo3dSweep 3.4s ease-in-out infinite;pointer-events:none}
 html.fit188 .app.emp3d aside.emp .prof .prof-out:hover{animation:none;transform:perspective(420px) translateY(-3px) rotateX(10deg);filter:brightness(1.1);box-shadow:0 8px 0 #991b1b,0 16px 22px -6px rgba(239,68,68,.8),inset 0 1px 0 rgba(255,255,255,.55)}
 html.fit188 .app.emp3d aside.emp .prof .prof-out:active{animation:none;transform:perspective(420px) translateY(4px);box-shadow:0 1px 0 #991b1b,0 3px 6px -2px rgba(239,68,68,.6),inset 0 1px 0 rgba(255,255,255,.3)}
 html.fit188 .app.emp3d aside.emp .prof .prof-out:focus-visible{outline:3px solid #fde68a;outline-offset:3px}
-/* Update195: bottom dock = 3D avatar with a SMALL Logout button directly below it; the name sits beside them */
 html.fit188 .app.emp3d aside.emp>.prof{display:grid;grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:6px;align-items:center;justify-items:center;padding:8px 4px 2px}
 html.fit188 .app.emp3d aside.emp>.prof .prof-row{display:contents}
 html.fit188 .app.emp3d aside.emp>.prof .prof-row>:first-child{grid-column:1;grid-row:1}
@@ -2990,7 +2820,6 @@ html.fit188 .app.emp3d aside.emp .prof .prof-out{grid-column:1;grid-row:2;width:
 html.fit188 .app.emp3d aside.emp .prof .prof-out::before{width:8px;height:8px;border-width:1.5px;background-size:1.5px 5px}
 html.fit188 .app.emp3d aside.emp .prof .prof-out:hover{box-shadow:0 5px 0 #991b1b,0 9px 14px -5px rgba(239,68,68,.8),inset 0 1px 0 rgba(255,255,255,.55)}
 html.fit188 .app.emp3d aside.emp .prof .prof-out:active{box-shadow:0 1px 0 #991b1b,0 2px 4px -2px rgba(239,68,68,.6)}
-/* Update198: bottom dock, top to bottom: 3D avatar -> employee name -> small Logout button (centred, same on every Employee page) */
 html.fit188 .app.emp3d aside.emp>.prof{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 2px}
 html.fit188 .app.emp3d aside.emp>.prof .prof-row{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;flex:none}
 html.fit188 .app.emp3d aside.emp>.prof .prof-info{width:100%;min-width:0;text-align:center}
@@ -3013,8 +2842,6 @@ html.fit188 .app.emp3d main>p.flash{margin:0 0 8px;padding:6px 12px}
 @media print{html.fit188,html.fit188 body{height:auto!important;overflow:visible!important}
 html.fit188 .app.emp3d,html.fit188 .app.emp3d main,html.fit188 .app.emp3d .mbody{height:auto!important;overflow:visible!important}
 .sbin,.fitin{zoom:1!important;width:auto!important;height:auto!important}}
-/* Update197: Employee-page text / table styling matches the reference screenshot
-   (Poppins, 12px UPPERCASE grey headers, 13.5px body text, 9px/12px cell padding, light row dividers, wrapping names) */
 .app.emp3d table{border-radius:14px}
 .app.emp3d table th,.app.emp3d table td{font-size:13.5px!important;line-height:1.35!important;padding:9px 12px!important;vertical-align:middle;border-bottom:1px solid #e6eaf3;text-align:left}
 .app.emp3d table th{font-size:12px!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.5px;color:#64748b;background:#f1f4fb;white-space:nowrap}
@@ -3026,8 +2853,6 @@ html.fit188 .app.emp3d,html.fit188 .app.emp3d main,html.fit188 .app.emp3d .mbody
 .app.emp3d table tr:last-child td{border-bottom:0}
 .app.emp3d .mut{font-size:12.5px}
 .app.emp3d input,.app.emp3d select,.app.emp3d textarea{font-size:13.5px}
-/* Update199: Admin + Employee LOGIN pages - after the mouse has been idle the colour theme changes by itself
-   with a 3D card flip (edge-on swap) and a soft cross-fade of the background + glow. */
 .win .wbody{position:relative;isolation:isolate}
 .ltbg{position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
 .win{transition:transform .2s ease-out,box-shadow 1.1s ease}
@@ -3037,18 +2862,12 @@ html.fit188 .app.emp3d,html.fit188 .app.emp3d main,html.fit188 .app.emp3d .mbody
 .win.lt-out{animation:ltOut .48s cubic-bezier(.55,.05,.75,.4) forwards}
 .win.lt-in{animation:ltIn .78s cubic-bezier(.2,.8,.3,1) both}
 @media(prefers-reduced-motion:reduce){.win.lt-out,.win.lt-in{animation:none}}
-/* Update200: EMPLOYEE login only - idle theme change = circular colour wipe that grows from the last mouse position,
-   the window lifts forward in 3D (depth pop) and the 3D scene objects shift colour with it. */
 @keyframes ltWipe{from{clip-path:circle(0% at var(--cx,50%) var(--cy,55%))}to{clip-path:circle(150% at var(--cx,50%) var(--cy,55%))}}
 @keyframes ltPop{0%{transform:perspective(1300px) translateZ(0) rotateX(0) rotateY(0) scale(1)}30%{transform:perspective(1300px) translateZ(70px) rotateX(10deg) rotateY(-6deg) scale(1.025)}65%{transform:perspective(1300px) translateZ(20px) rotateX(-3deg) rotateY(3deg) scale(1.01)}100%{transform:perspective(1300px) translateZ(0) rotateX(0) rotateY(0) scale(1)}}
 .ltbg.wipe{animation:ltWipe 1.5s cubic-bezier(.65,0,.2,1) both}
 .win.employee.lt-pop{animation:ltPop 1.5s cubic-bezier(.3,.7,.2,1)}
 .win.employee .scene{transition:filter 1.5s ease}
 @media(prefers-reduced-motion:reduce){.ltbg.wipe{animation:none}.win.employee.lt-pop{animation:none}}
-/* ================= Update191: Employee panel - normal, comfortable size =================
-   Earlier compact passes (Update104/181/188/196) plus the fit-to-screen zoom made text and buttons too small.
-   This block restores balanced sizes (body 14px, buttons/inputs 14px, headings 17-22px) for Employee pages only.
-   Display only - no route, sheet, e-mail or tracking code changed. */
 @media(min-width:801px){
 body .app.emp3d{font-size:14px}
 body .app.emp3d aside.emp{width:232px;padding:14px 12px 10px}
@@ -3101,7 +2920,6 @@ html.fit188 .app.emp3d main>p.flash{padding:9px 14px}
 .app.emp3d table td small,.app.emp3d table th small{font-size:12px!important}
 body .app.emp3d .site-ftr,body .app.emp3d .pg-ftr,html.fit188 .app.emp3d .site-foot{font-size:12px}
 }
-/* Update203 */
 @supports (width:1cqw){
 .lg .win.admin .scene .dp{display:block;left:0;right:400px;top:auto;bottom:0;height:46%}
 .lg .win.admin .adp-3d{display:none}
@@ -3109,7 +2927,6 @@ body .app.emp3d .site-ftr,body .app.emp3d .pg-ftr,html.fit188 .app.emp3d .site-f
 }
 @media(max-width:800px){.lg .win.admin .scene .dp{display:none}}
 #fly3d .fo:nth-child(n+9){display:none}
-/* Update204: 3D login fields + sync strips */
 .lcard .field input{background:linear-gradient(180deg,#f1f5f9,#fff 60%);border:1px solid #cbd5e1;border-radius:12px;box-shadow:inset 0 2px 4px rgba(15,23,42,.14),0 1px 0 #fff,0 6px 14px -6px rgba(15,23,42,.35);transform:perspective(700px) translateZ(0);transition:transform .2s,box-shadow .2s,border-color .2s}
 .lcard .field input:hover{transform:perspective(700px) translateY(-1px) rotateX(1.5deg)}
 .lcard .field input:focus{outline:0;border-color:#6366f1;transform:perspective(700px) translateY(-2px) rotateX(3deg);box-shadow:inset 0 1px 3px rgba(15,23,42,.1),0 0 0 3px rgba(99,102,241,.25),0 14px 22px -10px rgba(79,70,229,.55)}
@@ -3134,9 +2951,7 @@ body .app.emp3d .site-ftr,body .app.emp3d .pg-ftr,html.fit188 .app.emp3d .site-f
 @media(max-width:560px){.s3d{height:92px}.s3d-n{width:48px}.s3d-lane{left:calc(7% + 60px);right:calc(7% + 60px)}}
 @media(prefers-reduced-motion:reduce){.s3d-lane i,.s3d-n.srv b::after{animation:none}}
 @media print{.s3d{display:none}}
-/* Update205: login-only server animation */
 .lg .win .scene .dp{display:none!important}
-/* Update206: login-only multi-stream server animation */
 .lgx{position:absolute;left:2%;right:2%;top:3%;height:132px;pointer-events:none;z-index:1;perspective:800px}
 .lgx .ep{position:absolute;left:0;top:14px;width:70px;text-align:center}
 .lgx .mon{height:48px;border-radius:8px;background:linear-gradient(145deg,#38bdf8,#1d4ed8);box-shadow:0 0 18px rgba(56,189,248,.7),inset 0 0 0 2px rgba(255,255,255,.4);transform:rotateY(22deg) rotateX(6deg)}
@@ -3170,30 +2985,23 @@ body .app.emp3d .site-ftr,body .app.emp3d .pg-ftr,html.fit188 .app.emp3d .site-f
 @media(prefers-reduced-motion:reduce){.lgx .ln i,.lgx .ln b,.sv3 .f::before{animation:none}}
 </style>{% if theme_css %}<style id="uitheme">{{ theme_css|safe }}</style>{% endif %}
 {% if session.role=='employee' and EMP_REDESIGN %}<style id="emp221">
-/* ================= Update221: Employee panel - new look (display only) =================
-   Change the colours / roundness in the 8 variables below. To switch the whole new look OFF set
-   EMP_REDESIGN = False near the top of this file (no other code is touched). */
 html body .app.emp3d{
- --e-pri:#6d5dfc; --e-pri2:#9b8cff; --e-ink:#1b2250; --e-line:#e3e8fb;
- --e-side1:#121839; --e-side2:#242b6b; --e-rad:18px; --e-shadow:0 14px 30px -18px #2f349a66}
+--e-pri:#6d5dfc; --e-pri2:#9b8cff; --e-ink:#1b2250; --e-line:#e3e8fb;
+--e-side1:#121839; --e-side2:#242b6b; --e-rad:18px; --e-shadow:0 14px 30px -18px #2f349a66}
 html body:has(.app.emp3d){background:linear-gradient(160deg,#f4f6ff 0%,#eef1ff 55%,#f8f4ff 100%)}
-/* ---- left panel ---- */
 html body .app.emp3d aside.emp{background:linear-gradient(185deg,var(--e-side1),var(--e-side2));border-right:1px solid #ffffff14;box-shadow:8px 0 32px -14px #1b1f6a88}
 html body .app.emp3d aside.emp .panel-ttl{font-weight:700;letter-spacing:.4px;color:#fff;border-bottom:1px solid #ffffff1c;margin-bottom:6px}
 html body .app.emp3d aside.emp a{border-radius:12px;font-weight:500;color:#d5dbf7;border:1px solid transparent}
 html body .app.emp3d aside.emp a:hover{background:#ffffff14;transform:translateX(3px)}
 html body .app.emp3d aside.emp a.on{background:linear-gradient(120deg,var(--e-pri),var(--e-pri2));color:#fff;box-shadow:0 10px 20px -10px var(--e-pri),inset 0 1px 0 #ffffff55}
 html body .app.emp3d aside.emp .cal{background:#ffffff0f;border:1px solid #ffffff1a;border-radius:14px}
-/* ---- greeting banner ---- */
 html body .app.emp3d .hero .welcome{border-radius:22px;border:1px solid #ffffffb0;box-shadow:0 18px 38px -22px #4a45c9aa}
-/* ---- KPI cards ---- */
 html body .app.emp3d .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
 html body .app.emp3d .kpi{position:relative;overflow:hidden;background:#ffffffee;border:1px solid var(--e-line);border-radius:16px;padding:12px 16px 12px 20px;box-shadow:var(--e-shadow);transition:transform .2s ease,box-shadow .2s ease}
 html body .app.emp3d .kpi:hover{transform:translateY(-3px);box-shadow:0 20px 34px -18px #2f349a88}
 html body .app.emp3d .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--e-pri),var(--e-pri2))}
 html body .app.emp3d .kpi span{display:block;text-transform:uppercase;letter-spacing:.9px;font-size:11px;font-weight:600;color:#6b7390}
 html body .app.emp3d .kpi b{display:block;font-size:26px;line-height:1.2;font-weight:700;color:var(--e-ink)}
-/* ---- cards / form ---- */
 html body .app.emp3d .card{background:#ffffffee;border-radius:var(--e-rad);box-shadow:var(--e-shadow)}
 html body .app.emp3d .card:hover{transform:none;box-shadow:0 18px 34px -20px #2f349a88}
 html body .app.emp3d .card h2{color:var(--e-ink);font-weight:700;letter-spacing:.1px}
@@ -3204,7 +3012,6 @@ html body .app.emp3d input[readonly]{background:#eef1fb}
 html body .app.emp3d .primary,html body .app.emp3d .btnl{background:linear-gradient(120deg,var(--e-pri),var(--e-pri2));border-radius:10px;font-weight:600;box-shadow:0 10px 18px -10px var(--e-pri)}
 html body .app.emp3d .primary:hover,html body .app.emp3d .btnl:hover{background:linear-gradient(120deg,#5a49f0,#8575ff)}
 html body .app.emp3d button{border-radius:10px}
-/* ---- tables ---- */
 html body .app.emp3d table{border-collapse:separate;border-spacing:0;border:1px solid var(--e-line);border-radius:14px;overflow:hidden;background:#fff}
 html body .app.emp3d table th{background:linear-gradient(180deg,#f3f5ff,#eaeefc)!important;color:#5b6490!important}
 html body .app.emp3d table td{border-bottom:1px solid #eef1fb}
@@ -3372,7 +3179,6 @@ function poll(){fetch('/admin/notify/poll?since='+since+'&first='+first,{credent
 poll();setInterval(poll,15000)})();
 </script>{% endif %}
 {% if not bare %}<style>
-/* Update186: compact cartoon 3D message boxes (Employee + Admin + login) - success / error / notice / info / working / confirm */
 .cmroot{font-family:"Comic Sans MS","Chalkboard SE","Marker Felt","Trebuchet MS",sans-serif}
 #cmwrap{position:fixed;inset:0;z-index:100000;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:14px 14px 0;perspective:900px;perspective-origin:100% 0}
 #cmask{position:fixed;inset:0;z-index:100002;display:flex;align-items:flex-start;justify-content:flex-end;padding:14px;background:rgba(15,23,42,.1);perspective:900px;perspective-origin:100% 0;animation:cmFadeIn .2s both}
@@ -3562,7 +3368,7 @@ if(!window.isSecureContext){post('support','insecure',Date.now(),0);return}
 if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'idle-detection'}).then(function(p){p.state==='granted'?begin():ask()}).catch(ask)}else ask()})();</script>{% endif %}
 {% if session.role=='employee' and request.path!='/employee/welcome' %}<style>
 #gcb{position:fixed;right:20px;bottom:20px;z-index:98;width:62px;height:62px;border-radius:50%;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
- background:radial-gradient(circle at 32% 26%,#5fe0c8 0%,#1f9fd8 46%,#4a3fd0 100%);box-shadow:0 10px 22px #2b3fa866,0 2px 0 #ffffff66 inset,0 -4px 8px #1b1f7a55 inset;transition:transform .15s ease}
+background:radial-gradient(circle at 32% 26%,#5fe0c8 0%,#1f9fd8 46%,#4a3fd0 100%);box-shadow:0 10px 22px #2b3fa866,0 2px 0 #ffffff66 inset,0 -4px 8px #1b1f7a55 inset;transition:transform .15s ease}
 #gcb:hover{transform:scale(1.08)}#gcb:focus-visible{outline:3px solid #9bb4ff;outline-offset:3px}
 #gcn{display:none;position:absolute;top:-3px;right:-3px;background:#ff3b30;color:#fff;border:2px solid #fff;border-radius:11px;font:700 11px/1 system-ui,sans-serif;padding:3px 6px;min-width:10px;text-align:center}
 #gcp{position:fixed;right:20px;bottom:96px;z-index:99;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 120px));background:#fff;border:1px solid #d8dbe6;border-radius:16px;box-shadow:0 20px 50px #0003;display:flex;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -3800,9 +3606,6 @@ setInterval(function(){location.reload()},120000);
 {% if welcome_html %}{{welcome_html|safe}}{% endif %}
 </body></html>"""
 
-# ---------------------------------------------------------------- Update295: RESPONSIVE layout (phones / tablets / desktop)
-# One stylesheet + one small script appended LAST in <head> / before </body> of BASE, so it applies to every Admin, Employee and login page.
-# Layout only: no route, sheet, e-mail, calculation or feature is changed.
 RESP_CSS = r"""
 /* Update295: responsive layer */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -3941,8 +3744,6 @@ BASE = BASE.replace('<meta name="viewport" content="width=device-width,initial-s
 BASE = BASE.replace('{% endif %}</head><body>', '{% endif %}<style id="resp295">' + RESP_CSS + '</style></head><body>', 1)
 BASE = BASE[:BASE.rfind('</body></html>')] + RESP_JS + '</body></html>'
 
-# ---------------------------------------------------------------- Update209: Theme & Layout (Admin controls the look of every login page and panel)
-# Colours: pri/pri2 = accent pair, s1-s3 = sidebar / top bar gradient, t1/t2/base = page background, l1-l3 = login background.
 THEMES = [
     dict(id="nova",      name="Nova 2027",    note="New 2027 look (default)", pri="#6d5efc", pri2="#16b8e6", s1="#0a0f24", s2="#131b42", s3="#222f6e", t1="#e7e4ff", t2="#d4f2fb", base="#f5f6fc", l1="#080b1c", l2="#17206b", l3="#6d5efc"),
     dict(id="indigo",    name="Indigo Night", note="Current look", pri="#6366f1", pri2="#8b5cf6", s1="#0f1535", s2="#1a2050", s3="#2a2a73", t1="#e6e3ff", t2="#dff3ff", base="#f5f7fc", l1="#0b1230", l2="#182a6b", l3="#4f46e5"),
@@ -3960,7 +3761,7 @@ from functools import lru_cache
 @lru_cache(maxsize=32)
 def _theme_css_for(tid, panel_b, login_b):
     t = next((x for x in THEMES if x["id"] == tid), THEMES[0]); P, P2 = t["pri"], t["pri2"]; css = []
-    if t["id"] != "indigo":          # Indigo Night IS the existing design - no colour override needed
+    if t["id"] != "indigo":
         css.append(
             f'.app{{--pri:{P};--pri2:{P2};background:radial-gradient(900px 420px at 92% -8%,{t["t1"]} 0,transparent 62%),radial-gradient(700px 380px at -6% 105%,{t["t2"]} 0,transparent 60%),{t["base"]}}}'
             f'body .app aside{{background:linear-gradient(185deg,{t["s1"]} 0%,{t["s2"]} 55%,{t["s3"]} 100%)}}'
@@ -3973,7 +3774,7 @@ def _theme_css_for(tid, panel_b, login_b):
             f'body .win.admin .wbar{{background:linear-gradient(180deg,{t["s2"]},{t["s1"]});border-bottom-color:{t["s3"]}}}'
             f'body .win.admin .lcard button{{background:linear-gradient(135deg,{P},{P2})!important;box-shadow:0 5px 0 {t["s3"]},0 12px 18px -6px {P}88}}'
             f'body .win.admin .lcard input:focus{{outline-color:{P}88;border-color:{P}}}')
-    if panel_b:       # Layout B: the menu becomes a top bar (wide screens only - phones already use a horizontal menu)
+    if panel_b:
         css.append(
             '@media(min-width:801px){body .app{flex-direction:column}'
             f'body .app aside{{width:auto;height:auto;position:sticky;top:0;z-index:30;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 18px;overflow:visible;box-shadow:0 10px 30px -12px #0f172a66}}'
@@ -3983,7 +3784,7 @@ def _theme_css_for(tid, panel_b, login_b):
             f'body .app aside .ng .kids{{position:absolute;top:100%;left:0;min-width:210px;z-index:40;background:{t["s2"]};border-radius:12px;padding:6px;box-shadow:0 20px 40px -12px #000a}}'
             f'body .app aside details.cal[open]{{position:fixed;right:18px;top:60px;width:270px;z-index:50;background:{t["s2"]};padding:10px;border-radius:14px;max-height:80vh;overflow:auto;box-shadow:0 24px 50px -12px #000a}}'
             'body .app main{padding:24px 28px}}')
-    if login_b:       # Layout B: one centered card, no side scene
+    if login_b:
         css.append(
             'body .win.admin{width:min(480px,100%)}body .win.admin .wbar{display:none}'
             'body .win.admin .wbody{justify-content:center;border-radius:16px;min-height:0;padding:34px 20px}'
@@ -4141,9 +3942,80 @@ def _nova_on():
     try: return (_setting("ui_2027") or "1") != "0"
     except Exception: return True
 
+EMP_STUDIO_CSS = r'''
+/* ===== Update338: EMPLOYEE STUDIO - a completely new Employee-page design: "Coastal Sunrise" (deep ocean-teal + coral + mango on warm sand), Sora headings / Outfit text. CSS only (every Employee page; the Admin pages are not touched). ===== */
+body .app.emp3d{--ink:#0d2b2b;--mut:#5f7a78;--line:#f0dfcb;--pri:#0e7c7b;--pri2:#17a398;--cor:#ff5e5b;--man:#ffb627;--ocean:#0b3d3d;--sand:#fff7ec;--n-r:22px;
+ background:radial-gradient(900px 520px at 100% -8%,#ffd9c299,transparent 62%),radial-gradient(800px 520px at -6% 108%,#b8efe566,transparent 62%),linear-gradient(180deg,#fffaf2,#fff3e4)!important;color:var(--ink);font-family:"Outfit","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+body .app.emp3d h1,body .app.emp3d h2,body .app.emp3d h3,body .app.emp3d .kpi b,body .app.emp3d .panel-ttl{font-family:"Sora","Outfit",system-ui,sans-serif}
+body .app.emp3d h2{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ocean)}
+body .app.emp3d h2:before{content:"";display:inline-block;width:8px;height:18px;margin-right:9px;vertical-align:-3px;border-radius:4px;background:linear-gradient(180deg,var(--cor),var(--man))}
+/* navigation */
+body .app.emp3d aside.emp{background:linear-gradient(105deg,#082f2f,#0b4a49 55%,#0e6362)!important;border-bottom:3px solid var(--man);box-shadow:0 16px 34px -18px #062222;border-radius:0 0 26px 26px}
+body .app.emp3d aside.emp a{color:#d8f3ef;font-family:"Outfit",sans-serif;font-weight:600;border-radius:999px;padding:8px 16px}
+body .app.emp3d aside.emp a:hover{background:#ffffff1f;color:#fff}
+body .app.emp3d aside.emp a.on{background:linear-gradient(135deg,var(--cor),#ff8a4c)!important;color:#fff;box-shadow:0 10px 18px -8px #ff5e5b}
+body .app.emp3d aside.emp .panel-ttl{color:#ffe7b3;font-weight:800;letter-spacing:.02em}
+/* welcome hero */
+body .app.emp3d .welcome.g3d,body .app.emp3d .welcome{background:linear-gradient(118deg,#0b3d3d 0%,#0e7c7b 58%,#17a398 100%)!important;color:#fff;border:0;border-radius:28px;box-shadow:0 30px 50px -28px #0b3d3d,inset 0 1px 0 #ffffff33}
+body .app.emp3d .welcome .wt,body .app.emp3d .welcome .wt *{font-family:"Sora",sans-serif;font-weight:800;letter-spacing:-.03em;font-size:clamp(22px,3.4vw,32px);color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:0 2px 14px #0b3d3d99}
+body .app.emp3d .welcome .wsub,body .app.emp3d .welcome .wsub .mut{color:#d5f2ee!important;font-size:13px;letter-spacing:.01em}
+body .app.emp3d .welcome .seg{display:inline-block;padding:3px 11px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff33;font-weight:500}
+body .app.emp3d .welcome .dot{display:none}
+body .app.emp3d .welcome .g3-grid{opacity:.35}
+/* KPI tiles */
+body .app.emp3d .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+body .app.emp3d .kpi{position:relative;overflow:hidden;border:0;border-radius:var(--n-r);background:#fff;box-shadow:0 1px 0 #fff inset,0 18px 34px -22px #0b3d3d99,0 0 0 1px #f4e6d3;padding:18px 20px 16px 24px}
+body .app.emp3d .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;height:auto;background:linear-gradient(180deg,var(--pri2),var(--pri))}
+body .app.emp3d .kpi:nth-child(2):before{background:linear-gradient(180deg,var(--cor),#ff8a4c)}
+body .app.emp3d .kpi:nth-child(3):before{background:linear-gradient(180deg,var(--man),#ffd166)}
+body .app.emp3d .kpi:nth-child(4):before{background:linear-gradient(180deg,#5b8def,#7aa7ff)}
+body .app.emp3d .kpi span{font-family:"Outfit",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+body .app.emp3d .kpi b{font-size:36px;font-weight:800;letter-spacing:-.04em;color:var(--ocean);font-variant-numeric:tabular-nums}
+body .app.emp3d .bar{height:9px;border-radius:99px;background:#f3e8d8}
+body .app.emp3d .bar u{border-radius:99px;background:linear-gradient(90deg,var(--pri2),var(--man))}
+body .app.emp3d .bar.r u{background:linear-gradient(90deg,var(--cor),#ff8a4c)}body .app.emp3d .bar.a u{background:linear-gradient(90deg,var(--man),#ffd166)}
+/* month strip */
+body .app.emp3d .msum{background:#fff;border:1px solid #f1dfc7;color:var(--ink);border-radius:16px;padding:7px 16px;box-shadow:0 10px 20px -16px #0b3d3d88;font-size:12.5px}
+body .app.emp3d .msum .mt{color:var(--pri);font-family:"Sora",sans-serif}body .app.emp3d .msum .ms{background:#ecd9be}
+body .app.emp3d .msum .mp{background:linear-gradient(135deg,var(--pri),var(--pri2))}
+/* cards + the daily entry form */
+body .app.emp3d .card{background:#fff!important;border:1px solid #f1e2cd;border-radius:var(--n-r);box-shadow:0 24px 40px -30px #0b3d3d99;padding:22px 24px;position:relative}
+body .app.emp3d .card:hover{transform:none;box-shadow:0 28px 46px -30px #0b3d3dbb}
+body .app.emp3d #entryCard{overflow:hidden;border-top:0;padding-top:26px}
+body .app.emp3d #entryCard:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pri),var(--pri2),var(--man),var(--cor))}
+body .app.emp3d .card h2,body .app.emp3d .card h3{margin-top:0}
+body .app.emp3d label{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#4b6b69}
+body .app.emp3d input,body .app.emp3d select,body .app.emp3d textarea{font-family:"Outfit",sans-serif;font-size:15px;border:1.5px solid #ecd9bd;background:#fffaf3;border-radius:14px;padding:11px 14px;color:var(--ink)}
+body .app.emp3d input:hover,body .app.emp3d select:hover,body .app.emp3d textarea:hover{border-color:#e0c49b}
+body .app.emp3d input:focus,body .app.emp3d select:focus,body .app.emp3d textarea:focus{outline:0;border-color:var(--pri);background:#fff;box-shadow:0 0 0 4px #0e7c7b26}
+body .app.emp3d input[readonly],body .app.emp3d input:disabled{background:#eef6f4;border-color:#d3e7e2;color:#355b58}
+body .app.emp3d .primary,body .app.emp3d .btnl.primary,body .app.emp3d button.primary{background:linear-gradient(135deg,var(--cor),#ff8a4c 60%,var(--man))!important;color:#fff;border:0;border-radius:999px;font-family:"Sora",sans-serif;font-weight:700;letter-spacing:.01em;padding:11px 26px;box-shadow:0 16px 26px -14px #ff5e5b,inset 0 1px 0 #ffffff66}
+body .app.emp3d .primary:hover{filter:saturate(1.1) brightness(1.04);transform:translateY(-2px);box-shadow:0 20px 30px -14px #ff5e5b}
+body .app.emp3d .btnl,body .app.emp3d button.back,body .app.emp3d .back{background:#fff;color:var(--pri);border:1.5px solid #b6dcd7;border-radius:999px;font-weight:600;padding:9px 20px;box-shadow:none}
+body .app.emp3d .btnl:hover,body .app.emp3d .back:hover{background:#e9f7f4;border-color:var(--pri)}
+body .app.emp3d .sm{border-radius:999px;font-size:12.5px;padding:7px 14px;font-weight:600}
+body .app.emp3d .totals{background:linear-gradient(90deg,#e6f6f3,#fff3dd);border:1px solid #d6ece7;border-radius:16px;color:#2a4f4c}
+body .app.emp3d .warn{background:#fff1e8;border:1px solid #ffd2b8;border-left:6px solid var(--cor);border-radius:16px;color:#7a3417}
+body .app.emp3d .flash{background:#e9f7f4;border:1px solid #bfe3dd;border-left:6px solid var(--pri);border-radius:16px;color:#0b4a49}
+body .app.emp3d .flash.err{background:#fff1ee;border-color:#ffc9bf;border-left-color:var(--cor);color:#8a2a1a}
+/* tables + tags */
+body .app.emp3d table{border:1px solid #f1e2cd;border-radius:18px;overflow:hidden;box-shadow:0 18px 32px -26px #0b3d3d99;background:#fff}
+body .app.emp3d th{background:linear-gradient(180deg,#0e6362,#0b4a49);color:#e6fbf7;font-family:"Outfit",sans-serif;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;border:0}
+body .app.emp3d td{border-bottom:1px solid #f6ead8}
+body .app.emp3d tbody tr:nth-child(even){background:#fffaf2}body .app.emp3d tbody tr:hover{background:#e9f7f4!important}
+body .app.emp3d .pill{border-radius:999px;font-weight:700}
+body .app.emp3d .tabs{background:#f6ead8;border-radius:999px}body .app.emp3d .tabs a.on{background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 8px 16px -8px var(--pri)}
+body .app.emp3d ::selection{background:#ffb62755}
+@media(max-width:800px){body .app.emp3d .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body .app.emp3d .kpi{padding:14px 14px 12px 18px}body .app.emp3d .kpi b{font-size:28px}body .app.emp3d .welcome.g3d,body .app.emp3d .welcome{border-radius:22px}body .app.emp3d aside.emp{border-radius:0 0 18px 18px}body .app.emp3d .card{padding:16px 14px;border-radius:18px}body .app.emp3d .primary{padding:10px 22px}}
+@media(prefers-color-scheme:dark){body .app.emp3d .msum{background:#fff;color:var(--ink);border-color:#f1dfc7}}
+'''
+def _emp_studio_on():
+    try: return (_setting("emp_studio") or "1") != "0" and session.get("role") == "employee"
+    except Exception: return False
+
 def _theme_css():
     try:
-        tid, pl, ll = theme_choice(); return _theme_css_for(tid, False, ll == "1") + (re.sub(r"\s*\n\s*", "", NOVA27_CSS) if _nova_on() else "") + _design_css_now() + (_topbar_css_now() if pl == "1" else _TB_HIDE)
+        tid, pl, ll = theme_choice(); return _theme_css_for(tid, False, ll == "1") + (re.sub(r"\s*\n\s*", "", NOVA27_CSS) if _nova_on() else "") + (re.sub(r"\s*\n\s*", "", EMP_STUDIO_CSS) if _emp_studio_on() else "") + _design_css_now() + (_topbar_css_now() if pl == "1" else _TB_HIDE)
     except Exception as ex:
         print("theme css error:", repr(ex)); return ""
 
@@ -4177,6 +4049,7 @@ THEME_PAGE = """<style>
 </style>
 <div class="head"><div><h1>Theme &amp; Layout</h1><p class="mut">Manage how the <b>Admin</b> and <b>Employee</b> panels look. Each panel has its own theme and layout. Pick options and check the preview first - nothing changes until you press Apply. <a href="/admin/designs">Design Studio</a> (3D designs) is separate and keeps working on top of these choices.</p></div></div>
 <form method="post" action="/admin/theme/2027" class="tp-box" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0 0 4px">Nova 2027 look</h2><p class="tp-note" style="margin:0">The 2027 design (new fonts, colours, cards, tables, buttons and the animated Admin + Employee login pages) is <b>{{ 'ON' if nova_on else 'OFF' }}</b>. Turning it off restores the previous look; no data or feature changes either way.</p></div><button class="{{ 'btnl' if not nova_on else 'primary' }}" type="submit" name="to" value="{{ '0' if nova_on else '1' }}">{{ 'Switch to previous look' if nova_on else 'Switch on Nova 2027' }}</button></form>
+<form method="post" action="/admin/theme/emp-studio" class="tp-box" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0 0 4px">Employee Studio design</h2><p class="tp-note" style="margin:0">The new Employee-page design (Coastal Sunrise colours, Sora / Outfit fonts, new header, tiles, forms and tables) is <b>{{ 'ON' if emp_on else 'OFF' }}</b>. It only changes how Employee pages look; the Admin pages, data and features are not affected.</p></div><button class="{{ 'btnl' if not emp_on else 'primary' }}" type="submit" name="to" value="{{ '0' if emp_on else '1' }}">{{ 'Switch to previous Employee look' if emp_on else 'Switch on Employee Studio' }}</button></form>
 <div class="tp-two">
 <form method="post" class="tp-box" id="tpf-e">
 <h2 style="margin-top:0">Employee Panel</h2>
@@ -4246,7 +4119,19 @@ def admin_theme():
         print("theme page read error:", repr(ex)); a_t, a_pl, ll, e_raw, e_pl = "indigo", "1", "0", "", "1"
     cur = dict(a_theme=a_t, a_layout=("side" if a_pl == "0" else "top"), e_theme=e_raw, e_layout=("side" if e_pl == "0" else "top"), login=ll,
                a_pal=next((x for x in THEMES if x["id"] == a_t), THEMES[0]))
-    return page(THEME_PAGE, title="Theme & Layout", themes=THEMES, layouts=PANEL_LAYOUTS, logins=LOGIN_LAYOUTS, cur=cur, nova_on=_nova_on())
+    return page(THEME_PAGE, title="Theme & Layout", themes=THEMES, layouts=PANEL_LAYOUTS, logins=LOGIN_LAYOUTS, cur=cur, nova_on=_nova_on(), emp_on=((_setting("emp_studio") or "1") != "0"))
+
+@app.route("/admin/theme/emp-studio", methods=["POST"])
+@need("admin")
+def admin_theme_emp_studio():
+    """Update338: switch the Employee Studio design on / off (look only)."""
+    on = request.form.get("to", "1") != "0"
+    try:
+        _set_setting("emp_studio", "1" if on else "0")
+        flash("Employee Studio design is ON for every Employee page." if on else "Previous Employee look restored.")
+    except Exception as ex:
+        print("employee studio switch error:", repr(ex)); flash("Could not save. Please try again.", "error")
+    return redirect("/admin/theme")
 
 @app.route("/admin/theme/2027", methods=["POST"])
 @need("admin")
@@ -4260,9 +4145,6 @@ def admin_theme_2027():
         print("2027 switch error:", repr(ex)); flash("Could not save. Please try again.", "error")
     return redirect("/admin/theme")
 
-# ---------------------------------------------------------------- Update274: Design Studio - a DIFFERENT design for the Admin pages and for the Employee pages (CSS only; routes, data, forms and scripts untouched).
-# Admin > /admin/designs: pick a design per panel, compare Admin | Employee side by side (live mock-ups), try it on the real Admin pages (only for the Admin's own session), then Apply.
-# Settings keys ui_admin_design / ui_emp_design ("classic" = the current look, nothing added). Works on top of Theme & Layout (/admin/theme); the top-bar layout choice is respected.
 DESIGNS = {
     "admin": [
         dict(id="classic", name="Classic", note="Current look", k="classic", a1="#6366f1", a2="#8b5cf6", s1="#0f1535", s2="#1a2050", s3="#2a2a73", edge="#3730a3", bg1="#e6e3ff", bg2="#dff3ff", base="#f5f7fc"),
@@ -4347,7 +4229,7 @@ def _design_css_for(role, did, panel_b):
     d = _design_of(role, did)
     if not d or d["k"] == "classic": return ""
     css = DZ_COMMON + DZ_EXTRA.get(d["k"], "") + DZ_TAIL
-    if panel_b:      # top-bar layout keeps its own geometry (Update278: accent edge / shadow along the bottom of the bar)
+    if panel_b:
         css = css.replace("margin:12px 0 12px 12px;height:calc(100vh - 24px);top:12px;", "")
         for o_, n_ in (("@S@ aside{border-right:3px solid @A1@;border-radius:0;box-shadow:8px 0 26px -12px #0b1220aa}", "@S@ aside{border-bottom:3px solid @A1@;border-radius:0;box-shadow:0 8px 26px -12px #0b1220aa}"),
                        ("@S@ aside{border-radius:0 28px 28px 0;box-shadow:10px 0 34px -14px @S2@99}", "@S@ aside{border-radius:0 0 28px 28px;box-shadow:0 10px 34px -14px @S2@99}"),
@@ -4369,7 +4251,7 @@ def _design_css_now():
     try:
         role = session.get("role")
         if role not in ("admin", "employee"): return ""
-        did = (session.get("dz_try") or "") if role == "admin" else ""      # Admin-only "try it" preview (this browser session only)
+        did = (session.get("dz_try") or "") if role == "admin" else ""
         if not did: did = design_choice(role)
         return _design_css_for(role, did, theme_choice()[1] == "1")
     except Exception as ex:
@@ -4491,18 +4373,18 @@ def render_fast(src, **context):
 
 WELCOME_CSS = """<style id="wlc-css">
 .wlc{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;overflow:hidden;
- background:radial-gradient(ellipse at 50% 42%,rgba(79,70,229,.94),rgba(17,14,48,.98) 72%);animation:wlcIn .45s ease both,wlcOut .7s ease 3.6s forwards;perspective:800px}
+background:radial-gradient(ellipse at 50% 42%,rgba(79,70,229,.94),rgba(17,14,48,.98) 72%);animation:wlcIn .45s ease both,wlcOut .7s ease 3.6s forwards;perspective:800px}
 .wlc-glow{position:absolute;left:50%;top:46%;width:min(80vw,720px);aspect-ratio:2/1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
- background:radial-gradient(closest-side,rgba(103,232,249,.38),rgba(129,140,248,.22) 55%,transparent);animation:wlcPulse 2.6s ease-in-out infinite}
+background:radial-gradient(closest-side,rgba(103,232,249,.38),rgba(129,140,248,.22) 55%,transparent);animation:wlcPulse 2.6s ease-in-out infinite}
 .wlc-sweep{position:absolute;top:0;bottom:0;left:-40%;width:35%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.20),transparent);transform:skewX(-18deg);animation:wlcSweep 1.8s ease-in-out .9s 2 both}
 .wlc-t{position:relative;display:block;max-width:96vw}
 .wlc-l1{font-size:clamp(18px,3.2vw,34px);letter-spacing:.35em;text-transform:uppercase;margin-bottom:.35em}
 .wlc-l2{font-size:clamp(34px,8vw,92px);line-height:1.08}
 .wlc-t .w{display:inline-block;white-space:nowrap;margin:0 .12em}
 .wlc-t i{font-style:normal;display:inline-block;font-weight:800;opacity:0;transform-origin:50% 100%;
- background:linear-gradient(180deg,#fff 0%,#cffafe 40%,#a5b4fc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
- filter:drop-shadow(0 2px 0 #4338ca) drop-shadow(0 4px 0 #312e81) drop-shadow(0 0 14px rgba(103,232,249,.75)) drop-shadow(0 0 30px rgba(129,140,248,.6));
- animation:wlcLet .85s cubic-bezier(.2,.9,.25,1.2) both,wlcBob 3s ease-in-out infinite;animation-delay:calc(var(--i)*70ms + .35s),calc(var(--i)*90ms + 1.8s)}
+background:linear-gradient(180deg,#fff 0%,#cffafe 40%,#a5b4fc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+filter:drop-shadow(0 2px 0 #4338ca) drop-shadow(0 4px 0 #312e81) drop-shadow(0 0 14px rgba(103,232,249,.75)) drop-shadow(0 0 30px rgba(129,140,248,.6));
+animation:wlcLet .85s cubic-bezier(.2,.9,.25,1.2) both,wlcBob 3s ease-in-out infinite;animation-delay:calc(var(--i)*70ms + .35s),calc(var(--i)*90ms + 1.8s)}
 .wlc-l1 i{font-weight:600}
 @keyframes wlcIn{from{opacity:0}to{opacity:1}}
 @keyframes wlcOut{to{opacity:0;visibility:hidden}}
@@ -4513,13 +4395,10 @@ WELCOME_CSS = """<style id="wlc-css">
 @media(prefers-reduced-motion:reduce){.wlc{animation:wlcIn .2s ease both,wlcOut .4s ease 2s forwards}.wlc-glow,.wlc-sweep{animation:none}.wlc-t i{animation:none;opacity:1}}
 </style>"""
 
-# ---------------------------------------------------------------- Update281: Daily Inspirational Quote after every Employee login
-# One quote per day (language ta / en / tg picked at random for the day), shown in a full-screen 3D overlay after EVERY employee login (also repeated logins the same day).
-# The employee must press "Close & Continue"; nothing is written to the Productivity log, so the quote is never counted as productive time.
 QUOTE_LABEL = {"en": "English", "ta": "தமிழ்", "tg": "Thanglish"}
 _QUOTE_DONE = set()
-_QUOTE_PENDING = {}                                      # {attendance session id: {"n": login number, "t": time}} - quotes waiting for the Close click (server-side, so a stale cookie can never bring one back)
-_LOGIN_N, _LOGIN_N_LOCK = {}, threading.Lock()           # {employee id: logins so far} - seeded once from the Attendance sheet
+_QUOTE_PENDING = {}
+_LOGIN_N, _LOGIN_N_LOCK = {}, threading.Lock()
 
 def _login_number(eid):
     """This employee's login count including the login happening now (counted from the Attendance sheet once, then kept in memory)."""
@@ -4542,7 +4421,7 @@ QUOTE_CSS = r"""<style id="dq-css">
 .dq,.dq *{box-sizing:border-box}
 .dq:not(.dq-on){display:none!important}
 .dq{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden;font-family:"Noto Sans Tamil","Nirmala UI","Latha","Tamil Sangam MN",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;perspective:1100px;
- background:radial-gradient(900px 520px at 15% 10%,#7c3aed44,transparent 60%),radial-gradient(800px 500px at 88% 90%,#ec489933,transparent 60%),radial-gradient(700px 420px at 80% 8%,#06b6d444,transparent 60%),linear-gradient(135deg,#1e1b4b73,#312e8159 45%,#4c1d9573);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);background-size:140% 140%;animation:dqIn .5s ease both,dqBg 16s ease-in-out infinite alternate}
+background:radial-gradient(900px 520px at 15% 10%,#7c3aed44,transparent 60%),radial-gradient(800px 500px at 88% 90%,#ec489933,transparent 60%),radial-gradient(700px 420px at 80% 8%,#06b6d444,transparent 60%),linear-gradient(135deg,#1e1b4b73,#312e8159 45%,#4c1d9573);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);background-size:140% 140%;animation:dqIn .5s ease both,dqBg 16s ease-in-out infinite alternate}
 .dq.out{animation:dqOut .35s ease forwards}
 @keyframes dqIn{from{opacity:0}to{opacity:1}}@keyframes dqOut{to{opacity:0;visibility:hidden}}@keyframes dqBg{from{background-position:0 0}to{background-position:100% 100%}}
 .dq-o{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff 0,var(--c) 38%,#0000 72%);opacity:.75;filter:blur(.3px);animation:dqFloat var(--d) ease-in-out infinite;animation-delay:var(--dl);left:var(--x);top:var(--y);width:var(--s);height:var(--s)}
@@ -4555,7 +4434,7 @@ QUOTE_CSS = r"""<style id="dq-css">
 .dq-sp{position:absolute;pointer-events:none;font-size:var(--s);left:var(--x);top:var(--y);color:#fde68a;text-shadow:0 0 12px #fde68a;animation:dqTw 3.2s ease-in-out infinite;animation-delay:var(--dl)}
 @keyframes dqTw{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
 .dq-card{--rx:0deg;--ry:0deg;--ang:0deg;position:relative;width:min(760px,94vw);max-height:92vh;overflow:auto;border-radius:28px;padding:30px clamp(18px,4vw,46px) 26px;text-align:center;background:linear-gradient(150deg,#ffffff26,#ffffff0d);
- -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 40px 80px -24px #000a,0 0 0 1px #ffffff40,inset 0 1px 0 #ffffff66;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s ease-out;animation:dqPop .8s cubic-bezier(.2,.9,.25,1.1) both .1s}
+-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 40px 80px -24px #000a,0 0 0 1px #ffffff40,inset 0 1px 0 #ffffff66;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .15s ease-out;animation:dqPop .8s cubic-bezier(.2,.9,.25,1.1) both .1s}
 @keyframes dqPop{from{opacity:0;transform:translateY(60px) rotateX(28deg) scale(.86)}to{opacity:1;transform:rotateX(var(--rx)) rotateY(var(--ry))}}
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 .dq-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang),#22d3ee,#a78bfa,#f472b6,#fbbf24,#22d3ee);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dqSpinB 6s linear infinite;pointer-events:none}
@@ -4636,7 +4515,7 @@ def employee_quote_data():
     """Update290: English quote at once; Thanglish from the sheet / cache, else (?tg=1) converted online - separate request, never part of login or page load."""
     resp = None
     try:
-        if not session.get("dq_id") or session["dq_id"] in _QUOTE_DONE: resp = jsonify(text="", tg="")      # nothing pending for this login
+        if not session.get("dq_id") or session["dq_id"] in _QUOTE_DONE: resp = jsonify(text="", tg="")
         else:
             q = quote_for_employee(session.get("emp_id"))
             if not q: resp = jsonify(text="", tg="")
@@ -4656,13 +4535,9 @@ def employee_quote_close():
     d_ = session.pop("dq_id", None); session.pop("dq_n", None)
     if d_:
         if len(_QUOTE_DONE) > 5000: _QUOTE_DONE.clear()
-        _QUOTE_DONE.add(d_)      # display only: nothing is saved to the Productivity log or the working-time hours
+        _QUOTE_DONE.add(d_)
     return jsonify(ok=True)
 
-# ---------------------------------------------------------------- Update285: the "Quotes" worksheet of the Google Sheet is the ONLY source of employee quotes
-# Columns are found by their header (any order): a header containing "quote" (else Text / Message / Thought, else the first column) = the quote; "Language"; "Author"; "Status" / "Active" (No / Inactive / Deleted / Hidden hides a row).
-# Rows are read live (never older than QL_TTL seconds, and freshly at every employee login), so adding / editing / deleting a row in the sheet reaches every employee at once.
-# Each employee gets a different row every day: row number = (today's day number + the employee's fixed position) % number of quotes. No quotes in the sheet = no quote screen (nothing is invented).
 QL_TTL, QL_MAX, QL_LEN = 30.0, 2000, 250
 _QL, _QL_LOCK = dict(t=0.0, items=[], meta=dict(ok=False, err="not read yet", title="Quotes", cols={}, ncols=0)), threading.Lock()
 _QL_OFF = ("no", "n", "inactive", "disabled", "deleted", "hidden", "archived", "off", "false", "0", "stopped")
@@ -4691,11 +4566,11 @@ def _ql_find_ws(create=True):
     w = look()
     if w is None and create:
         with _QL_LOCK:
-            w = look()      # look again right before creating, so two requests never make two sheets
+            w = look()
             if w is None:
                 try: w = _with_retry(book().add_worksheet, title="Quotes", rows=1000, cols=max(8, len(QL_HEAD))); _with_retry(w.update, range_name="A1", values=[QL_HEAD]); print("Quotes worksheet created")
                 except Exception as ex:
-                    print("Quotes worksheet create:", repr(ex)); w = look()      # another worker created it at the same moment
+                    print("Quotes worksheet create:", repr(ex)); w = look()
     return w
 
 def _ql_cols(head):
@@ -4750,7 +4625,7 @@ def _ql_sheet_read(fresh=False):
         with _QL_LOCK:
             m = dict(_QL["meta"]); m["err"] = str(ex)[:200]
             if not _QL["items"]: m["ok"] = False
-            _QL["t"] = time.time() - QL_TTL + 3      # retry in a few seconds
+            _QL["t"] = time.time() - QL_TTL + 3
             _QL["meta"] = m
             return _QL["items"], m
 
@@ -4762,7 +4637,7 @@ def ql_sheet(fresh=False):
         if not fresh and _QL["meta"].get("ok") and time.time() - _QL["t"] < QL_TTL: return _QL["items"], _QL["meta"]
     with _QL_RD:
         with _QL_LOCK:
-            if not fresh and _QL["meta"].get("ok") and time.time() - _QL["t"] < QL_TTL: return _QL["items"], _QL["meta"]      # another thread just read it while this one waited
+            if not fresh and _QL["meta"].get("ok") and time.time() - _QL["t"] < QL_TTL: return _QL["items"], _QL["meta"]
         return _ql_sheet_read(True)
 
 def ql_prewarm():
@@ -4777,9 +4652,6 @@ def ql_employee_keys():
     except Exception as ex: print("quote employee list error:", repr(ex)); return _QL_KEYS["v"]
     _QL_KEYS.update(t=time.time(), v=v); return v
 
-# ---------------------------------------------------------------- Update290: English -> Thanglish (online translation + local Latin-letter conversion)
-# 1) English -> Tamil with an online service (Google Translate web endpoint, then MyMemory). 2) The Tamil text is written in Latin letters here (Thanglish).
-# Result is cached in memory and saved ONCE into an EMPTY Thanglish cell of the Quotes sheet (so every quote is converted only once). If the online services fail, the English quote still shows.
 _TG_CACHE, _TG_FAIL, _TG_LOCKS, _TG_GLOCK = {}, {}, {}, threading.Lock()
 _TA_RE = re.compile(r"[\u0B80-\u0BFF]")
 _TA_CONS = {"க": "k", "ங": "ng", "ச": "ch", "ஞ": "nj", "ட": "t", "ண": "n", "த": "th", "ந": "n", "ப": "p", "ம": "m", "ய": "y", "ர": "r", "ல": "l", "வ": "v", "ழ": "zh", "ள": "l", "ற": "r", "ன": "n", "ஜ": "j", "ஷ": "sh", "ஸ": "s", "ஹ": "h"}
@@ -4851,9 +4723,9 @@ def quote_thanglish(text, row=None):
     text = re.sub(r"\s+", " ", str(text or "")).strip()
     if not text: return ""
     if text in _TG_CACHE: return _TG_CACHE[text]
-    if time.time() - _TG_FAIL.get(text, 0) < 120: return ""      # a failed conversion is not retried for 2 minutes
+    if time.time() - _TG_FAIL.get(text, 0) < 120: return ""
     with _TG_GLOCK: lk = _TG_LOCKS.setdefault(text, threading.Lock())
-    with lk:      # many employees with the same quote -> one conversion, the others wait for it
+    with lk:
         if text in _TG_CACHE: return _TG_CACHE[text]
         ta = _ta_translate(text)
         tg = _tamil_to_thanglish(ta) if ta else ""
@@ -5027,7 +4899,7 @@ def page(body, title="Productivity Tracker", **ctx):
         items = [("/employee/team-logs", "Team Logs"), ("/employee/team-audit", "Audit Log"), ("/employee/people", "Employee Details"), ("/employee/profile", "Personal Details"), ("/employee/leave", "Leave & Permission")]
         if _rep_level(): items.insert(2, ("/employee/emp-report", "Employee Report")); items.insert(3, ("/employee/reports-log", "Reports Log"))
     elif session.get("role") == "employee":
-        try:      # Admin-controlled: the menu item exists only while Audit Log access is enabled for this employee
+        try:
             if audit_active(audit_access(session.get("emp_id", ""))): items.append(("/employee/audit", "Audit Log"))
         except Exception:
             pass
@@ -5043,7 +4915,7 @@ def page(body, title="Productivity Tracker", **ctx):
             if _rep_level(): items.append(("/employee/emp-report", "Employee Report")); items.append(("/employee/reports-log", "Reports Log"))
         except Exception as ex_:
             print("Employee Report menu check failed:", repr(ex_))
-        try:      # Admin-controlled: Mahizhchi appears only while it is published AND shared with this employee
+        try:
             if mz_active(session.get("emp_id", "")): items.append(("/employee/mahizhchi", MZ_TITLE))
         except Exception as e:
             print("Mahizhchi menu check failed (are the Mahizhchi sheets created? restart the app once):", e)
@@ -5051,7 +4923,7 @@ def page(body, title="Productivity Tracker", **ctx):
             if gm_allowed(session.get("emp_id", "")): items.append(("/employee/game", GM_TITLE))
         except Exception as e:
             print("Multiplayer Game menu check failed:", repr(e))
-    if session.get("role") == "employee" and not any(h == "/employee/team" for h, _l in items): items.append(("/employee/team", "Meet The Team"))      # Update326: never dropped by any menu rule
+    if session.get("role") == "employee" and not any(h == "/employee/team" for h, _l in items): items.append(("/employee/team", "Meet The Team"))
     nav = [(h, l, p == h or (h != "/employee" and p.startswith(h + "/")), []) for h, l in items]
     if session.get("role") == "admin":
         view = request.args.get("view", "")
@@ -5061,7 +4933,6 @@ def page(body, title="Productivity Tracker", **ctx):
                 ("/admin/mobile_access", "Mobile Access", p.startswith("/admin/mobile_access") or p.startswith("/admin/mobile-access"))]
         nav = [(h, l, on or any(k[2] for k in kids), kids) if h == "/admin/employee-info" else (h, l, on, [])
                for h, l, on, _k in nav]
-        # Every URL is unchanged - only the sidebar grouping changed. Overview, Processes and Employee Info stay as main menu items.
         LOG_KIDS = [("/admin/log", "Productivity Log"), ("/admin/leave-permission", "Leave & Permission Log"), ("/admin/celebrations-log", "Celebrations Log"),
                     ("/admin/audit", "Audit Log"), ("/admin/email-controls", "Email Controls"), ("/admin/mail-notes", "Mail Notes"), ("/admin/work-time", "Work Time"), ("/admin/team", "Team")]
         def _on(h): return p == h or p.startswith(h + "/")
@@ -5129,7 +5000,7 @@ def page(body, title="Productivity Tracker", **ctx):
     if session.get("role") == "employee" and not ctx.get("bare") and (p == "/employee" or p == "/employee/team-logs" or (ctx["hide_status"] and p == "/employee/leave")):
         try: _ntm = nt_marquee_html()
         except Exception as ex_: print("Messages marquee failed:", repr(ex_))
-    if session.get("role") == "employee" and not ctx.get("bare"):          # Update333: the celebration banner is on EVERY Employee page
+    if session.get("role") == "employee" and not ctx.get("bare"):
         try: _ntm += cl_msg_html()
         except Exception as ex_: print("Celebration banner failed:", repr(ex_))
     if session.get("role") == "employee" and not ctx.get("bare") and (p == "/employee" or p == "/employee/team-logs" or (ctx["hide_status"] and p == "/employee/leave")):
@@ -5165,7 +5036,7 @@ LOGIN_CLASSIC = """<div class="win admin" data-role="{{role}}"><div class="wbar"
 <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
 <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.1-5.9M9.9 4.2A10.6 10.6 0 0 1 12 5c7 0 11 7 11 7a19.7 19.7 0 0 1-3.2 4.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>
 <span class="pw-t">Show</span></button></div>
-<button>Log in</button></form>{% if role!='admin' %}<span class="fgt" title="Please contact your admin to reset your password">Forgot password?</span>{% endif %}</div></div></div>
+<button>Log in</button></form>{% if role=='admin' %}<span class="fgt" title="Please contact the system owner to reset the Admin password">Forgot password?</span>{% else %}<span class="fgt" title="Please contact your admin to reset your password">Forgot password?</span>{% endif %}</div></div></div>
 {% if role=='employee' and WT_LOGIN_PROMPT %}<script>
 /* Update131: the Log in click is the user gesture the browser needs, so screen-lock tracking permission is requested right there - once per browser.
    After "Allow", every later login starts tracking by itself. Login is never blocked: any error / no support / no answer within 20 s just signs in. */
@@ -5323,9 +5194,6 @@ LOGIN_CLASSIC = """<div class="win admin" data-role="{{role}}"><div class="wbar"
 </script>
 """
 
-# ---------------------------------------------------------------- Update210: NEW Admin + Employee login pages (AI / 3D data-flow scene)
-# Employee page: the employee's system sends data streams TO the server.  Admin page: the server sends data streams TO the admin's system.
-# The sign-in form, password toggle and screen-lock prompt script are reused unchanged from the classic template (LOGIN_CLASSIC).
 _LC = LOGIN_CLASSIC
 _LOGIN_FORM = _LC[_LC.index('<form method="post">'):_LC.index("{% endif %}", _LC.index('class="fgt"')) + len("{% endif %}")]
 _LOGIN_WT = _LC[_LC.index("{% if role=='employee' and WT_LOGIN_PROMPT %}<script>"):_LC.index("</script>{% endif %}") + len("</script>{% endif %}")]
@@ -5379,7 +5247,6 @@ LOGIN_NEW_HEAD = r"""<style>
 @keyframes lxF{50%{transform:translateY(-16px) rotate(225deg)}}
 @media(max-width:860px){.lx-body{flex-direction:column;justify-content:flex-start;min-height:0;padding:8px 12px 20px}.lx-art{position:relative;top:0;margin:0 0 -4px}.lx-floor{display:none}.lx-cap{position:static;margin-top:14px}.lx-bar .lx-chip{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.lx *{animation:none!important}.lx-pk{display:none!important}.lx-art{transition:none}}
-/* Update211: stable layout + FTE / Boss labels */
 html{scrollbar-gutter:stable}
 .lg{min-height:100vh}.lx{contain:layout style}.lx-body{height:560px;min-height:560px}.lx-card{flex:0 0 auto}
 .lx-card input{border-width:1px!important}.lx-card input:focus{border-width:1px!important}
@@ -5389,7 +5256,6 @@ html{scrollbar-gutter:stable}
 .lx.lxon .lx-role{animation-duration:.9s}
 @keyframes lxRl{50%{filter:drop-shadow(0 0 16px var(--c1))}}
 @media(max-width:860px){.lx-body{height:auto;min-height:0}}
-/* Update212: loading / idle animation (Employee page) - overlay only, no layout change */
 .lx-bar{position:relative}
 .lx-bar::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--c1),var(--c2));transform-origin:0 50%;transform:scaleX(0);opacity:0;pointer-events:none}
 .lx.lxload .lx-bar::after,.lx.lxidle .lx-bar::after{opacity:1;animation:lxPg 1.6s ease-in-out infinite}
@@ -5398,7 +5264,6 @@ html{scrollbar-gutter:stable}
 .lx.lxidle .lx-head{animation:lxHd2 5s ease-in-out infinite}.lx.lxidle .lx-d{filter:brightness(1.45)}
 @keyframes lxPg{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 @keyframes lxHd2{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3.2deg) translateY(-3px)}}
-/* Update213: photo-style 3D animated character (Employee page) - the supplied female / male characters replace the drawn SVG person */
 .lx-chr{position:absolute;left:0;top:14px;width:100%;aspect-ratio:1000/400;z-index:1;pointer-events:none}
 .chr-box{position:absolute;left:2%;top:12%;width:25%;height:84%;display:flex;align-items:flex-end;justify-content:center;--rx:0;--ry:0;--hz:0;--yaw:0;--hdx:0;--hdy:0;--gx:0;--gy:0;--sm:0;--bt:0}
 .chr-box.cf{--ar:431/410;--sh:76%;--skin:#f8bd9b;--skin2:#eba583;--hcx:59%;--hcy:25%;--hrw:30%;--hrh:26%;--pvx:58%;--pvy:46%;--e1x:51.3%;--e1y:29.8%;--e1w:3.8%;--e1h:4.6%;--e2x:62%;--e2y:32.4%;--e2w:4%;--e2h:3.8%;--l1l:49.6%;--l1t:27%;--l1w:4.8%;--l1h:5.2%;--l2l:58.5%;--l2t:29.8%;--l2w:7%;--l2h:5.4%;--mcx:54.8%;--mcy:38%;--mw:7%;--mh:4.5%}
@@ -5420,15 +5285,12 @@ html{scrollbar-gutter:stable}
 .bk .chr-lid{animation:chrBk .2s ease-in-out}
 .chr-shine{transform:translateZ(14px);background-image:linear-gradient(105deg,transparent 42%,#ffffff4d 50%,transparent 58%)!important;background-size:260% 100%;background-position:130% 0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:chrSh 7s ease-in-out infinite}
 .cf .chr-shine{-webkit-mask-image:url(/char/f.webp);mask-image:url(/char/f.webp)}.cm .chr-shine{-webkit-mask-image:url(/char/m.webp);mask-image:url(/char/m.webp)}
-/* Update220: Admin login character = the supplied 3D boy with laptop (/char/b.webp); the old man + orange server picture is removed. Update214c: Admin login - supplied admin character with the same photo-style 3D animation as the Employee login character */
 .chr-box.ca{left:69%;width:30%;--ar:1/1;--sh:88%;--skin:#f0b08a;--skin2:#e59e77;--hcx:49%;--hcy:22%;--hrw:20%;--hrh:21%;--pvx:50%;--pvy:36.5%;--e1x:48%;--e1y:28.4%;--e1w:5%;--e1h:4%;--e2x:57.8%;--e2y:25.1%;--e2w:3.8%;--e2h:4.4%;--l1l:45.1%;--l1t:26%;--l1w:6.2%;--l1h:5.1%;--l2l:55.3%;--l2t:22.2%;--l2w:4.9%;--l2h:5.8%;--mcx:54.9%;--mcy:31.6%;--mw:7.5%;--mh:3.5%}
 .ca .chr-p{background-image:url(/char/b.webp)}
 .ca .chr-shine{-webkit-mask-image:url(/char/b.webp);mask-image:url(/char/b.webp)}
-/* Update216: neutral (unknown / no gender) hologram character + smooth character swap when the username changes */
 .chr-box{transition:opacity .28s ease,transform .28s ease}
 .chr-box.sw{opacity:0;transform:translateY(8px) scale(.96)}
 .chr-box.cn{--ar:460/615;--sh:90%}
-/* Update239: login picture for Associate Manager / Team Lead / Senior Team Lead = the supplied female picture (same tilt / breathing / floating / shine animation; face layers hidden) */
 .chr-box.cl{--ar:307/528;--sh:90%}
 .cl .chr-p{background-image:url(/char/lm.webp)}
 .cl .chr-shine{-webkit-mask-image:url(/char/lm.webp);mask-image:url(/char/lm.webp)}
@@ -5440,9 +5302,6 @@ html{scrollbar-gutter:stable}
 .cn .chr-base{animation:chrHolo 3.2s ease-in-out infinite}
 @keyframes chrHolo{0%,100%{opacity:.82}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.chr-box{transition:none}.cn .chr-base{animation:none}}
-/* Update222: BOTH login pages - the old server-rack picture is removed. New scene = the supplied 3D technician working at a server rack (/char/tq.webp).
-   Real CSS 3D depth (rack behind, technician in front, pointer parallax + slow camera sway), subtle head movement about the neck, typing hand, terminal text on the laptop screen, data packets and blinking LEDs on the rack units.
-   Everything is transform / opacity animation on a few layers (GPU), both images are small cached WebP files loaded as CSS backgrounds, so the login form is never delayed. */
 .lx-srv{position:absolute;left:0;top:14px;width:100%;aspect-ratio:1000/400;z-index:1;pointer-events:none}
 .srv-box{position:absolute;top:15.5%;height:75%;aspect-ratio:420/694}
 .srv-box.sa{left:6.5%}.srv-box.se{left:75%}
@@ -5478,8 +5337,6 @@ html{scrollbar-gutter:stable}
 @keyframes tqPk{to{transform:translateX(420%)}}
 @keyframes tqSh{0%,62%{transform:translateX(0)}95%,100%{transform:translateX(330%)}}
 @keyframes tqAura{0%,100%{opacity:.3}50%{opacity:.75}}
-/* Update241: Employee login - for Associate Manager / Team Lead / Senior Team Lead (class .tlm is set by the username lookup) the server picture on the right is replaced by the supplied clipboard picture
-   with real CSS 3D depth (shadow copy behind, picture in front, pointer parallax), slow 3D sway, floating, breathing, light sweep, pulsing aura and a glowing floor ring. Transform / opacity only. */
 .srv-box.srv-new{display:none;aspect-ratio:240/428}
 .lx.tlm .srv-box.se:not(.srv-new){display:none}
 .lx.tlm .srv-box.srv-new{display:block}
@@ -5504,11 +5361,6 @@ html{scrollbar-gutter:stable}
 @keyframes chrSh{0%,55%{background-position:130% 0}85%,100%{background-position:-30% 0}}
 @media(max-width:860px){.lx-chr{top:8px;left:12px;width:calc(100% - 24px)}}
 @media(prefers-reduced-motion:reduce){.chr-fx,.chr-sh::after,.chr-shine{animation:none!important}.chr-shine{display:none}}
-
-/* Update242: Employee login - the two characters now blink their eyes and move their hands.
-   LEFT (glasses, /char/lm.webp, shown for Associate Manager / Team Lead / Senior Team Lead): natural blinking (driven by the existing .bk blink timer) + the thumbs-up hand wiggles.
-   RIGHT (clipboard, /char/tl.webp): its own random blinking + the raised fist waves and the hand holding the clipboard adjusts its grip.
-   Pure CSS transform / opacity layers on top of the same pictures (feathered masked copies of the hands), no new images. Reduced-motion users get the still pictures. */
 .lm-lid,.lm-hand,.nw-lid,.nw-hand{display:none;position:absolute}
 .cl .lm-lid{display:block;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,#f7d5c2 0,#f4cdb8 74%,#f4cdb800 100%);transform:scaleY(0);opacity:0;transform-origin:50% 0;pointer-events:none}
 .cl .lm-lid::after,.nw-lid::after{content:"";position:absolute;left:16%;right:16%;top:34%;height:34%;border-bottom:2.5px solid #4a2c20;border-radius:0 0 50% 50%}
@@ -5712,7 +5564,6 @@ LOGIN_ANIM_JS = r"""<script>
 </script>
 """
 LOGIN_MAIL_FX = r"""<style>
-/* Update247: 3D e-mail / report flights on the login page. Display only - never touches the form data. */
 .mfx{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;perspective:800px;perspective-origin:50% 45%}
 .mfx-env{position:absolute;left:0;top:0;width:58px;height:40px;transform-style:preserve-3d;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 8px 8px #000a) drop-shadow(0 0 12px var(--mc,#22d3ee))}
 .mfx-env i{position:absolute;display:block}
@@ -5722,9 +5573,9 @@ LOGIN_MAIL_FX = r"""<style>
 .mfx-env .e-flap{left:0;right:0;top:0;height:60%;background:linear-gradient(180deg,#fff,#b7c4fa);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transform:translateZ(2px)}
 .mfx-env .e-seal{left:50%;top:44%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--mc,#22d3ee);box-shadow:0 0 8px var(--mc,#22d3ee);transform:translateZ(3px)}
 .mfx-doc{position:absolute;left:0;top:0;width:36px;height:46px;border-radius:4px;opacity:0;will-change:transform,opacity;
-  background:linear-gradient(#4f46e5,#4f46e5) 5px 5px/15px 4px no-repeat,linear-gradient(#94a3d8,#94a3d8) 5px 13px/26px 2px no-repeat,linear-gradient(#94a3d8,#94a3d8) 5px 18px/21px 2px no-repeat,
-  linear-gradient(#22d3ee,#22d3ee) 6px 33px/6px 8px no-repeat,linear-gradient(#a78bfa,#a78bfa) 15px 28px/6px 13px no-repeat,linear-gradient(#fbbf24,#fbbf24) 24px 24px/6px 17px no-repeat,#fff;
-  box-shadow:0 8px 10px #0008,0 0 14px #a78bfa99;filter:drop-shadow(0 0 8px #22d3ee88)}
+background:linear-gradient(#4f46e5,#4f46e5) 5px 5px/15px 4px no-repeat,linear-gradient(#94a3d8,#94a3d8) 5px 13px/26px 2px no-repeat,linear-gradient(#94a3d8,#94a3d8) 5px 18px/21px 2px no-repeat,
+linear-gradient(#22d3ee,#22d3ee) 6px 33px/6px 8px no-repeat,linear-gradient(#a78bfa,#a78bfa) 15px 28px/6px 13px no-repeat,linear-gradient(#fbbf24,#fbbf24) 24px 24px/6px 17px no-repeat,#fff;
+box-shadow:0 8px 10px #0008,0 0 14px #a78bfa99;filter:drop-shadow(0 0 8px #22d3ee88)}
 .mfx-ring{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid var(--mc,#22d3ee);box-shadow:0 0 18px var(--mc,#22d3ee),inset 0 0 14px var(--mc,#22d3ee);opacity:0}
 @media(prefers-reduced-motion:reduce){.mfx{display:none}}
 </style>
@@ -5822,11 +5673,6 @@ LOGIN_MAIL_FX = r"""<style>
 """
 LOGIN = LOGIN_NEW_HEAD + _LOGIN_FORM + LOGIN_NEW_MID + _LOGIN_WT + _LOGIN_MAIN + LOGIN_NEW_JS + LOGIN_CHR_JS + LOGIN_CHR_PICK + LOGIN_ANIM_JS + LOGIN_MAIL_FX
 
-# ---------------------------------------------------------------- Update299: Login Layout (/admin/layoutlogin)
-# Five modern, responsive 3D login themes for the EMPLOYEE and the ADMIN login pages, chosen independently by the Admin at /admin/layoutlogin
-# (separate page, not in the menu) with live previews. Settings keys ui_login_theme_employee / ui_login_theme_admin; "" / "classic" = the existing login
-# design, which stays the default and is NOT changed. Only the look of the sign-in page changes: the form fields (ids login_u / login_p / pw_toggle),
-# every route, the credentials check, flash messages, lock / mobile-access rules and the screen-lock script are the same as before.
 LT_THEMES = [
     dict(id="aurora", name="Aurora Glass", note="Frosted-glass card, drifting aurora light, spinning 3D cubes"),
     dict(id="split",  name="Split Studio", note="Gradient showcase panel with a 3D cube beside a clean white sign-in"),
@@ -6033,18 +5879,12 @@ def admin_layoutlogin_apply():
     return redirect("/admin/layoutlogin")
 
 
-# ---------------------------------------------------------------- Update302: the active theme / design now reaches EVERY Admin + Employee page
-# Cause of "not displaying the theme": pages such as Daily Quotes, Theme & Layout, Celebrations Log, Theme Studio and Login Layout carry their OWN <style> block with the
-# original indigo colours written in (#4f46e5, #4338ca, #eef0ff, ...) and page-specific class names, which the shared-class theme / design CSS can never reach.
-# Fix (one place, covers every current and future page): after a page is built, the indigo palette inside the page's own styles (content, sidebar calendar and shared widgets) is swapped for the active palette -
-# the chosen design (Admin / Employee), else the chosen colour theme. Classic + Indigo Night = no change at all. Menu, scripts, data and semantic colours
-# (green / amber / red status, Danger) are not touched; theme-preview swatches are left as drawn.
 _PAL_MAP = ("4f46e5", "6366f1", "8b5cf6", "4338ca", "3730a3")
 _PAL_TINT = ("eef0ff", "eef0fb", "eceffa", "f0f1ff", "e3e7f7", "dfe4f5", "e6e9f2")
 _PAL_SOFT = ("c7d2fe", "c7c4fb", "cfd4ff", "d6d9ff", "c9cdea", "d5d8f0")
-_PAL_DARK = ("0f1535", "1a2050", "2a2a73")      # the Indigo sidebar shades (Today button, calendar header, ...)
+_PAL_DARK = ("0f1535", "1a2050", "2a2a73")
 _PAL_RE = re.compile(r"#(" + "|".join(_PAL_MAP + _PAL_TINT + _PAL_SOFT + _PAL_DARK + ("f8f9ff",)) + r")([0-9a-fA-F]{2})?(?![0-9a-zA-Z])", re.I)
-_PAL_NOATTR = ("/admin/theme", "/admin/designs", "/admin/studio", "/admin/layoutlogin")      # these pages draw colour swatches / previews in inline styles
+_PAL_NOATTR = ("/admin/theme", "/admin/designs", "/admin/studio", "/admin/layoutlogin")
 
 def _pal_now():
     """-> (accent, accent2, dark accent, light tint, base) of the active design (else colour theme) for the signed-in role, or None for Classic / Indigo Night."""
@@ -6076,12 +5916,12 @@ def _pal_fn(pal):
         elif k == "0f1535": c = s1
         elif k == "1a2050": c = s2
         elif k == "2a2a73": c = s3
-        else: c = a1 + ("" if al else "66")      # soft borders: a light tint of the accent
+        else: c = a1 + ("" if al else "66")
         return c + al
     return f
 
 def _pal_style_blocks(html, fn, attrs):
-    out = re.sub(r"(<style\b[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + (m.group(2) if 'id="uitheme"' in m.group(1) else _PAL_RE.sub(fn, m.group(2))) + m.group(3), html, flags=re.S | re.I)      # the theme / design CSS itself is never rewritten
+    out = re.sub(r"(<style\b[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + (m.group(2) if 'id="uitheme"' in m.group(1) else _PAL_RE.sub(fn, m.group(2))) + m.group(3), html, flags=re.S | re.I)
     if attrs: out = re.sub(r'(\sstyle=")([^"]*)(")', lambda m: m.group(1) + _PAL_RE.sub(fn, m.group(2)) + m.group(3), out)
     return out
 
@@ -6094,16 +5934,10 @@ def page(body, title="Productivity Tracker", **ctx):
         i = html.find("<main")
         if i < 0: return html
         fn = _pal_fn(pal); attrs = not any(str(request.path).startswith(x) for x in _PAL_NOATTR)
-        return _pal_style_blocks(html[:i], fn, False) + _pal_style_blocks(html[i:], fn, attrs)      # page head (sidebar calendar, shared widgets) + page content
+        return _pal_style_blocks(html[:i], fn, False) + _pal_style_blocks(html[i:], fn, attrs)
     except Exception as ex:
         print("page palette error:", repr(ex)); return html
 
-# ---------------------------------------------------------------- Update300: Theme Studio (/admin/studio)
-# ONE place to preview and apply a look to BOTH logins and BOTH panels. Nothing existing is changed or removed: "Classic" (the current look) stays the
-# default and the first option; the Update299 login themes and the Update274 designs stay selectable; this adds FOUR new themes (Glacier, Emerald,
-# Lavender, Coral). Each new theme exists as (1) a login skin that sits INSIDE the current login layout (same window, art, characters and sign-in card in the
-# same places - only colours / surfaces / 3D accents change) and (2) a panel design for the Admin pages and the Employee pages (pure CSS, same menu / forms / data).
-# Settings reused: ui_login_theme_employee / ui_login_theme_admin (Update299) and ui_admin_design / ui_emp_design (Update274).
 _LTS_CSS = {
 "glacier": r"""
 .lx.lts-glacier{--c1:#0284c7;--c2:#06b6d4;--c3:#f59e0b;--c4:#2563eb;--c5:#7c3aed;--b1:#38bdf8;--b2:#0284c7;--bd:#075985;--ac:#0284c7;background:#f0f9ff;color:#0c4a6e;box-shadow:0 34px 60px -26px #0369a1aa,0 0 0 1px #bae6fd}
@@ -6162,7 +5996,6 @@ for _k, (_n, _d) in _LTS_NAMES.items():
 _LT_IDS[:] = [t["id"] for t in LT_THEMES]
 _LTS_MARK = "<div class=\"lx {{ 'adm' if role=='admin' else 'emp' }}\" data-role=\"{{role}}\">"
 
-# ---------------------------------------------------------------- Update334: NOVA 2027 login skin (Admin + Employee) - same markup, form ids, scripts, messages and characters as the existing login; only the look + animation change.
 _LTS_CSS["nova27"] = r"""
 @property --nvang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .lx.lts-nova27{--c1:#22d3ee;--c2:#a78bfa;--c3:#f472b6;--c4:#34d399;--c5:#fbbf24;--b1:#8b7dff;--b2:#5b4bf0;--bd:#3b2fc4;--ac:#6d5efc;background:#070a1c;border-radius:30px;font-family:"Plus Jakarta Sans",Poppins,system-ui,"Segoe UI",sans-serif;box-shadow:0 60px 110px -40px #000d,0 0 0 1px #ffffff1a,0 0 90px -30px #6d5efc99}
@@ -6202,7 +6035,7 @@ LT_THEMES.insert(0, dict(id="nova27", name="Nova 2027", note="Animated aurora me
 _LT_IDS[:] = [t["id"] for t in LT_THEMES]
 
 def lt_choice(role):
-    """Update334: '' (never chosen) = the new Nova 2027 login (unless the Admin switched the 2027 look off); 'classic' = the previous login design; any other choice is kept."""
+    """Update336: '' (never chosen) = the new Mobius login (10 designs; Nova 2027 is still selectable). Update334: '' (never chosen) = the new Nova 2027 login (unless the Admin switched the 2027 look off); 'classic' = the previous login design; any other choice is kept."""
     try:
         now = time.time()
         if now - _LT_CACHE["t"] > 30:
@@ -6210,7 +6043,7 @@ def lt_choice(role):
         raw = _LT_CACHE["v"].get(role, "")
         if raw == "classic": return ""
         if raw in _LT_IDS: return raw
-        return "nova27" if _nova_on() else ""
+        return "mobius" if _nova_on() else ""
     except Exception as ex:
         print("login theme lookup failed (existing design used):", repr(ex)); return ""
 
@@ -6221,7 +6054,7 @@ _LTS_TPL = {}
 def _lts_template(tid):
     """The EXISTING login page (LOGIN) with one skin added: same markup, form, ids, scripts, messages; the preview frame gets its own page shell."""
     if tid in _LTS_TPL: return _LTS_TPL[tid]
-    if _LTS_MARK not in LOGIN: tpl = LOGIN      # layout markup changed -> the existing design is kept untouched
+    if _LTS_MARK not in LOGIN: tpl = LOGIN
     else:
         tpl = LOGIN.replace(_LTS_MARK, '<style id="lts300">' + _LTS_CSS[tid] + '</style>' + _LTS_MARK.replace('class="lx ', 'class="lx lts-' + tid + ' '), 1)
     _LTS_TPL[tid] = _lts_prep(tpl)
@@ -6229,15 +6062,184 @@ def _lts_template(tid):
 
 def _lts_prep(tpl):
     tpl = tpl.replace('<form method="post">', '<form method="post"{% if preview %} onsubmit="return false"{% endif %}>', 1)
-    for blk in (_LOGIN_WT, _LOGIN_MAIN):      # screen-lock prompt / sign-in script do not run inside the preview frames
+    for blk in (_LOGIN_WT, _LOGIN_MAIN):
         tpl = tpl.replace(blk, '{% if not preview %}' + blk + '{% endif %}', 1)
     return _LTS_SHELL + tpl + '{% if preview %}</div>{% endif %}'
 
 _lt_template_u299 = _lt_template
-def _lt_template(tid):      # the Update299 themes are served by the original function, unchanged; only the new skin ids are handled here
+def _lt_template(tid):
     return _lts_template(tid) if tid in _LTS_CSS else _lt_template_u299(tid)
 
-# ---- four new panel designs (appended to the Admin and Employee lists; Classic and the existing designs are not touched)
+import urllib.parse as _mbu
+def _mb_svg(s): return 'url("data:image/svg+xml,' + _mbu.quote(s, safe="") + '")'
+def _mb_logo(c):
+    return _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96"><text x="150" y="58" text-anchor="middle" font-family="Poppins,Arial Black,Arial,sans-serif" font-weight="800" font-size="62" letter-spacing="-3" fill="%s">m<tspan fill="#ff7a18">o</tspan>bius</text><text x="150" y="84" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-weight="500" font-size="15" fill="%s">Technologies and Services</text></svg>' % (c, c))
+def _mb_user(c): return _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="%s"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="%s"/></svg>' % (c, c))
+def _mb_lock(c): return _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.4" fill="%s"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="%s" stroke-width="2.2"/></svg>' % (c, c))
+_MB_STARS = "radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),radial-gradient(1.4px 1.4px at 44% 8%,#cfe3ff,transparent),radial-gradient(1px 1px at 88% 40%,#fff,transparent),radial-gradient(1px 1px at 22% 62%,#fff,transparent),radial-gradient(1.2px 1.2px at 64% 30%,#fff,transparent),radial-gradient(1px 1px at 6% 44%,#fff,transparent),radial-gradient(1px 1px at 52% 52%,#dfe9ff,transparent)"
+_MB_MOUNT = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 300" preserveAspectRatio="none"><path d="M0 120 L90 50 L170 110 L250 30 L340 100 L430 60 V300 H0Z" fill="#6d8fa6" opacity=".75"/><path d="M0 170 L110 100 L200 160 L300 90 L430 150 V300 H0Z" fill="#3f7066"/><path d="M0 230 Q110 205 215 232 T430 220 V300 H0Z" fill="#8cc3d6"/><path d="M0 262 Q120 245 230 265 T430 258 V300 H0Z" fill="#5b95ad"/></svg>')
+_MB_PINES = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 130" preserveAspectRatio="none"><path d="M0 130V92l14-34 10 20 12-44 14 52 10-26 12 40 16-58 12 46 12-24 14 38 14-52 12 44 12-30 14 40 12-36 14 46 14-50 12 40 14-26 12 36 12-44 14 50 12-30 14 34 12-20V130Z" fill="#06092a"/></svg>')
+_MB_AUR_MT = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 300" preserveAspectRatio="none"><path d="M0 110 L70 40 L140 100 L230 20 L320 96 L380 60 L430 90 V210 H0Z" fill="#06222c"/><path d="M0 150 L90 90 L170 140 L260 80 L350 135 L430 100 V210 H0Z" fill="#041a23"/><rect y="200" width="430" height="100" fill="#0b5a66"/><path d="M0 215 Q110 205 215 218 T430 212 V300 H0Z" fill="#14827e" opacity=".8"/><path d="M0 255 Q120 245 230 258 T430 250 V300 H0Z" fill="#0a4d5e"/></svg>')
+_MB_PLANE = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M4 30 60 6 44 58 31 38z" fill="#1f6bff"/><path d="M31 38 60 6 22 33z" fill="#0b3fd4"/><path d="M31 38l-3 14 8-9z" fill="#7fb0ff"/></svg>')
+_MB_PERSON = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4.4" fill="#fff"/><path d="M3.6 21c0-4.8 3.8-7.6 8.4-7.6s8.4 2.8 8.4 7.6z" fill="#fff"/></svg>')
+_MB_M = _mb_svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 70"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#e11dff"/></linearGradient></defs><path d="M8 62V10l32 36 20-24 20 24 32-36v52" fill="none" stroke="url(#g)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/></svg>')
+_MB_T = [
+ ("linear-gradient(135deg,#02051a,#2b8cff)", dict(
+   bg="%s,linear-gradient(180deg,#02051a,#04103a 70%%,#041a52)" % _MB_STARS, cbg="rgba(4,12,38,.82)", cbd="#ffffff2e", h="#fff", s="#c9d6f5", ibg="#ffffff14", itx="#fff", ibd="#ffffff2e", ph="#b7c4e8",
+   btn="linear-gradient(180deg,#2c8bff,#0b57e8)", bsh="0 0 0 2px #8ccaff inset,0 14px 26px -10px #1d7bff", bt="#fff", fg="#e6edff", sh="#e6edff", logo=_mb_logo("#ffffff"), ic=_mb_user("#7fb6ff"), il=_mb_lock("#7fb6ff")),
+  ".b:before{left:-35%;right:-35%;top:-34%;height:52%;border-radius:50%;background:radial-gradient(closest-side at 50% 100%,#0b2f78 72%,#3d9bff 96%,#bfe0ff 99%,transparent)}"
+  ".b:after{left:-35%;right:-35%;bottom:-30%;height:46%;border-radius:50%;background:radial-gradient(closest-side at 50% 0%,#0b2f78 72%,#3d9bff 96%,#bfe0ff 99%,transparent)}"),
+ ("linear-gradient(135deg,#f3f7fd,#8b5cf6)", dict(
+   bg="linear-gradient(180deg,#f3f7fd,#dfe8f5)", cbg="rgba(255,255,255,.88)", cbd="#ffffffd9", h="#141a2e", s="#6b7390", ibg="#fff", itx="#1d2440", ibd="#dfe4f2", ph="#7b84a3",
+   btn="linear-gradient(90deg,#8b5cf6,#3b82f6)", bsh="0 14px 24px -12px #6d5efc,inset 0 1px 0 #ffffff66", bt="#fff", fg="#1d2440", sh="#3b5bdb", logo=_mb_logo("#12151f"), ic=_mb_user("#1f2a55"), il=_mb_lock("#1f2a55")),
+  ".b:before{left:0;right:0;top:0;height:62%;background:repeating-linear-gradient(98deg,#ffffff00 0 70px,#ffffffd9 70px 76px,#ffffff00 76px 140px),linear-gradient(180deg,#bcd3f0aa,transparent)}"
+  ".b:after{right:-26%;bottom:-20%;width:92%;height:46%;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#3b82f6);opacity:.4}"),
+ ("linear-gradient(135deg,#10053a,#e11dff)", dict(
+   bg="radial-gradient(70% 40% at 50% 0%,#5b21ff88,transparent 70%),linear-gradient(165deg,#10053a,#2a0b86 55%,#150a52)", cbg="rgba(14,8,66,.84)", cbd="#7a5cff", h="#fff", s="#cdbfff", ibg="#ffffff14", itx="#fff", ibd="#8f7bff66", ph="#c7b9ff",
+   btn="linear-gradient(90deg,#e11dff,#6d28ff)", bsh="0 0 26px #c026d3aa,inset 0 1px 0 #ffffff55", bt="#fff", fg="#fff", sh="#e3d9ff", logo=_mb_logo("#ffffff"), ic=_mb_user("#cbb8ff"), il=_mb_lock("#cbb8ff")),
+  ".b:before{inset:0;background:linear-gradient(120deg,transparent 46%,#7a5cff 46.4%,#22d3ee 47%,transparent 47.8%),linear-gradient(-58deg,transparent 80%,#ff3cf0 80.4%,transparent 81.2%)}"
+  ".b:after{left:50%;top:4.5%;width:96px;height:56px;transform:translateX(-50%);background:@M@ center/contain no-repeat;filter:drop-shadow(0 0 12px #7a5cff)}"
+  ".c .lx-card{box-shadow:0 0 0 2px #7a5cff,0 0 0 4px #22d3ee55,0 0 44px #7a5cffaa,inset 0 0 30px #7a5cff33!important;border-color:transparent!important}"),
+ ("linear-gradient(180deg,#f5c9a6,#6fa6c8,#35706c)", dict(
+   bg="radial-gradient(50% 26% at 72% 14%,#ffe6bfcc,transparent 70%),linear-gradient(180deg,#f5c9a6 0%,#e6c4b8 18%,#9fc3e6 42%,#6fa6c8 62%,#35706c 100%)", cbg="rgba(255,255,255,.8)", cbd="#ffffffcc", h="#161b2b", s="#5d667d", ibg="#ffffffd9", itx="#1d2440", ibd="#dfe3ee", ph="#7b84a3",
+   btn="linear-gradient(180deg,#2bb84e,#12853a)", bsh="0 14px 22px -12px #12853a,inset 0 1px 0 #ffffff66", bt="#fff", fg="#1d2440", sh="#12853a", logo=_mb_logo("#12151f"), ic=_mb_user("#1f2937"), il=_mb_lock("#1f2937")),
+  ".b:after{left:0;right:0;bottom:0;height:48%;background:@MOUNT@ center bottom/100% 100% no-repeat}"),
+ ("linear-gradient(135deg,#0a1b66,#17b4ff)", dict(
+   bg="radial-gradient(70% 40% at 80% 0%,#3a7bff88,transparent 70%),linear-gradient(170deg,#0a1b66,#1038c4 55%,#0a2a95)", cbg="rgba(10,24,96,.62)", cbd="#ffffff33", h="#fff", s="#cbd8ff", ibg="#ffffff14", itx="#fff", ibd="#ffffff33", ph="#bccaf5",
+   btn="linear-gradient(90deg,#17b4ff,#0a6bff)", bsh="0 14px 26px -10px #0a8bff,inset 0 1px 0 #ffffff66", bt="#fff", fg="#eaf0ff", sh="#eaf0ff", logo=_mb_logo("#ffffff"), ic=_mb_user("#8ec0ff"), il=_mb_lock("#8ec0ff")),
+  ".b:before{right:-9%;top:-3%;width:46%;aspect-ratio:1;transform:rotate(18deg) skew(-8deg);border-radius:14%;background:linear-gradient(135deg,#9fe0ff,#2f6bff 55%,#1535b8);box-shadow:inset 0 0 26px #ffffff99,0 24px 40px -10px #001a8c}"
+  ".b:after{left:-5%;top:-1%;width:30%;aspect-ratio:1;transform:rotate(-14deg) skew(6deg);border-radius:12%;background:linear-gradient(135deg,#1a2e8a,#0a1450);border:2px solid #4b6cff66;box-shadow:0 18px 30px -12px #00083a}"),
+ ("linear-gradient(135deg,#ffffff,#1f5bff)", dict(
+   bg="linear-gradient(180deg,#ffffff,#eef3ff)", cbg="rgba(255,255,255,.95)", cbd="#e6ebf7", h="#10162b", s="#6b7390", ibg="#f6f8fd", itx="#1d2440", ibd="#dde3f2", ph="#7b84a3",
+   btn="linear-gradient(180deg,#1f5bff,#0a35e0)", bsh="0 14px 24px -12px #0a35e0,inset 0 1px 0 #ffffff55", bt="#fff", fg="#1d2440", sh="#1f5bff", logo=_mb_logo("#12151f"), ic=_mb_user("#1f5bff"), il=_mb_lock("#1f5bff")),
+  ".b:before{left:-38%;top:-26%;width:96%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#2e6bff,#0a2fd6);box-shadow:0 0 0 26px #8fb2ff55,0 0 0 54px #bcd0ff44}"
+  ".b:after{left:-25%;right:-25%;bottom:-26%;height:46%;border-radius:50%;background:linear-gradient(90deg,#1f4dff,#0a2fd6);box-shadow:0 -22px 0 -2px #9bb7ff77}"
+  ".c .lx-card:before{content:\"\";position:absolute;right:-6px;top:-64px;width:58px;height:58px;background:@PLANE@ center/contain no-repeat;animation:mbxFly 4s ease-in-out infinite}"),
+ ("linear-gradient(135deg,#050a3a,#8a3f9e)", dict(
+   bg="%s,linear-gradient(180deg,#050a3a 0%%,#0c1560 45%%,#35207a 75%%,#8a3f9e 100%%)" % _MB_STARS, cbg="rgba(8,16,70,.66)", cbd="#ffffff2e", h="#fff", s="#cdd6ff", ibg="#ffffff12", itx="#fff", ibd="#ffffff2e", ph="#bccaf5",
+   btn="rgba(12,34,120,.4)", bsh="0 0 0 2px #d6e5ff inset,0 0 24px #5b8cffaa", bt="#fff", fg="#eaf0ff", sh="#eaf0ff", logo=_mb_logo("#ffffff"), ic=_mb_user("#9cc0ff"), il=_mb_lock("#9cc0ff")),
+  ".b:before{right:11%;top:4%;width:54px;height:54px;border-radius:50%;box-shadow:inset -15px 0 0 0 #e6edff,0 0 26px #9db8ff66}"
+  ".b:after{left:0;right:0;bottom:0;height:26%;background:@PINES@ center bottom/100% 100% no-repeat}"),
+ ("linear-gradient(135deg,#ffffff,#ff8a00)", dict(
+   bg="linear-gradient(180deg,#ffffff,#f1f2f6)", cbg="rgba(255,255,255,.97)", cbd="#eceef4", h="#11141f", s="#6b7390", ibg="#f6f7fb", itx="#1d2440", ibd="#e1e4ee", ph="#7b84a3",
+   btn="linear-gradient(90deg,#ff9a00,#ff6a00)", bsh="0 14px 24px -12px #ff6a00,inset 0 1px 0 #ffffff66", bt="#fff", fg="#1d2440", sh="#e8590c", logo=_mb_logo("#12151f"), ic=_mb_user("#1f2937"), il=_mb_lock("#1f2937")),
+  ".b:before{inset:0;background:linear-gradient(135deg,#ff8a00 0 11%,#ffc069 11% 14%,transparent 14.4%)}"
+  ".b:after{inset:0;background:linear-gradient(-45deg,#ff7a00 0 12%,#ffc069 12% 15%,transparent 15.4%)}"
+  ".c .lx-card:before{content:\"\";position:absolute;right:-30px;top:-52px;width:92px;height:76px;background:radial-gradient(circle at 36% 34%,#ffd08a,#ff8a00 55%,#e66a00) 0 14px/58px 58px no-repeat,radial-gradient(circle at 36% 34%,#ffd08a,#ff8a00 55%,#e66a00) 54px 38px/34px 34px no-repeat,radial-gradient(circle at 36% 34%,#fff,#d7dae3 70%) 44px 2px/32px 32px no-repeat;filter:drop-shadow(0 8px 10px #0003)}"
+  ".c .lx-card:after{content:\"\";position:absolute;left:-30px;bottom:-34px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#ffd08a,#ff8a00 55%,#e66a00);filter:drop-shadow(0 8px 10px #0003)}"),
+ ("linear-gradient(135deg,#02161c,#22f5a0)", dict(
+   bg="radial-gradient(60% 24% at 60% 6%,#22f5a088,transparent 70%),radial-gradient(50% 18% at 30% 12%,#12c9a577,transparent 70%),linear-gradient(180deg,#02161c,#05353a 55%,#062a38)", cbg="rgba(2,26,34,.82)", cbd="#ffffff26", h="#fff", s="#c3e6e0", ibg="#ffffff12", itx="#fff", ibd="#ffffff2e", ph="#a9d3cb",
+   btn="rgba(8,70,50,.38)", bsh="0 0 0 2px #2cff9a inset,0 0 24px #16e08a88", bt="#eafff5", fg="#e6fff6", sh="#e6fff6", logo=_mb_logo("#ffffff"), ic=_mb_user("#7ff0c4"), il=_mb_lock("#7ff0c4")),
+  ".b:before{left:-12%;right:-12%;top:-2%;height:36%;background:linear-gradient(100deg,transparent 8%,#3dffa866 30%,#19d3c499 50%,#7bffd455 70%,transparent 92%);filter:blur(14px);transform:skewY(-8deg);animation:mbxAur 9s ease-in-out infinite alternate}"
+  ".b:after{left:0;right:0;bottom:0;height:42%;background:@AUR@ center bottom/100% 100% no-repeat}"),
+ ("linear-gradient(135deg,#ff3fd0,#8a3cff,#2f50ff)", dict(
+   bg="radial-gradient(40% 25% at 20% 8%,#ffffff55,transparent 70%),radial-gradient(50% 30% at 90% 92%,#00e0ff55,transparent 70%),linear-gradient(160deg,#ff3fd0 0%,#8a3cff 42%,#2f50ff 100%)", cbg="rgba(255,255,255,.17)", cbd="#ffffff4d", h="#fff", s="#f1e8ff", ibg="#ffffff26", itx="#fff", ibd="#ffffff4d", ph="#efe3ff",
+   btn="linear-gradient(90deg,#e11dff,#7c3aed)", bsh="0 14px 26px -10px #c026d3,inset 0 1px 0 #ffffff77", bt="#fff", fg="#fff", sh="#fff", logo=_mb_logo("#ffffff"), ic=_mb_user("#ffffff"), il=_mb_lock("#ffffff")),
+  ".c{padding-top:64px!important}.c .lx-card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}"
+  ".c .lx-card:before{content:\"\";position:absolute;left:50%;top:-44px;width:84px;height:84px;margin-left:-42px;border-radius:50%;background:@PERSON@ center/52px 52px no-repeat,linear-gradient(135deg,#b58cff,#6d28d9);border:3px solid #ffffff66;box-shadow:0 12px 24px -8px #3a0ca3}"),
+]
+_MB_NAMES = ["Earth Night", "Bright Office", "Neon Glow", "Sunrise Valley", "Glass Cubes", "Paper Plane", "Night Moon", "Orange Pop", "Aurora", "Violet Glass"]
+
+def _mb_build_css():
+    css = ["@keyframes mbxFly{50%{transform:translate(-5px,-7px) rotate(-5deg)}}@keyframes mbxAur{to{transform:skewY(-4deg) translateX(18px)}}@keyframes mbxF{from{opacity:.2;filter:saturate(.5)}to{opacity:1;filter:none}}@keyframes mbxIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}"]
+    css.append(r"""
+.lg:has(.lts-mobius){background:radial-gradient(900px 480px at 50% -10%,#1b2358 0,transparent 70%),#05070f!important}
+.lg:has(.lts-mobius) .site-foot{color:#9aa6d6!important}
+.lx.lts-mobius{--bg:#05070f;--cbg:rgba(5,12,36,.8);--cbd:#ffffff2e;--h:#fff;--s:#cbd6f5;--ibg:#ffffff14;--itx:#fff;--ibd:#ffffff2e;--ph:#b7c4e8;--btn:linear-gradient(180deg,#2c8bff,#0b57e8);--bsh:none;--bt:#fff;--fg:#fff;--sh:#fff;width:min(430px,100%);border-radius:30px;background:#05070f;font-family:"Plus Jakarta Sans",Poppins,system-ui,"Segoe UI",sans-serif;box-shadow:0 46px 90px -34px #000d,0 0 0 1px #ffffff26;contain:none}
+.lx.lts-mobius .lx-bar,.lx.lts-mobius .lx-art,.lx.lts-mobius .lx-chr,.lx.lts-mobius .lx-srv,.lx.lts-mobius .lx-floor,.lx.lts-mobius .lx-d,.lx.lts-mobius .lx-xd,.lx.lts-mobius .lx-role,.lx.lts-mobius .lx-cap{display:none!important}
+.lx.lts-mobius.lts-mobius .lx-body{height:690px;min-height:690px;padding:30px 18px 66px;flex-direction:column;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.lx.lts-mobius .lx-body:before,.lx.lts-mobius .lx-body:after{content:"";position:absolute;pointer-events:none;z-index:0}
+.lx.lts-mobius .lx-card{position:relative;z-index:2;width:min(330px,100%);padding:24px 22px 20px;border-radius:22px;text-align:center;background:var(--cbg);border:1px solid var(--cbd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 60px -26px #000a;animation:mbxIn .8s cubic-bezier(.2,1,.3,1) both}
+.lx.lts-mobius .lx-card img{display:block;box-sizing:content-box;width:150px;height:0!important;padding-top:78px;margin:0 auto 6px;overflow:hidden;background:var(--logo) center/contain no-repeat}
+.lx.lts-mobius .lx-card:before{z-index:3}
+.lx.lts-mobius .lx-card h2{margin:2px 0 2px;font:800 23px/1.2 "Plus Jakarta Sans",Poppins,system-ui,sans-serif;letter-spacing:-.02em;color:var(--h);background:none;-webkit-text-fill-color:currentColor}
+.lx.lts-mobius .lx-card p{margin:0 0 14px;font-size:13px;color:var(--s)}
+.lx.lts-mobius .lx-card .field{margin:10px 0;text-align:left}
+.lx.lts-mobius .lx-card input{padding:12px 12px 12px 44px;border-radius:12px;border:1px solid var(--ibd);background-color:var(--ibg);color:var(--itx);font-size:14px;box-shadow:none;background-repeat:no-repeat;background-position:13px center;background-size:19px}
+.lx.lts-mobius .lx-card input::placeholder{color:var(--ph);opacity:1}
+.lx.lts-mobius .lx-card input:-webkit-autofill{-webkit-text-fill-color:var(--itx);transition:background-color 9999s}
+.lx.lts-mobius .lx-card input:focus{border-color:#7fb6ff;box-shadow:0 0 0 3px #5b8cff40;transform:none}
+.lx.lts-mobius .lx-card .field.pw input{padding-right:70px}
+.lx.lts-mobius .lx-card .pw-toggle{color:var(--sh);background:transparent}.lx.lts-mobius .lx-card .pw-toggle:hover{background:#ffffff1f}
+.lx.lts-mobius .lx-card form>button:not(.pw-toggle){width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;color:var(--bt);font:800 15px "Plus Jakarta Sans",Poppins,system-ui,sans-serif;letter-spacing:.01em;background:var(--btn);box-shadow:var(--bsh);animation:none;transition:transform .15s,filter .15s}
+.lx.lts-mobius .lx-card form>button:not(.pw-toggle):hover{filter:brightness(1.08);transform:translateY(-2px)}
+.lx.lts-mobius .lx-card form>button:not(.pw-toggle):active{transform:translateY(1px) scale(.985)}
+.lx.lts-mobius .lx-card .fgt,.lx.lts-mobius .lx-card .fgt a{color:var(--fg)}.lx.lts-mobius .lx-card .fgt{margin-top:14px;font-size:12.5px;font-weight:600}
+.lx.lts-mobius .lx-card #login_u{background-image:var(--ic)}.lx.lts-mobius .lx-card #login_p{background-image:var(--il)}
+.lx.lts-mobius .lx-card:after{z-index:3}
+.mbx-pick{position:absolute;left:0;right:0;bottom:16px;z-index:4;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:0 14px}
+.mbx-pick button{all:unset;box-sizing:border-box;cursor:pointer;width:20px;height:20px;border-radius:50%;border:2px solid #ffffffcc;box-shadow:0 2px 8px #0006;transition:transform .15s,box-shadow .15s}
+.mbx-pick button:hover{transform:scale(1.2)}.mbx-pick button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mbx-pick button.on{transform:scale(1.3);box-shadow:0 0 0 3px #ffffff66,0 4px 12px #0008}
+.mbx-pick .mbx-a{width:auto;height:20px;padding:0 9px;border-radius:99px;background:#0b1230cc;color:#fff;font:700 10.5px/16px "Plus Jakarta Sans",Poppins,sans-serif;letter-spacing:.04em}
+.mbx-pick .mbx-a.on{background:#fff;color:#0b1230;transform:none}
+.mbx-fade{animation:mbxF .7s ease both}
+@media(max-width:480px){.lx.lts-mobius{border-radius:22px}.lx.lts-mobius.lts-mobius .lx-body{height:auto;min-height:640px;padding:26px 12px 62px}}
+@media(prefers-reduced-motion:reduce){.lx.lts-mobius *{animation:none!important}}
+""")
+    for n, (sw, v, extra) in enumerate(_MB_T, 1):
+        sel = 'html[data-mb="%d"] .lx.lts-mobius' % n
+        css.append(sel + "{--bg:%(bg)s;--cbg:%(cbg)s;--cbd:%(cbd)s;--h:%(h)s;--s:%(s)s;--ibg:%(ibg)s;--itx:%(itx)s;--ibd:%(ibd)s;--ph:%(ph)s;--btn:%(btn)s;--bsh:%(bsh)s;--bt:%(bt)s;--fg:%(fg)s;--sh:%(sh)s;--ic:%(ic)s;--il:%(il)s;--logo:%(logo)s}" % v)
+        ex = extra.replace(".b:before", sel + " .lx-body:before").replace(".b:after", sel + " .lx-body:after").replace(".c .lx-card", sel + " .lx-card").replace(".c{", sel + " .lx-body{")
+        for tk, val in (("@M@", _MB_M), ("@MOUNT@", _MB_MOUNT), ("@PLANE@", _MB_PLANE), ("@PINES@", _MB_PINES), ("@AUR@", _MB_AUR_MT), ("@PERSON@", _MB_PERSON)): ex = ex.replace(tk, val)
+        css.append(ex)
+    return "".join(css)
+
+_MB_HEAD_JS = "<script>(function(){var i=0,p=0;try{i=parseInt(localStorage.getItem('mbx_i'),10)||0;p=localStorage.getItem('mbx_pin')==='1';if(i<1||i>10)i=1+Math.floor(Math.random()*10);else if(!p&&!sessionStorage.getItem('mbx_s'))i=i%10+1;sessionStorage.setItem('mbx_s','1');localStorage.setItem('mbx_i',i)}catch(e){if(!i)i=1+Math.floor(Math.random()*10)}document.documentElement.setAttribute('data-mb',i)})();</script>"
+_MB_JS = """<script>
+(function(){
+  var lx = document.querySelector('.lx.lts-mobius'); if (!lx) return;
+  var body = lx.querySelector('.lx-body'); if (!body) return;
+  var N = 10, SW = %s, NM = %s, root = document.documentElement;
+  var ls = {g: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, s: function(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }};
+  var pinned = ls.g('mbx_pin') === '1';
+  var pick = document.createElement('div'); pick.className = 'mbx-pick'; pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Login design');
+  var dots = [];
+  for (var k = 1; k <= N; k++) (function(n){
+    var b = document.createElement('button'); b.type = 'button'; b.style.background = SW[n - 1]; b.title = NM[n - 1]; b.setAttribute('aria-label', 'Design ' + n + ': ' + NM[n - 1]);
+    b.addEventListener('click', function(){ pinned = true; ls.s('mbx_pin', '1'); auto.classList.remove('on'); show(n, true); });
+    pick.appendChild(b); dots.push(b);
+  })(k);
+  var auto = document.createElement('button'); auto.type = 'button'; auto.className = 'mbx-a' + (pinned ? '' : ' on'); auto.textContent = 'AUTO'; auto.title = 'Change the design automatically';
+  auto.addEventListener('click', function(){ pinned = false; ls.s('mbx_pin', '0'); auto.classList.add('on'); show(cur() + 1, true); });
+  pick.appendChild(auto); body.appendChild(pick);
+  var card = lx.querySelector('.lx-card'), h2 = card && card.querySelector('h2'), sp = card && card.querySelector('p'), RT = sp ? sp.textContent : '';
+  var HD = [['Welcome Back', '@'], ['@', 'Sign in to your account'], ['Welcome Back', '@'], ['@', 'Access your account'], ['@', ''], ['Welcome!', 'Sign in to continue'], ['@', 'Sign in to your account'], ['@', 'Enter your credentials'], ['Welcome Back', '@'], ['@', '']];
+  function head(n){
+    if (!h2 || !sp || !RT) return;
+    var d = HD[n - 1] || HD[0], f = function(t){ return t === '@' ? RT : t; };
+    h2.textContent = f(d[0]); sp.textContent = f(d[1]); sp.style.display = d[1] ? '' : 'none';
+  }
+  function cur(){ return parseInt(root.getAttribute('data-mb'), 10) || 1; }
+  function show(n, fade){
+    n = ((n - 1 + N) %% N) + 1;
+    if (fade) { body.classList.remove('mbx-fade'); void body.offsetWidth; body.classList.add('mbx-fade'); }
+    root.setAttribute('data-mb', n); ls.s('mbx_i', n);
+    dots.forEach(function(d, i){ d.classList.toggle('on', i === n - 1); });
+    head(n);
+  }
+  show(cur(), false);
+  setInterval(function(){
+    if (pinned || document.hidden || lx.classList.contains('go')) return;
+    var a = document.activeElement; if (a && a.tagName === 'INPUT') return;
+    var u = document.getElementById('login_u'), p = document.getElementById('login_p'); if ((u && u.value) || (p && p.value)) return;
+    show(cur() + 1, true);
+  }, 12000);
+})();
+</script>"""
+_LTS_CSS["mobius"] = _mb_build_css()
+LT_THEMES.insert(0, dict(id="mobius", name="Mobius - 10 designs", note="Portrait card with the Mobius logo; 10 designs (Earth Night, Bright Office, Neon Glow, Sunrise Valley, Glass Cubes, Paper Plane, Night Moon, Orange Pop, Aurora, Violet Glass) with a design picker - same on the Admin and Employee login (new default)"))
+_LT_IDS[:] = [t["id"] for t in LT_THEMES]
+_MB_TPL = {}
+_lts_template_u336 = _lts_template
+def _lts_template(tid):
+    t = _lts_template_u336(tid)
+    if tid != "mobius": return t
+    if tid not in _MB_TPL:
+        _MB_TPL[tid] = t.replace('<style id="lts300">', _MB_HEAD_JS + '<style id="lts300">', 1) + (_MB_JS % (json.dumps([x[0] for x in _MB_T]), json.dumps(_MB_NAMES)))
+    return _MB_TPL[tid]
+
+
 _DZN = [
     dict(id="glacier",  name="Glacier Light",  note="Crisp sky-blue panels, soft glass cards, clean blue tables", k="glacier",  a1="#0284c7", a2="#06b6d4", s1="#082f49", s2="#0c4a6e", s3="#0369a1", edge="#075985", bg1="#e0f2fe", bg2="#cffafe", base="#f0f9ff"),
     dict(id="emerald",  name="Emerald Ledger", note="Deep green sidebar, ledger lines, bottom-edged cards, zebra tables", k="emerald",  a1="#059669", a2="#84cc16", s1="#022c22", s2="#064e3b", s3="#047857", edge="#065f46", bg1="#d1fae5", bg2="#ecfccb", base="#f0fdf4"),
@@ -6294,12 +6296,9 @@ body @S@ .card:hover,body @S@ .kpi:hover{transform:translate(-2px,-2px);box-shad
 """,
 })
 for _css in list(_LTS_CSS.values()) + list(DZ_EXTRA.values()):
-    assert "{#" not in _css and "{{" not in _css and "{%" not in _css      # the CSS is placed inside Jinja templates
+    assert "{#" not in _css and "{{" not in _css and "{%" not in _css
 
 
-# ---- Update301: one "all pages" layer for every non-Classic design. The per-design CSS above only restyled cards, KPIs, tables, welcome banner and main buttons; this layer
-# carries the design colours into every other shared component used on all Admin and Employee pages (headings, links, tabs, back / small buttons, totals, notices,
-# pills, borders, focus rings, details, check boxes, selection). Classic (no design) is returned untouched. Semantic colours (green / amber / red status, Danger) are kept.
 DZ_ALL = """
 @S@{--line:@BG1@;accent-color:@A1@}
 @S@ h1,@S@ .head h1{color:@S2@}
@@ -6330,7 +6329,6 @@ def _design_css_for(role, did, panel_b):
         a = a.replace(k_, v_)
     return css + re.sub(r"\s*\n\s*", "", a)
 
-# ---- small links between the existing pages and the studio (text only)
 DZ_PAGE = DZ_PAGE.replace('<a href="/admin/theme">Classic theme &amp; layout options</a>', '<a href="/admin/theme">Classic theme &amp; layout options</a> &middot; <a href="/admin/studio"><b>Theme Studio</b> (logins + panels together)</a>', 1)
 LT_PAGE = LT_PAGE.replace('<b>Classic</b> is the current design.</p>', '<b>Classic</b> is the current design. <a href="/admin/studio"><b>Theme Studio</b></a> applies a look to the logins and the panels together.</p>', 1)
 DZ_PAGE = DZ_PAGE.replace('</style>\n<div class="head">', '.mk[data-k=glacier] .ms{margin:6px 0 6px 6px;border-radius:10px}.mk[data-k=glacier] .mk3 u{border:1px solid var(--bg1);border-radius:9px}.mk[data-k=emerald] .mk3 u{border-bottom:3px solid var(--a1);border-radius:6px}.mk[data-k=lavender] .mk3 u{border-radius:14px;box-shadow:0 3px 0 var(--bg1)}.mk[data-k=lavender] em{border-radius:999px}.mk[data-k=coral] .mk3 u{border:2px solid var(--s1);border-radius:7px;box-shadow:3px 3px 0 var(--a1)}\n</style>\n<div class="head">', 1)
@@ -6469,12 +6467,12 @@ def admin_studio_apply():
         flash("Please pick a valid option for each part.", "error"); return redirect("/admin/studio")
     try:
         _set_setting(_LT_KEYS["employee"], el); _set_setting(_LT_KEYS["admin"], al); _set_setting("ui_admin_design", ad); _set_setting("ui_emp_design", ed)
-        if ay in ("side", "top") and not f.get("reset"): _set_setting("ui_admin_layout", ay)      # same keys as Theme & Layout (/admin/theme)
+        if ay in ("side", "top") and not f.get("reset"): _set_setting("ui_admin_layout", ay)
         if ey in ("side", "top") and not f.get("reset"): _set_setting("ui_emp_layout", ey)
     except Exception as ex:
         print("theme studio save error:", repr(ex)); flash("Could not save the theme. Please try again.", "error"); return redirect("/admin/studio")
     _LT_CACHE["t"] = 0.0; session.pop("dz_try", None)
-    try:      # read the saved values back from the sheet (not the cache) so a lost save is reported
+    try:
         want = {_LT_KEYS["employee"]: el, _LT_KEYS["admin"]: al, "ui_admin_design": ad, "ui_emp_design": ed}
         if not f.get("reset"):
             if ay in ("side", "top"): want["ui_admin_layout"] = ay
@@ -6486,11 +6484,6 @@ def admin_studio_apply():
     flash("Theme applied - Employee login, Admin login, Admin pages and Employee pages updated." if not f.get("reset") else "Everything is back to the Classic look.")
     return redirect("/admin/studio")
 
-# ---------------------------------------------------------------- Update303: animated 3D TEAM background for the Employee Login page (/admin/loginbg)
-# Admin picks one of six team backgrounds (live preview of each), or uses an own https team photo with the same cinematic 3D motion, and applies it to the Employee login page.
-# The login form, sign-in route, checks, messages and scripts are NOT touched: a decorative layer (aria-hidden, pointer-events:none) is added BEHIND the existing login window.
-# Performance: pure CSS transform / opacity animation (GPU-composited), small inline SVG (no image download, no extra request), one tiny optional mouse-parallax script (desktop with a
-# mouse only), animation paused while the tab is hidden and switched off for "reduce motion"; fewer effects on phones. Settings: ui_emp_login_bg (+ ui_emp_login_bg_url).
 _TB_SKIN = ["#f1c9a5", "#e2ac80", "#c98a5b", "#9a6238", "#f6d7bd", "#d49a6a"]
 _TB_HAIR = ["#2a1d14", "#4b2e1a", "#15110f", "#6d4326", "#b4692a", "#3a3a3a"]
 _TB_CLOTH = ["#2563eb", "#0ea5e9", "#7c3aed", "#10b981", "#f59e0b", "#ef4444", "#334155", "#ec4899", "#14b8a6"]
@@ -6652,7 +6645,7 @@ def _tb_choice():
         print("login background lookup failed (existing page used):", repr(ex)); return ("", "")
 
 def _tb_apply(tpl, bg, url=""):
-    if not bg or bg not in _TB_IDS or '<div class="lx ' not in tpl: return tpl      # themes that are their own full-screen page (Update299) keep their own look
+    if not bg or bg not in _TB_IDS or '<div class="lx ' not in tpl: return tpl
     k = (hash(tpl), bg, url if bg == "photo" else "")
     if k not in _TB_TPL:
         css, html = _tb_layer(bg, url)
@@ -6704,6 +6697,9 @@ TB_PAGE = r"""<style>
 </style>
 <div class="head"><div><h1>Employee Login Background</h1><p class="mut">Add an animated <b>3D team group</b> behind the <b>Employee login</b> window. Pick a background, watch it live, then apply. The login form, sign-in checks and messages are not touched - the picture is a decorative layer behind the existing window. <a href="/admin/studio">Theme Studio</a> &middot; <a href="/admin/layoutlogin">Login Layout</a></p></div></div>
 {% if unsupported %}<div class="tb-warn">The Employee login currently uses <b>{{cur_login}}</b>, a full-screen theme with its own scene, so a team background cannot show behind it. Choose <b>Classic</b> or one of the new themes (Glacier, Emerald, Lavender, Coral) in <a href="/admin/studio">Theme Studio</a> to use a team background. The preview below shows it on the Classic login.</div>{% endif %}
+<form method="post" action="/admin/loginbg/photos" class="card"><h2 style="margin:0">Employee photos in the background</h2>
+<p class="mut">{% if photos_on %}<b>Shown</b>: employee photos appear one at a time behind the login window.{% else %}<b>Removed</b>: no employee photos appear on the login page.{% endif %}</p>
+<button class="{{'back' if photos_on else 'primary'}}" type="submit" name="photos" value="{{'off' if photos_on else 'on'}}">{{'Remove employee photos' if photos_on else 'Show employee photos'}}</button></form>
 <form method="post" action="/admin/loginbg/apply" id="tbf" class="card">
 <p class="mut" style="margin:0 0 6px">Applied now: <b>{{cur_name}}</b></p>
 <h2 style="margin:6px 0 0">1. Pick a team background</h2>
@@ -6736,7 +6732,7 @@ def admin_loginbg():
     cur, url = _tb_choice(); tid = lt_choice("employee")
     nm = {t["id"]: t["name"] for t in LT_THEMES}
     options = [dict(id=k, name=v[0], note=v[1]) for k, v in _TB_NAMES.items()]
-    return page(TB_PAGE, title="Employee Login Background", options=options, cur=cur, cur_url=url, cur_name=(_TB_NAMES[cur][0] if cur in _TB_NAMES else "None (current login page)"),
+    return page(TB_PAGE, photos_on=_tw_photos_on(fresh=True), title="Employee Login Background", options=options, cur=cur, cur_url=url, cur_name=(_TB_NAMES[cur][0] if cur in _TB_NAMES else "None (current login page)"),
                 unsupported=bool(tid and tid not in _LTS_CSS), cur_login=nm.get(tid, "the current theme"))
 
 @app.route("/admin/loginbg/apply", methods=["POST"])
@@ -6913,21 +6909,20 @@ VIEW = """<div class="card"><h2>{{s.date}} &middot; {{s.emp_name}} ({{s.emp_id}}
 <div class="totals">Productive: <b>{{s.prod|g}}</b> hrs &middot; Non-productive: <b>{{s.non|g}}</b> hrs &middot; Total: <b>{{s.total|g}}</b> / {{day|g}} hrs &middot; {% if s.off %}<b>Weekend / Holiday entry - not counted</b>{% else %}Productivity: <b>{{s.pct}}%</b> ({{s.avail|g}} hrs = 100%{% if s.ded %} &ndash; {{target|g}}-hr day less {{s.ded|g}} hr permission / half-day leave{% endif %}){% endif %}</div>
 <a href="{{back}}">Back</a></div>"""
 
-# ---------------------------------------------------------------- routes: common
 _photo_cache = {}
 @app.route("/photo/<role>")
 def photo(role):
     import base64, hashlib
     from flask import Response
     if role not in PHOTOS: abort(404)
-    if role not in _photo_cache:                                 # decode + hash once, not on every request
+    if role not in _photo_cache:
         _d = base64.b64decode(PHOTOS[role].split(",", 1)[1])
-        _photo_cache[role] = (_d, hashlib.md5(_d).hexdigest())  # etag changes automatically if the photo changes
+        _photo_cache[role] = (_d, hashlib.md5(_d).hexdigest())
     data, etag = _photo_cache[role]
     if request.headers.get("If-None-Match") == etag:
         return Response(status=304)
     resp = Response(data, mimetype="image/jpeg")
-    resp.headers["Cache-Control"] = "public, max-age=604800, immutable"   # cache for 7 days on slow connections
+    resp.headers["Cache-Control"] = "public, max-age=604800, immutable"
     resp.headers["ETag"] = etag
     return resp
 
@@ -6975,14 +6970,13 @@ def logout():
     session.clear()
     return redirect("/admin/login" if r == "admin" else "/employee/login")
 
-# ---------------------------------------------------------------- admin
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
-    if session.get("role") == "employee":               # employees never get the Admin login page
+    if session.get("role") == "employee":
         return _wrong_area("admin")
     if request.method == "POST":
         if eq(request.form["u"], ADMIN_USER) and eq(request.form["p"], ADMIN_PASS):
-            track_logout(auto=True, reason="New login")      # closes a previous session in this browser, if any
+            track_logout(auto=True, reason="New login")
             session.clear(); session.update(role="admin", name="Admin")
             track_login("ADMIN", "Admin", "-")
             _bg(prefetch, "Employees", "Productivity log", "Processes", "Leave", "Permissions", "Settings", "Holidays")
@@ -7074,7 +7068,7 @@ def admin_list(kind):
         return redirect(request.path)
     data = rows(sheet)
     if sheet == "Employees": data = sorted(data, key=sep_rank)
-    if sheet == "Processes":                      # show the hourly figure for processes saved with only the 8-hour column
+    if sheet == "Processes":
         tg = process_targets()
         for r in data:
             t = tg.get(r["Process name"])
@@ -7098,13 +7092,13 @@ def admin_edit(kind, row):
             ih, idl = HEADERS[sheet].index("Target count / hour"), HEADERS[sheet].index("Target count / 8 hrs")
             full[ih], full[idl], err = proc_targets_sync(full[ih], full[idl], old[ih], old[idl])
             if err: flash(err, "error"); return redirect(request.path)
-        if sheet == "Employees":   # office email follows the login email
+        if sheet == "Employees":
             full[HEADERS[sheet].index("Office Email ID")] = vals[heads.index("Email")]
         ws.update(range_name=f"A{row}", values=[full], value_input_option="RAW"); invalidate_cache(sheet)
         flash("Updated."); return redirect(f"/admin/{kind}")
     cur = ws.row_values(row); cur += [""] * (len(HEADERS[sheet]) - len(cur))
     vals = [cur[HEADERS[sheet].index(h)] for h in heads]
-    if sheet == "Processes":                      # prefill the derived figure so the form never looks empty
+    if sheet == "Processes":
         ihv = heads.index("Target count / hour"); dcur = cur[HEADERS[sheet].index("Target count / 8 hrs")]
         h_, d_, _e = proc_targets_sync(vals[ihv], dcur, vals[ihv], dcur)
         if not _e: vals[ihv] = h_
@@ -7263,7 +7257,7 @@ def admin_log_add():
             date, procs, notes, err = parse_form(emp_id)
             if err:
                 flash(err, "error"); return redirect(action + "&date=" + urllib.parse.quote(date, safe=""))
-            with _save_lock((emp_id, date)):                  # a double click / second tab cannot save the same day twice
+            with _save_lock((emp_id, date)):
                 if duplicate_entry(emp_id, date, fresh=True):
                     flash(f"{name} already has an entry for {date}. Use Edit on that entry instead of adding the same date again.", "error")
                     return redirect("/admin/log?emp=" + urllib.parse.quote(emp_id, safe="") + "&date=" + urllib.parse.quote(date, safe=""))
@@ -7287,7 +7281,7 @@ def admin_log_recalc():
     recs = _fetch_rows("Productivity log")
     if not recs: flash("The Productivity log is empty - nothing to recalculate."); return redirect("/admin/log")
     subs = {str(x["id"]): x for x in load_subs()}; tph = process_rates()
-    last = max(r["_row"] for r in recs); vals = [["", ""] for _ in range(last - 1)]          # row 2 .. last
+    last = max(r["_row"] for r in recs); vals = [["", ""] for _ in range(last - 1)]
     for r in recs:
         x = subs.get(str(r["Submission ID"]))
         if not x: continue
@@ -7326,7 +7320,7 @@ def admin_log_export():
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
         from openpyxl.utils import get_column_letter
-    except ImportError:      # openpyxl not installed: still give a file Excel opens
+    except ImportError:
         buf = io.StringIO(); w = csv.writer(buf)
         w.writerow([f"Productivity Log - {r['label']}"]); w.writerow(TOTAL_HEADS); w.writerows(r["totals"])
         w.writerow([]); w.writerow(SUMMARY_HEADS); w.writerows(r["summary"])
@@ -7360,7 +7354,6 @@ def admin_log_export():
                     headers={"Content-Disposition": f'attachment; filename="{fname}.xlsx"'})
 
 
-# ---------------------------------------------------------------- admin: Leave & Permission Log (all employees)
 LP_LOG = """<div class="head"><div><h1>Leave &amp; Permission Log</h1>
 <p class="mut">{{label}} &middot; every employee's leave and permission requests with dates, duration, reason and approval status. Both leave and permission requests need admin approval - use Approve / Reject in the Action column (a decision can be changed later). Holidays declared by admin are shown here too: employees cannot submit leave or productivity entries on a holiday, and holidays never reduce leave balance or count as missed entries.</p></div></div>
 <div class="card no-print"><h2>&#127774; Mark a Holiday</h2>
@@ -7531,7 +7524,6 @@ def admin_holiday_delete():
     flash(f"Holiday on {date} removed." if hits else "Holiday not found.")
     return redirect(nxt if nxt.startswith("/admin/") else "/admin/leave-permission")
 
-# ---------------------------------------------------------------- admin: notifications (background alerts)
 @app.route("/admin/notify/poll")
 @need("admin")
 def admin_notify_poll():
@@ -7545,7 +7537,6 @@ def admin_notify_poll():
     return jsonify(unseen=sum(1 for r in data if str(r.get("Seen", "")).strip() != "Yes"),
                    last=str(max(last, since)), items=items)
 
-# ---------------------------------------------------------------- admin: Employee Info (list -> employee details)
 TABS = [("personal", "Personal Details"), ("productivity", "Productivity"), ("missed", "Missed Entries"), ("leave", "Leave Log"),
         ("holidays", "Holidays"), ("mahizhchi", "Mahizhchi Log"), ("notifications", "Notifications")]
 
@@ -7740,7 +7731,6 @@ def admin_employee_info():
         return admin_productivity_overview(emps, q)
     if request.args.get("view") == "leads":
         return admin_leads_overview(emps, q)
-    # Employees with unseen login/logout notifications get their name highlighted in red.
     unseen_ids = {str(r["Employee ID"]) for r in rows("Notifications") if str(r.get("Seen", "")).strip() != "Yes"}
     for e in emps: e["flag"] = str(e["Employee ID"]) in unseen_ids
     for e in emps: e["photo"] = _ph_url(e["Employee ID"]); e["ini"] = _ph_ini(e.get("Name", ""))
@@ -7771,7 +7761,7 @@ def admin_login_add():
     except ValueError: return fail("Please choose a valid joining date.")
     invalidate_cache("Employees")
     emps = rows("Employees"); k = _key(eid); ek = email.lower()
-    for e in emps:                                               # the username / email must be unique across all logins
+    for e in emps:
         if email and (_key(e["Employee ID"]) == _key(email) or str(e.get("Email", "")).strip().lower() == ek) and _key(e["Employee ID"]) != k:
             return fail(f"The email {email} already belongs to {e['Employee ID']}.")
     existing = next((e for e in emps if _key(e["Employee ID"]) == k), None)
@@ -7836,7 +7826,7 @@ def admin_login_separation(row):
     except ValueError:
         flash("Please enter the relieving date.", "error"); return redirect(_acct_back())
     set_employee_cell(row, eid, "Separation status", st); set_employee_cell(row, eid, "Relieving date", rel)
-    set_employee_cell(row, eid, "Account locked", "Yes")                      # login access is disabled automatically
+    set_employee_cell(row, eid, "Account locked", "Yes")
     try: log_change("Employees", f"Marked {st} (relieving {rel}); login disabled", f"Employee ID {eid}")
     except Exception as ex: print("log_change failed:", ex)
     flash(f"{eid} marked {st} - relieving date {dt.date.fromisoformat(rel).strftime('%d %b %Y')}. Login access has been disabled automatically.")
@@ -7932,7 +7922,7 @@ def admin_employee_detail(eid):
         body = T_HOLIDAYS; ctx["data"] = data
     elif tab == "mahizhchi":
         body = MZ_EMPINFO; ctx["detail"] = mz_detail(emp); ctx["back"] = None
-    else:   # notifications - opening the tab marks this employee's alerts as read
+    else:
         data = [notif_view(r) for r in sorted(rows("Notifications"), key=_nid, reverse=True)
                 if _key(r["Employee ID"]) == _key(eid)][:200]
         fresh = [v for v in data if v["new"]]
@@ -7943,8 +7933,6 @@ def admin_employee_detail(eid):
         body = T_NOTIF; ctx["data"] = data
     return page(EMP_HEAD + body, title=emp["Name"], **ctx)
 
-# ---------------------------------------------------------------- Update235: detailed Productivity Log of Associate Manager / Team Lead / Senior Team Lead
-# Admin > Employee Info > click the employee's name. Shows ONLY the Productivity Log details (no Daily Entry, no Productivity Info). Read-only.
 app.jinja_env.globals["is_plog_desig"] = lambda d: desig_view_only(d)
 
 T_PLOG = """<div class="head"><div><h1>{{emp['Name']}} &mdash; Productivity Log</h1>
@@ -7996,7 +7984,7 @@ def plog_ctx(eid, month, cutoff=False):
     prefetch(*ADMIN_EMP_SHEETS)
     emp = emp_or_404(eid); eid = str(emp["Employee ID"])
     subs = load_subs(eid)
-    if cutoff:      # Update329: Manager / Team Lead / Senior Team Lead views - nothing after the Resigned / NCNS relieving date
+    if cutoff:
         _c = plog_cut(eid)
         if _c: subs = [x for x in subs if str(x["date"])[:10] <= _c]
     label = "All time"
@@ -8083,8 +8071,6 @@ def admin_permission_approve(eid, row):
 def admin_permission_reject(eid, row):
     return _review_permission(eid, row, "Rejected")
 
-# ---------------------------------------------------------------- employee
-# (n = unknown username OR no Gender on file, so an unknown name and a blank Gender look identical). Rate-limited per address.
 _lc_hits = {}
 @app.route("/login-char")
 def login_char_lookup():
@@ -8114,14 +8100,14 @@ def login_char_lookup():
 
 @app.route("/employee/login", methods=["GET", "POST"])
 def employee_login():
-    if session.get("role") == "admin":                  # the admin uses the Admin login only
+    if session.get("role") == "admin":
         return _wrong_area("employee")
     if request.method != "POST": _prewarm_employees()
     if request.method == "POST":
         _emps_ = rows("Employees")
         u_typed = request.form["u"].strip()[:120]; u = u_typed.lower()
         _hit0 = next((x for x in _emps_ if u in (str(x["Employee ID"]).lower(), str(x["Email"]).lower())), None)
-        if _hit0 is not None and emp_locked(_hit0):      # Locked or Resigned / NCNS: never signs in, whatever the password
+        if _hit0 is not None and emp_locked(_hit0):
             flash("Your account is locked. Please contact your Manager, Team Lead, or Admin.", "error")
             return page(login_tpl("employee"), title="Employee login", ph="Employee ID or Email", role="employee", lxg="", u=u_typed,
                         admin_avatar=render_fast(AVATAR3D, gender="male", initials="E"))
@@ -8135,14 +8121,14 @@ def employee_login():
                     flash(MOBILE_BLOCK_MSG, "error")
                     return page(login_tpl("employee"), title="Employee login", ph="Employee ID or Email", role="employee", lxg="", u=u_typed,
                                 admin_avatar=render_fast(AVATAR3D, gender="male", initials="E"))
-                track_logout(auto=True, reason="New login")      # closes a previous session in this browser, if any
+                track_logout(auto=True, reason="New login")
                 session.clear()
                 session.update(role="employee", emp_id=str(e["Employee ID"]), name=e["Name"], band=e["Band"],
                                designation=str(e.get("Designation", "")))
                 track_login(session["emp_id"], session["name"], session["band"])
                 session["dq_id"] = uuid.uuid4().hex; session["dq_n"] = 1
                 _bg(quote_prepare, session["emp_id"])
-                _bg(warm_employee_cache)                  # dashboard data loads while the welcome animation plays
+                _bg(warm_employee_cache)
                 resp = redirect("/employee")
                 try:
                     _g = gender_of(e)
@@ -8151,7 +8137,7 @@ def employee_login():
                 except Exception: pass
                 return resp
         _hit = next((x for x in _emps_ if u in (str(x["Employee ID"]).lower(), str(x["Email"]).lower())), None)
-        if _hit is None: flash("Username not found or account locked. Please contact your Manager, Team Lead, or Admin.", "error")      # unknown / invalid username, or locked account (whatever the password)
+        if _hit is None: flash("Username not found or account locked. Please contact your Manager, Team Lead, or Admin.", "error")
         else: flash("Wrong username or password. Please try again.", "error")
     return page(login_tpl("employee"), title="Employee login", ph="Employee ID or Email", role="employee", lxg="", u=(u_typed if request.method == "POST" else ""),
                 admin_avatar=render_fast(AVATAR3D, gender="male", initials="E"))
@@ -8164,8 +8150,8 @@ def form_page(sub, action, heading):
     if not any(is_poc(n) for n in names): names.insert(max(len(names) - 1, 0), POC_SAMPLE_PROCESS)
     if not any(is_training(n) for n in names): names.insert(max(len(names) - 1, 0), TRAINING_PROCESS)
     tph = process_rates()
-    perm = {d: h for (_k, d), h in deduction_map(sub.get("emp_id"), pending=True).items()}      # approved + pending (Update264) permission + half-day leave hours, by date
-    maxdate = ""          # no upper limit on the entry date - employees may pick any date they need
+    perm = {d: h for (_k, d), h in deduction_map(sub.get("emp_id"), pending=True).items()}
+    maxdate = ""
     jd_ = join_date(sub.get("emp_id")) if session.get("role") == "employee" else None
     mindate = str(jd_) if jd_ else ""
     return FORM, dict(sub=sub, action=action, heading=heading, names=names, tph=tph, day=day_limit(), target=target_hours(),
@@ -8202,7 +8188,7 @@ WELCOME = """<style>
 .wl.employee{background:radial-gradient(900px 420px at 80% 0%,#ffb37066,transparent 60%),linear-gradient(120deg,#3b1f6e 0%,#a3407f 48%,#f29a63 100%)}
 .wl .scene{border-radius:0}
 .wl-card{position:absolute;left:50%;top:50%;width:min(380px,88vw);background:#fff;border-radius:14px;padding:26px 28px 22px;text-align:center;z-index:5;
- box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44px -6px #ffffff55;animation:wlPop .55s cubic-bezier(.22,1,.36,1) both;transform:translate(-50%,-50%)}
+box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44px -6px #ffffff55;animation:wlPop .55s cubic-bezier(.22,1,.36,1) both;transform:translate(-50%,-50%)}
 @keyframes wlPop{from{opacity:0;transform:translate(-50%,-46%) scale(.95)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .wl-card h1{font-family:Georgia,serif;font-size:27px;margin:0 0 4px;color:#5b4fb0;word-break:break-word}
 .wl-card p{margin:0 0 14px;color:#6b7390;font-size:13px}
@@ -8234,15 +8220,10 @@ def admin_welcome():
     return redirect("/admin/summary")
     return page(WELCOME, title="Welcome", wl_gender="male", bare=True)
 
-# ---------------------------------------------------------------- employee GROUP CHAT (Update80 / Update82)
-# ONE group = every employee who is online right now. Nobody is added by hand: coming online joins the group, going offline leaves it.
-# The chat is a floating icon (bottom-right) on every employee page. Messages AND attachments live in memory only and are deleted GC_TTL seconds
-# (12 hours) after sending. Update82: files, images/photos and emoji.
 _gc, _gc_read, _gc_seq, _gc_lock = [], {}, [0], threading.Lock()
 GC_MAX_LEN, GC_KEEP, GC_TTL = 500, 30000, 12 * 3600
-GC_MAX_FILE  = 5 * 1024 * 1024        # largest single attachment
-GC_MAX_STORE = 150 * 1024 * 1024      # all attachments together; the oldest ones are dropped first when this is exceeded
-# Never accept programs / scripts / web pages: they could be dangerous when opened. Everything else (documents, sheets, PDFs, zips, photos...) is fine.
+GC_MAX_FILE  = 5 * 1024 * 1024
+GC_MAX_STORE = 150 * 1024 * 1024
 GC_BLOCKED_EXT = {"exe", "bat", "cmd", "com", "scr", "msi", "msp", "dll", "js", "mjs", "vbs", "vbe", "wsf", "ps1", "psm1", "sh", "bash", "jar", "apk",
                   "app", "pif", "cpl", "reg", "lnk", "hta", "html", "htm", "xhtml", "svg", "php", "py", "pyc", "iso", "dmg"}
 
@@ -8289,9 +8270,9 @@ def gc_state():
     ids = {r["id"] for r in members}
     with _gc_lock:
         _gc_purge()
-        for k in [k for k in _gc_read if k not in ids]: del _gc_read[k]      # went offline -> left the group
+        for k in [k for k in _gc_read if k not in ids]: del _gc_read[k]
         top = max([m["id"] for m in _gc] or [0])
-        if me not in _gc_read or request.args.get("open") == "1": _gc_read[me] = top   # just joined: nothing unread; panel open: all read
+        if me not in _gc_read or request.args.get("open") == "1": _gc_read[me] = top
         unread = sum(1 for m in _gc if m["frm"] != me and m["id"] > _gc_read[me])
         conv = [m for m in _gc if m["id"] > after][-200:]
         out = [dict(id=m["id"], name=m["name"], text=m["text"], t=m["t"], ts=m["ts"], mine=(m["frm"] == me), att=_gc_att_pick(m)) for m in conv]
@@ -8302,7 +8283,7 @@ def gc_state():
 @need("employee")
 def gc_send():
     me = str(session.get("emp_id", ""))
-    if request.content_length and request.content_length > GC_MAX_FILE + 256 * 1024:      # refuse before reading the upload
+    if request.content_length and request.content_length > GC_MAX_FILE + 256 * 1024:
         return jsonify(ok=False, error="That file is too large - the limit is 5 MB."), 413
     text = (request.form.get("text") or "").strip()[:GC_MAX_LEN]
     up = request.files.get("file")
@@ -8327,7 +8308,7 @@ def gc_send():
         del _gc[:-GC_KEEP]
         _gc_read[me] = _gc_seq[0]
         total = sum(len(m["att"]["data"]) for m in _gc if m.get("att") and m["att"]["data"] is not None)
-        for m in _gc:                                                       # over the storage cap: free the oldest attachments first
+        for m in _gc:
             if total <= GC_MAX_STORE: break
             a = m.get("att")
             if a and a["data"] is not None and m["id"] != _gc_seq[0]:
@@ -8362,7 +8343,7 @@ def employee_work_time_hidden(rest):
 @need("employee")
 def employee_ping():
     wt_seen()
-    return ("", 204)          # heartbeat; the online bookkeeping happens in _idle_auto_logout
+    return ("", 204)
 
 @app.route("/agent/lock", methods=["POST"])
 def agent_lock():
@@ -8381,7 +8362,7 @@ def agent_lock():
         if name is not None and not _waiting and _token_was_revoked(eid, j.get("token", ""), enr):
             _enr_err(eid, name, "Agent credentials were revoked - computer %s must be reinstalled" % (str(j.get("host", ""))[:40] or "?"))
         return ("", 403)
-    if name is None: return ("", 403)                                  # unknown / deleted employee: the agent drops the event
+    if name is None: return ("", 403)
     if str((enr or {}).get("Status", "")).strip() == "Disabled": return ("", 403)
     if not _consent_ok(eid): return ("", 403)
     if j.get("e") == "check": return ("", 204)
@@ -8395,10 +8376,9 @@ def agent_lock():
         if kind in ("locked", "unlocked", "reason"): wt_lock_apply(eid, name, kind, when, rsn, "Agent")
         elif kind in ("screen_off", "screen_on"): activity_log(eid, name, "Screen OFF" if kind == "screen_off" else "Screen ON", when, "Agent", rsn)
     except Exception as e:
-        print("work-time agent error:", repr(e)); return ("", 503)           # the agent keeps the event and retries
+        print("work-time agent error:", repr(e)); return ("", 503)
     return ("", 204)
 
-# ---- Update161: automatic enrolment - IT deploys ONE script to every PC; the agent finds its employee from the Windows account (no per-employee setup)
 WT_ENROLL_KEY = os.getenv("WT_ENROLL_KEY", "").strip()
 
 @app.route("/agent/enroll", methods=["POST"])
@@ -8409,7 +8389,7 @@ def agent_enroll():
     try: ok = bool(WT_ENROLL_KEY) and hmac.compare_digest(str(j.get("key", "")).encode(), WT_ENROLL_KEY.encode())
     except Exception: ok = False
     if not ok:
-        print("agent enrol refused: wrong enrolment key"); return ("", 403)       # never attributable to an employee, so nothing is written to the sheet
+        print("agent enrol refused: wrong enrolment key"); return ("", 403)
     upn, user = str(j.get("upn", "")).strip().lower(), str(j.get("user", "")).strip().lower()
     emps = [e for e in rows("Employees") if str(e.get("Employee ID", "")).strip() and not emp_locked(e)]
     mails = lambda e: {str(e.get(c, "")).strip().lower() for c in ("Office Email ID", "Email", "Personal Email ID")} - {""}
@@ -8482,7 +8462,6 @@ def _wt_events(d, emp=""):
                         sec=_secs(r.get("Duration", "")) if end else int(max(now - st0, 0))))
     return out
 
-# ---------------------------------------------------------------- Update134: weekly / monthly working-time report (Admin only)
 def _wt_period(period, d):
     day = dt.date.fromisoformat(d)
     if period == "week":
@@ -8595,7 +8574,6 @@ def admin_work_time_events_export():
     resp.headers["Content-Disposition"] = f"attachment; filename=lock_events_{d}.csv"
     return resp
 
-# ---- Update166: Admin-only agent installation / management (every endpoint below is @need("admin") - checked on the server, employees get no page, button, token or key)
 WT_APPROVAL_SEC = 600
 def _wt_approve(kind): session["wt_ok"] = [str(kind), int(time.time())]
 def _wt_approved(kind):
@@ -9079,11 +9057,6 @@ def admin_work_time_agent_installer():
     resp = Response("\ufeff" + ps, mimetype="text/plain"); resp.headers["Content-Disposition"] = f"attachment; filename=install_{re.sub(r'[^A-Za-z0-9_-]+', '_', eid)}.ps1"; resp.headers["Cache-Control"] = "no-store"
     return resp
 
-# ---------------------------------------------------------------- Update167: Admin import of Productivity log rows (CSV / XLSX) + date repair
-# /admin/log/import       upload a CSV / XLSX -> "Preview" first, tick "Save" to write. Duplicates are skipped, dates are normalised to YYYY-MM-DD,
-#                         Target Count / Productivity % are filled with the app's own formula (entry_metrics) when the file has none.
-# /admin/log/fix-dates    one click: rewrites any Date cell of the Productivity log that is not YYYY-MM-DD (the Overview / reports read Date as text, so
-#                         "8/10/2026" or "2026-10-08 00:00:00" rows were invisible to the October figures).
 import hashlib as _ih
 
 _IMP_ALIAS = {
@@ -9255,14 +9228,13 @@ def admin_work_time():
         v_ = _wt_sheet_vals(c_)
         r_["on_n"] = v_[0]; r_["last_lock"] = v_[1]; r_["last_unlock"] = v_[2]
         r_["a_scr"], r_["a_lm"], r_["a_la"], r_["a_lu"], r_["a_log"] = v_[3], v_[4], v_[5], v_[6], v_[7]
-        if c_ and c_["off"] > (r_["locks"] if r_["locks"] != "" else 0): r_["locks"] = c_["off"]      # the count can never be below the saved events
+        if c_ and c_["off"] > (r_["locks"] if r_["locks"] != "" else 0): r_["locks"] = c_["off"]
     return page(WT_ADMIN, title="Work Time", back=request.full_path.rstrip("?"), unshared=[e for e in _emps_ if _key(e["Employee ID"]) not in _shr_], n_shared=len(_shr_), n_total=len(_emps_), d=d, today=str(today_local()), rows=data, live=(d == str(today_local())),
                 req=_hms(WT_REQUIRED_SEC), brk_allowed=_hms(WT_ALLOWED_BREAK_SEC),
                 n_ok=sum(r["tone"] == "ok" for r in data), n_short=sum(r["tone"] in ("warn", "bad") for r in data),
                 n_none=sum(r["state"] == "No login" for r in data),
                 n_notrack=sum(r["state"] != "No login" and r["lt"] not in ("Active", "Active (agent)") for r in data))
 
-# ---------------------------------------------------------------- Update157: Admin > Work Time > click an employee = that employee's complete work-time details
 WT_EMP = """<div class="card"><h2 style="margin-top:0">{{name}} <small class="mut">&middot; {{eid}} &middot; Work Time details</small></h2>
 <form method="get" class="no-print" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
 <a class="btnl" href="?date={{prev}}">&larr; Previous day</a>
@@ -9303,7 +9275,7 @@ def admin_work_time_employee(eid):
     mine = lambda r: _key(r.get("eid", "")) == _key(eid)
     day = next((r for r in _wt_report(d) if mine(r)), None) or dict(eid=eid, name=eid, login="", logout="", sys_on="", brk="", locks="", work="", status="No login", tone="mut", lt="", state="No login")
     name = day["name"] or eid
-    sess = []                                                      # login / logoff sessions of the day (Attendance sheet)
+    sess = []
     for r in rows("Attendance"):
         if _key(r.get("Employee ID", "")) == _key(eid) and _iso_date(r.get("Date")) == d:
             sess.append(dict(login=str(r.get("Login time", "")), logout=str(r.get("Logout time", "")).strip(), dur=str(r.get("Duration", "")), typ=str(r.get("Logout type", ""))))
@@ -9380,7 +9352,6 @@ def _act_counts(d):
         for k in (e["type"], e["kind"]): o[k] = o.get(k, 0) + 1
     return out
 
-# ---------------------------------------------------------------- Update159: ONE source for every count shown on the Admin Work Time pages and written to the Work Time sheet
 def _wt_day_counts(d):
     """{EMPLOYEE KEY: counts} for one date. Lock Events (start, end, FINAL reason) is the record of every lock / screen-off period, so Screen OFF / ON counts, the
     Manual / Automatic / Undetected split and the last OFF / ON times can never disagree. Login / Logoff and agent screen-power events come from the Activity Log.
@@ -9406,7 +9377,7 @@ def _wt_day_counts(d):
         c = row(r.get("Employee ID"), r.get("Employee name"))
         if t == "Login": c["login"] += 1; c["k"]["Automatic login" if det.startswith("Automatic") else "Manual login"] += 1
         elif t == "Logoff": c["logoff"] += 1; c["k"]["Automatic logoff" if det.startswith("Automatic") else "Manual logoff"] += 1
-        elif t == "Screen OFF" and not det.startswith("Sleep"): c["ag"][0] += 1          # a sleep is already a Lock Event - not counted twice
+        elif t == "Screen OFF" and not det.startswith("Sleep"): c["ag"][0] += 1
         elif t == "Screen ON" and not det.startswith("Sleep"): c["ag"][1] += 1
     for c in out.values():
         for kind, b in (("Manual", c["man"]), ("Automatic", c["aut"]), ("Undetected", c["und"])): c["k"][kind + " lock"], c["k"][kind + " unlock"] = b
@@ -9440,7 +9411,7 @@ def _wt_sync_loop():
     while True:
         try:
             _tl.fresh = True; today = today_local(); days = [str(today)]
-            if prev_day != today: days.append(str(today - dt.timedelta(days=1))); prev_day = today        # after midnight: finish yesterday once
+            if prev_day != today: days.append(str(today - dt.timedelta(days=1))); prev_day = today
             for ds in days: _wt_sync_sheet(ds)
         except Exception as ex: print("work-time sheet sync error:", repr(ex))
         finally: _tl.fresh = False
@@ -9463,7 +9434,7 @@ def admin_work_time_activity():
     typ = typ if typ in ACT_TYPES else ""
     _wt_fresh()
     allev = _act_events(d, emp); seen = {}
-    for e in allev:                                                # running count: Nth event of its kind for this employee on this day
+    for e in allev:
         k = (e["eid"], e["kind"]); seen[k] = seen.get(k, 0) + 1; e["nth"] = seen[k]
     evs = [e for e in allev if not typ or e["type"] == typ]
     dc = _wt_day_counts(d); shared = wts_ids(); counts = []
@@ -9517,7 +9488,6 @@ def admin_work_time_export():
 def admin_online_poll():
     return jsonify(items=online_list())
 
-# ---------------------------------------------------------------- Update158: sidebar Calendar = "My Attendance" (Present / Absent per date)
 def employee_att_map(eid, months=13):
     """{ 'YYYY-MM-DD': 'P' | 'A' | 'L' | 'H' | 'O' | 'W' } for the last `months` months up to today (re-built on every page load, so it is always current).
     P = Present (a login in the Attendance sheet OR a productivity entry), A = Absent (past working day with no login / entry / leave),
@@ -9539,7 +9509,7 @@ def employee_att_map(eid, months=13):
         ds = str(d)
         if is_holiday(ds): out[ds] = "O"
         elif is_off(ds): out[ds] = "W"
-        elif d > today or (jd and d < jd): pass            # future working days and dates before joining are left blank
+        elif d > today or (jd and d < jd): pass
         elif ds in full: out[ds] = "L"
         elif ds in half: out[ds] = "H"
         elif ds in present: out[ds] = "P"
@@ -9591,7 +9561,7 @@ def employee_welcome():
 @need("employee")
 def employee_home():
     if hide_entry_pages(): return redirect("/employee/team-logs")
-    prefetch(*EMP_PAGE_SHEETS)          # cold cache: fetch all sheets together instead of one by one
+    prefetch(*EMP_PAGE_SHEETS)
     today = str(today_local())
     session["designation"] = find_designation(session["emp_id"], session["name"], session["band"])
     if is_view_only(session["emp_id"]):
@@ -9618,7 +9588,7 @@ def employee_home():
     perm_used = permission_hours_used(session["emp_id"], today[:7])
     perm_taken = permission_hours_taken(session["emp_id"], today[:7])
     cut = str(t0 - dt.timedelta(days=6))
-    tgt_miss = [m for s_ in all_mine if s_["date"] >= cut for m in sub_misses(s_)][:12]     # newest entries first
+    tgt_miss = [m for s_ in all_mine if s_["date"] >= cut for m in sub_misses(s_)][:12]
     return page(EMP_MARQUEE + EMP_TOP + EMP_MSUM + EMP_ALERT + EMP_TARGET + body + '<h2>Submitted today</h2>' + LIST + BLOOM + SAVED_ANIM,
                 title="Daily productivity", missed=missed, subs=mine, tgt_miss=tgt_miss, bloom=bool(session.pop("bloom", False)),
                 saved_anim=bool(session.pop("saved_anim", False)),
@@ -9627,11 +9597,18 @@ def employee_home():
                 today_perm=today_perm, perm_limit=PERMISSION_MONTHLY_LIMIT, perm_used=perm_used,
                 perm_remaining=round(PERMISSION_MONTHLY_LIMIT - perm_used, 2), perm_taken=perm_taken, **ctx)
 
-def prod_months():
-    """Update91: months an employee can open on Productivity Info - the current month and the previous month."""
+def prod_months(dates=()):
+    """Update91: months an employee can open on Productivity Info - the current month and the previous month.
+    Update335: PLUS every earlier month in which the employee has entries (e.g. October when it is December), newest first - before, anything older than last month was missing from the month picker."""
     t = today_local(); cur = t.replace(day=1)
     prev = (cur - dt.timedelta(days=1)).replace(day=1)
-    return [cur, prev]
+    seen = {cur, prev}
+    for d in dates:
+        try:
+            y, m_ = int(str(d)[:4]), int(str(d)[5:7]); first = dt.date(y, m_, 1)
+        except Exception: continue
+        if first <= cur: seen.add(first)
+    return sorted(seen, reverse=True)
 
 @app.route("/employee/productivity")
 @need("employee")
@@ -9641,35 +9618,36 @@ def employee_productivity():
     if hide_entry_pages(): return redirect("/employee/team-logs")
     prefetch("Productivity log", "Processes", "Employees", "Settings", "Permissions", "Holidays")
     today = today_local()
-    months = prod_months()
-    pick = (request.args.get("month") or "").strip()
-    sel = next((m for m in months if str(m)[:7] == pick), months[0])
-    month = str(sel)[:7]                                # e.g. 2026-09
-    is_cur = sel == months[0]
-    mlabel = sel.strftime("%B %Y")
     all_mine = [s for s in load_subs(session["emp_id"]) if s["emp_id"] == session["emp_id"]]
+    months = prod_months([s_["date"] for s_ in all_mine])
+    pick = (request.args.get("month") or "").strip()
+    cur_m = today.replace(day=1)
+    sel = next((m for m in months if str(m)[:7] == pick), cur_m)
+    month = str(sel)[:7]
+    is_cur = sel == cur_m
+    mlabel = sel.strftime("%B %Y")
     month_subs = sorted((s for s in all_mine if str(s["date"]).startswith(month)),
                         key=lambda s: s["date"], reverse=True)
-    counted = [s for s in month_subs if not s["off"]]    # weekly-off entries are not calculated
+    counted = [s for s in month_subs if not s["off"]]
     m_count = len(counted)
     perms = sorted((r for r in rows("Permissions")
                     if str(r["Employee ID"]) == session["emp_id"] and str(r["Date"]).startswith(month)),
                    key=lambda r: r["Applied at"], reverse=True)
     m_perm = sum(num(r.get("Hours")) for r in perms if str(r.get("Status", "")).strip() == "Approved")
-    m_prod = sum(s["prod"] for s in counted)             # hours really worked
+    m_prod = sum(s["prod"] for s in counted)
     m_non = sum(s["non"] for s in counted)
-    m_ded = sum(s["ded"] for s in counted)               # approved permission + half-day leave hours taken off the days worked
-    m_avail = sum(s["avail"] for s in counted)           # working hours available (100%)
+    m_ded = sum(s["ded"] for s in counted)
+    m_avail = sum(s["avail"] for s in counted)
     m_pct = min(round(m_prod / m_avail * 100), 100) if m_avail > 0 else 0
-    nxt = "/employee/productivity?month=" + month        # View / Edit / Delete come back to this month
+    nxt = "/employee/productivity?month=" + month
     body = (
         '<div class="head"><h1>Productivity Info</h1></div>'
         '<form method="get" action="/employee/productivity" class="card no-print" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
         '<label style="margin:0"><b>Month</b> <select name="month" onchange="this.form.submit()">'
         '{% for m in months %}<option value="{{m.strftime(\'%Y-%m\')}}"{{\' selected\' if m==sel else \'\'}}>{{m.strftime(\'%B %Y\')}} &ndash; Productivity</option>{% endfor %}'
         '</select></label><noscript><button class="primary">Show</button></noscript>'
-        '{% if not is_cur %}<span class="mut">Previous month &ndash; you can view, edit or delete your own entries.</span>{% endif %}</form>'
-        '<h2>{{ \'This month\' if is_cur else \'Previous month\' }} ({{mlabel}})</h2>'
+        '{% if not is_cur %}<span class="mut">{{ \'Previous month\' if sel==months[1] else \'Earlier month\' }} &ndash; you can view, edit or delete your own entries.</span>{% endif %}</form>'
+        '<h2>{{ \'This month\' if is_cur else (\'Previous month\' if sel==months[1] else \'Earlier month\') }} ({{mlabel}})</h2>'
         '<div class="totals">Entries: <b>{{m_count}}</b> &middot; '
         'Productive: <b>{{m_prod|g}}</b> hrs &middot; '
         'Non-productive: <b>{{m_non|g}}</b> hrs &middot; '
@@ -9732,7 +9710,7 @@ def employee_save():
         _employee_save_impl()
         msgs = [(c, m) for c, m in session.pop("_flashes", [])]
         ok = bool(session.pop("saved_anim", False))
-        if ok and session.pop("bloom", False): msgs.append(("message", "\U0001F338 100% Target Achieved!"))      # shown now, not on a later page load
+        if ok and session.pop("bloom", False): msgs.append(("message", "\U0001F338 100% Target Achieved!"))
         return jsonify(ok=ok, sid=(getattr(_g, "saved_sid", None) if ok else None), messages=[dict(kind=c, text=m) for c, m in msgs])
     except Exception as ex:
         import traceback; traceback.print_exc()
@@ -9765,7 +9743,6 @@ def _employee_save_impl():
             return redirect("/employee")
         flash("Your entry could not be saved right now (the data service is busy). Nothing was lost - please wait a few seconds and press Save again.", "error")
         return redirect("/employee")
-    # ---- the data is saved from here on: nothing below may turn a successful save into an error page ----
     try:
         from flask import g as _g; _g.saved_sid = sid_new
     except Exception: pass
@@ -9775,7 +9752,7 @@ def _employee_save_impl():
     except Exception as ex: print("log_change failed:", ex)
     try:
         miss = [] if is_off(date) else miss_lines(date, [(n, h, c) for n, h, c, _d in procs])
-        if miss: flash(target_alert_text(miss), "error")           # employee is told straight away that the target was missed
+        if miss: flash(target_alert_text(miss), "error")
         if not is_off(date) and not miss and sum(p_[1] for p_ in procs) + sum(n_[1] for n_ in notes) + 1e-9 >= required_hours(session["emp_id"], date, pending=True):
             session["bloom"] = True
     except Exception as ex:
@@ -9792,7 +9769,7 @@ def entry_edit(sid):
         date, procs, notes, err = parse_form(s["emp_id"])
         if err:
             flash(err, "error"); return redirect(request.full_path.rstrip("?"))
-        changed = entry_diff(s, date, procs, notes)          # compare with the saved entry before it is replaced
+        changed = entry_diff(s, date, procs, notes)
         with _save_lock((s["emp_id"], "edit")):
             if duplicate_entry(s["emp_id"], date, skip_sid=sid, fresh=True):
                 flash(f"An entry for {date} already exists. Choose a different date or edit that entry.", "error"); return redirect(request.full_path.rstrip("?"))
@@ -9826,13 +9803,12 @@ def entry_delete(sid):
                f"Entry {s['date']} ({_fmt_num(s['prod'])} productive hr, {_fmt_num(s['non'])} non-productive hr)")
     flash("Deleted."); return redirect(next_url() or home())
 
-# ---------------------------------------------------------------- leave + reports
 app.jinja_env.filters["tone"] = lambda v: "" if v >= 90 else ("a" if v >= 75 else "r")
 
-def workdays(start, end):          # Mon-Sat (Sunday = weekly off)
+def workdays(start, end):
     n, d = 0, start
     while d <= end:
-        n += not is_off(d)          # weekly offs AND holidays are not working days
+        n += not is_off(d)
         d += dt.timedelta(days=1)
     return n
 
@@ -9847,9 +9823,9 @@ def month_range(m):
 def report(employees, subs, leaves, start, end):
     wd, a, b, out = workdays(start, end), str(start), str(end), []
     T = target_hours()
-    perms = rows("Permissions")     # fetched once, filtered per employee below
-    dmap = deduction_map()          # approved permission / half-day leave hours per employee and date
-    leaves = live_leaves(leaves)    # rejected leave does not count
+    perms = rows("Permissions")
+    dmap = deduction_map()
+    leaves = live_leaves(leaves)
     for e in employees:
         eid = str(e["Employee ID"]).strip(); ek = _key(eid)
         jd_ = join_date(eid)
@@ -9859,7 +9835,7 @@ def report(employees, subs, leaves, start, end):
         days = {s["date"] for s in mine}
         mylv = [l for l in leaves if _key(l["Employee ID"]) == ek and ea <= l["Date"] <= b and not is_off(l["Date"])]
         lv = {l["Date"] for l in mylv if not leave_is_half(l)} - days
-        half = {l["Date"] for l in mylv if leave_is_half(l)}            # half-day leave: 4 hrs still have to be worked
+        half = {l["Date"] for l in mylv if leave_is_half(l)}
         perm_hrs = sum(num(r.get("Hours")) for r in perms
                        if _key(r["Employee ID"]) == ek and ea <= norm_date(r["Date"]) <= b
                        and str(r.get("Status", "")).strip() == "Approved")
@@ -9869,20 +9845,17 @@ def report(employees, subs, leaves, start, end):
         for s_ in mine:
             d_ = by_day.setdefault(s_["date"], dict(prod=0.0, non=0.0, procs=[]))
             d_["prod"] += s_["prod"]; d_["non"] += s_["non"]; d_["procs"] += s_["procs"]
-        prod_hrs = sum(d_["prod"] for d_ in by_day.values())            # hours really worked
+        prod_hrs = sum(d_["prod"] for d_ in by_day.values())
         non_hrs = sum(d_["non"] for d_ in by_day.values())
-        # 100% = the hours AVAILABLE on each day worked: target (8) less approved permission / half-day leave (2-hr permission = 6, half day = 4)
         base, earned_ = 0.0, 0.0
         for d_, v_ in by_day.items():
             avail_ = max(T - dmap.get((ek, str(d_)), 0.0), 0.0)
-            base += avail_; earned_ += _day_pct(v_["prod"], avail_, tph_, v_["procs"]) / 100.0 * avail_    # same daily % the Productivity log shows
-        # ---- ATTENDANCE from each working day's real status:  Present = 1 day (100%) | Half day = 0.5 (50%) | Absent = 0 (0%)
-        full = days - half                                              # worked days that are not half-day-leave days
+            base += avail_; earned_ += _day_pct(v_["prod"], avail_, tph_, v_["procs"]) / 100.0 * avail_
+        full = days - half
         today_s = str(today_local())
-        # today is still running: with no entry / leave yet it is "not marked" - it is NOT counted as Absent until the day is over
         pending_today = 1 if (ea <= today_s <= b and not is_off(today_s) and today_s not in (days | lv | half)) else 0
-        wd_e = wd_i - pending_today                                       # working days that have a status so far
-        credit = len(full) + 0.5 * len(half)                            # Present 1 + Half day 0.5 + Absent 0
+        wd_e = wd_i - pending_today
+        credit = len(full) + 0.5 * len(half)
         present_n = credit
         leave_n = len(lv) + 0.5 * len(half)
         absent_n = max(wd_e - len(full | lv | half), 0)
@@ -9935,7 +9908,7 @@ def add_leave(emp, d1, d2, reason, status="Pending", enforce_limit=None, day_typ
     new = [[str(a + dt.timedelta(days=i)), eid, emp["Name"], emp["Band"], reason or "Leave", now, status,
            now if status != "Pending" else "", "Admin" if status != "Pending" else "", day_type]
            for i in range((b - a).days + 1)]
-    new = [r for r in new if r[0] not in have and not is_holiday(r[0])]   # nothing is recorded against a holiday
+    new = [r for r in new if r[0] not in have and not is_holiday(r[0])]
     if enforce_limit and new:
         added_by_month = {}
         for r in new:
@@ -9985,7 +9958,7 @@ def add_permission(emp, reason, hours, date=None):
     up to PERMISSION_MONTHLY_LIMIT hrs total (Pending + Approved) per calendar month (the month of the chosen date)."""
     eid = str(emp["Employee ID"])
     date = str(date or today_local()).strip()
-    try: date = str(dt.date.fromisoformat(date))                  # same date handling as leave: a real YYYY-MM-DD date
+    try: date = str(dt.date.fromisoformat(date))
     except ValueError: raise ValueError("Choose a valid date.")
     if is_holiday(date):
         raise ValueError(f"{date} is a holiday - permission cannot be applied for a holiday.")
@@ -10027,7 +10000,7 @@ def missing_dates(eid, subs, leaves, start, end, fmt="%d %b"):
     if jd and start < jd: start = jd
     leaves = live_leaves(leaves)
     done = {norm_date(s["date"]) for s in subs if _key(s["emp_id"]) == _key(eid)} | \
-           {norm_date(l["Date"]) for l in leaves if _key(l["Employee ID"]) == _key(eid) and not leave_is_half(l)}      # a half-day leave still needs an entry (4 hrs)
+           {norm_date(l["Date"]) for l in leaves if _key(l["Employee ID"]) == _key(eid) and not leave_is_half(l)}
     out, d = [], start
     while d <= end:
         if not is_off(d) and not is_holiday(d) and str(d) not in done:
@@ -10156,7 +10129,6 @@ w.addEventListener('pointerleave',function(){A.forEach(function(x){x.classList.r
 
 ADMIN3D_HTML = ADMIN3D
 
-# ---------------------------------------------------------------- Update218: Employee page - time-based 3D animated greeting
 def greet_parts(hour=None):
     """(greeting, theme) from the app's local time: 05-11 Morning, 12-16 Afternoon, 17-20 Evening, otherwise Night."""
     h = now_local().hour if hour is None else hour
@@ -10182,18 +10154,17 @@ app.jinja_env.globals["greet_html"] = greet_html
 app.jinja_env.globals["greet_theme"] = lambda: greet_parts()[1]
 
 EMP_GREET_CSS = r"""<style>
-/* Update218: 3D animated welcome greeting (employee page). Transform / opacity only; decorative layers are click-through and clipped inside the existing welcome card. */
 .welcome.g3d{position:relative;overflow:hidden;perspective:900px;isolation:isolate;--g1:#4f46e5;--g2:#c026d3;--g3:#0ea5e9;--orb1:#fde68a;--orb2:#f59e0b}
 .welcome.g3d[data-theme="a"]{--g1:#0284c7;--g2:#4f46e5;--g3:#06b6d4;--orb1:#fef08a;--orb2:#f59e0b}
 .welcome.g3d[data-theme="e"]{--g1:#ea580c;--g2:#c026d3;--g3:#7c3aed;--orb1:#fdba74;--orb2:#f43f5e}
 .welcome.g3d[data-theme="n"]{--g1:#4338ca;--g2:#7c3aed;--g3:#38bdf8;--orb1:#e0e7ff;--orb2:#818cf8;background:linear-gradient(120deg,#fff 0%,#eceafe 55%,#dbe7ff 100%)}
 .g3d .g3-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .g3d .g3-grid{position:absolute;left:-10%;right:-10%;bottom:-40%;height:120%;opacity:.28;transform:rotateX(62deg);transform-origin:50% 100%;
- background-image:linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:34px 34px;
- -webkit-mask-image:linear-gradient(to top,#000,transparent 75%);mask-image:linear-gradient(to top,#000,transparent 75%);animation:g3Grid 6s linear infinite}
+background-image:linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:34px 34px;
+-webkit-mask-image:linear-gradient(to top,#000,transparent 75%);mask-image:linear-gradient(to top,#000,transparent 75%);animation:g3Grid 6s linear infinite}
 .g3d .g3-orb{position:absolute;right:26px;top:50%;width:74px;height:74px;margin-top:-37px;border-radius:50%;
- background:radial-gradient(circle at 32% 28%,#fff 0,var(--orb1) 28%,var(--orb2) 100%);box-shadow:0 14px 30px -8px var(--orb2),inset -8px -10px 18px rgba(0,0,0,.14);
- animation:g3Float 5s ease-in-out infinite;transform-style:preserve-3d}
+background:radial-gradient(circle at 32% 28%,#fff 0,var(--orb1) 28%,var(--orb2) 100%);box-shadow:0 14px 30px -8px var(--orb2),inset -8px -10px 18px rgba(0,0,0,.14);
+animation:g3Float 5s ease-in-out infinite;transform-style:preserve-3d}
 .g3d .g3-orb:before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px dashed var(--g3);opacity:.55;transform:rotateX(68deg);animation:g3Spin 7s linear infinite}
 .g3d .g3-orb:after{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px solid var(--g2);opacity:.35;transform:rotateX(68deg) rotateY(25deg);animation:g3Spin 11s linear infinite reverse}
 .g3d[data-theme="n"] .g3-orb{background:radial-gradient(circle at 34% 30%,#fff 0,#e0e7ff 30%,#a5b4fc 100%);box-shadow:0 14px 30px -8px #6366f1,inset -14px -6px 0 -2px rgba(79,70,229,.35)}
@@ -10203,11 +10174,11 @@ EMP_GREET_CSS = r"""<style>
 .g3d .wtxt{position:relative;padding-right:130px;transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
 .g3-line{display:inline-block;transform-style:preserve-3d}
 .g3-ch{display:inline-block;transform-origin:50% 100%;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
- text-shadow:none;filter:drop-shadow(0 3px 0 rgba(79,70,229,.18)) drop-shadow(0 8px 10px rgba(79,70,229,.22));
- animation:g3In .85s calc(var(--i)*38ms + .1s) cubic-bezier(.2,.9,.25,1.2) both}
+text-shadow:none;filter:drop-shadow(0 3px 0 rgba(79,70,229,.18)) drop-shadow(0 8px 10px rgba(79,70,229,.22));
+animation:g3In .85s calc(var(--i)*38ms + .1s) cubic-bezier(.2,.9,.25,1.2) both}
 .g3-name{display:inline-block;white-space:nowrap}
 .g3-ch.g3-nm{background:linear-gradient(90deg,var(--g2),var(--g3),var(--g1),var(--g2));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
- animation:g3In .85s calc(var(--i)*38ms + .1s) cubic-bezier(.2,.9,.25,1.2) both,g3Shine 3.2s linear 1.8s infinite}
+animation:g3In .85s calc(var(--i)*38ms + .1s) cubic-bezier(.2,.9,.25,1.2) both,g3Shine 3.2s linear 1.8s infinite}
 .g3-sp{display:inline-block;width:.28em}
 .g3d .wt{font-size:30px;font-weight:800;line-height:1.25}
 .g3d .wsub{transform:translateZ(14px)}
@@ -10415,11 +10386,6 @@ def admin_summary():
     ctx = _overview_ctx(month)
     return page(SUMMARY, title="Overview", online=online_list(), **ctx)
 
-# ---------------------------------------------------------------- Update297: Mobile Access Management (Admin > /admin/mobile_access)
-# Everybody can OPEN the application on a phone / tablet (the login page loads), but an EMPLOYEE can sign in and use it on a mobile device only
-# after the Admin has enabled Mobile access for that employee. Default = not enabled. Desktop / laptop use and the Admin are not affected.
-# Device test (server side): User-Agent of phones / tablets, the Sec-CH-UA-Mobile client hint, or the "mdev" cookie that the page script sets on touch-only
-# screens (catches an iPad that asks for the desktop site). Like every browser-sent signal it is a policy control, not a security boundary.
 MOBILE_SHEET = "Mobile Access"
 _MOB_UA = re.compile(r"Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile|BlackBerry|Opera Mini|Opera Mobi|Silk/|Kindle|webOS|PlayBook|Tablet", re.I)
 MOBILE_BLOCK_MSG = "Mobile access is not enabled for your account. Please contact your Admin."
@@ -10436,7 +10402,7 @@ def mobile_allowed_ids():
     try:
         return frozenset(_key(r.get("Employee ID", "")) for r in rows(MOBILE_SHEET) if str(r.get("Allowed", "")).strip().lower() in ("yes", "y", "true", "1", "enabled"))
     except Exception as ex:
-        print("Mobile Access read failed:", repr(ex)); return frozenset()      # when in doubt on a mobile device: no access
+        print("Mobile Access read failed:", repr(ex)); return frozenset()
 
 def mobile_ok(eid):
     return _key(eid) in mobile_allowed_ids()
@@ -10452,12 +10418,9 @@ def _mobile_wall():
     session.clear(); flash(MOBILE_BLOCK_MSG, "error")
     return redirect("/employee/login")
 
-# employee pages) - only the access-check page /mobile-access. There the employee types the Employee ID / e-mail; if the Admin has enabled Mobile access for that employee, this
-# device gets a signed "mgate" cookie and the login page opens. The cookie is re-checked against the Admin's list on every request, so Disable Access closes the link again at once.
-# The login itself (and every later request) is still checked per employee (Update297). Admin pages (/admin/...) are never gated, so the Admin can always sign in on a phone.
 from itsdangerous import URLSafeTimedSerializer as _UTS, BadSignature as _BadSig, SignatureExpired as _SigExp
 _MGATE_DAYS = 30
-_mgate_hits = {}      # ip -> [timestamps]  (small in-memory limiter for the check form)
+_mgate_hits = {}
 
 def _mgate_ser(): return _UTS(app.secret_key, salt="mobile-gate")
 
@@ -10473,7 +10436,7 @@ def mobile_gate_ok():
 
 @app.before_request
 def _mobile_gate():
-    if session.get("role"): return      # signed-in users: Admin is never gated; employees are checked by _mobile_wall
+    if session.get("role"): return
     p = request.path.rstrip("/") or "/"
     if not (p == "/" or p == "/login-char" or p.startswith("/entry/") or _area_of(p) == "employee"): return
     if not is_mobile_request() or mobile_gate_ok(): return
@@ -10490,7 +10453,7 @@ MOB_GATE = """<div class="card" style="max-width:460px;margin:8vh auto">
 def mobile_access_gate():
     if session.get("role") == "admin": return redirect("/admin/log")
     if session.get("role") == "employee": return redirect("/employee")
-    if not is_mobile_request(): return redirect("/employee/login")      # computers do not need this page
+    if not is_mobile_request(): return redirect("/employee/login")
     if request.method == "GET": return page(MOB_GATE, title="Mobile access", err="", u="")
     ip = (request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0]).strip(); now = time.time()
     hits = [t for t in _mgate_hits.get(ip, []) if now - t < 60]; hits.append(now); _mgate_hits[ip] = hits
@@ -10498,7 +10461,7 @@ def mobile_access_gate():
     if len(hits) > 10: return page(MOB_GATE, title="Mobile access", err="Too many attempts. Please wait a minute and try again.", u=""), 429
     u_typed = request.form.get("u", "").strip()[:120]; u = u_typed.lower()
     e = next((x for x in rows("Employees") if u and u in (str(x["Employee ID"]).lower(), str(x.get("Email", "")).lower())), None)
-    if e is None or emp_locked(e) or not mobile_ok(e["Employee ID"]):      # same answer for unknown / locked / not approved - nothing is revealed
+    if e is None or emp_locked(e) or not mobile_ok(e["Employee ID"]):
         return page(MOB_GATE, title="Mobile access", err=MOBILE_BLOCK_MSG, u=u_typed), 403
     resp = redirect("/employee/login")
     resp.set_cookie("mgate", _mgate_ser().dumps(str(e["Employee ID"])), max_age=_MGATE_DAYS * 86400, samesite="Lax", httponly=True, secure=request.is_secure)
@@ -10770,7 +10733,7 @@ def save_employee_row(row, emp_id, changes):
         if k in SOCIAL_FIELDS: v = social_clean(k, v)
         if k in ("Description", "Bio", "Daily Activities", "Skills", "Type of Work"): v = re.sub(r"\n{3,}", "\n\n", re.sub(r"[\x00-\x09\x0b-\x1f\x7f]", "", str(v).replace("\r\n", "\n").replace("\r", "\n"))).strip()[:{"Description": 800, "Daily Activities": 600}.get(k, 400)]
         cur[heads.index(k)] = v
-    cur[heads.index("Office Email ID")] = cur[heads.index("Email")]      # always mirrors the login email
+    cur[heads.index("Office Email ID")] = cur[heads.index("Email")]
     cur[heads.index("Profile updated at")] = now_local().strftime("%Y-%m-%d %H:%M:%S")
     _with_retry(ws.update, range_name=f"A{row}", values=[cur[:len(heads)]], value_input_option="RAW")
     invalidate_cache("Employees")
@@ -10788,7 +10751,7 @@ def employee_profile():
                         if changes[f] != str(emp.get(f, "") or "").strip()]
         ok = save_employee_row(emp["_row"], session["emp_id"], changes)
         if ok:
-            if changed_fields:      # only log a notification when something was actually changed
+            if changed_fields:
                 log_change(SEC_PERSONAL, "Updated", "; ".join(change_lines))
             flash("Profile updated. Admin can now see your latest details.")
         else:
@@ -10812,7 +10775,6 @@ def employee_password():
         flash("Could not change the password - please reload the page and try again.")
     return redirect("/employee/profile")
 
-# ---------------------------------------------------------------- Update265: Admin notifications for new Leave / Permission requests
 ADM_ALERT_T = """{% if items %}<div class="admal" role="alert" aria-live="assertive">
 <div class="admal-h"><span class="admal-bell" aria-hidden="true">&#128276;</span><b>{{items|length + more}} new Leave &amp; Permission request{{'' if items|length + more == 1 else 's'}} to review</b>
 <a class="admal-go" href="/admin/leave-permission">Review requests</a>
@@ -10976,9 +10938,9 @@ def update_permission(r, hours, reason):
         raise ValueError(f"Monthly permission limit is {PERMISSION_MONTHLY_LIMIT:g} hrs. "
                          f"You have {round(max(PERMISSION_MONTHLY_LIMIT - used, 0), 2):g} hr(s) available for this request.")
     if abs(hours - num(r.get("Hours"))) < 1e-9 and reason == str(r.get("Reason", "")).strip():
-        return None                                              # nothing changed
+        return None
     upd = [{"range": f"F{row}:G{row}", "values": [[hours, reason]]}]
-    if status != "Pending": upd.append({"range": f"I{row}:K{row}", "values": [["Pending", "", ""]]})      # needs approval again
+    if status != "Pending": upd.append({"range": f"I{row}:K{row}", "values": [["Pending", "", ""]]})
     _with_retry(ws_of("Permissions").batch_update, upd, value_input_option="RAW")
     invalidate_cache("Permissions")
     return dict(old_h=num(r.get("Hours")), new_h=hours, back=status != "Pending")
@@ -10987,8 +10949,8 @@ def update_permission(r, hours, reason):
 @need("employee")
 def employee_permission_edit(row):
     eid = session["emp_id"]
-    r = next((r for r in _fetch_rows("Permissions") if r["_row"] == row), None)          # fresh read: row numbers move when others delete
-    if not r or _key(r["Employee ID"]) != _key(eid): abort(403)                         # only YOUR OWN records
+    r = next((r for r in _fetch_rows("Permissions") if r["_row"] == row), None)
+    if not r or _key(r["Employee ID"]) != _key(eid): abort(403)
     if request.form.get("pid", "") != str(r.get("Permission ID", "")):
         flash("That list was out of date - please try again."); return redirect("/employee/leave")
     try:
@@ -11015,11 +10977,7 @@ def employee_permission_delete(row):
                                       f"({_fmt_num(num(r.get('Hours')))} hr) \u2013 {_short(r.get('Reason', ''), 80)}")
     flash("Permission request cancelled."); return redirect("/employee/leave")
 
-# ================================================================ Audit Log (Admin-controlled access)
-# Admin -> Audit Log: pick an employee, see Productivity + Attendance, and control that employee's
-# "Audit Log" access (on/off + which processes they may audit). Permissions live in the "Audit Access"
-# sheet (one row per employee). An employee sees "Audit Log" in their menu ONLY while access is enabled.
-AUDIT_ALL = "*"          # stored in the Processes column when every process is allowed
+AUDIT_ALL = "*"
 
 def _audit_parse(r):
     """Permission row -> dict. Access is ONLY ever the processes Admin ticked: the old catch-all value '*'
@@ -11085,7 +11043,7 @@ def audit_allowed(acc):
 def _audit_worked(subs):
     """{EMPLOYEE KEY: {process: [entries, last date]}} - the processes each employee actually logged work on."""
     out = {}
-    for s in subs:                                   # subs are newest-first, so the first date seen is the last one
+    for s in subs:
         d = out.setdefault(_key(s["emp_id"]), {})
         for pr in s["procs"]:
             w = d.setdefault(pr["name"], [0, s["date"]]); w[0] += 1
@@ -11294,7 +11252,7 @@ def _audit_process_view(base, ro=False):
     T = target_hours()
     subs = [x for x in load_subs() if not is_view_only(x["emp_id"])]
     emap = {_key(e["Employee ID"]): e for e in rows("Employees")}
-    agg = {}          # process -> {employee key: totals}
+    agg = {}
     for sub in subs:
         if sub["off"] or not (a <= str(sub["date"]) <= b): continue
         for pr in sub["procs"]:
@@ -11356,13 +11314,13 @@ def _audit_detail(base, eid, admin, acc=None, ro=False):
     adm = admin or ro
     prefetch("Productivity log", "Processes", "Leave", "Permissions", "Settings", "Holidays", "Attendance")
     emp = emp_or_404(eid); eid = str(emp["Employee ID"])
-    if not adm and _key(eid) != _key(session.get("emp_id", "")): abort(403)   # employees: their OWN data only (the read-only lead view may open any employee)
+    if not adm and _key(eid) != _key(session.get("emp_id", "")): abort(403)
     tabs = [("productivity", "Productivity"), ("attendance", "Attendance")]
     if admin: tabs.append(("access", "Process Audit Access"))
     tab = request.args.get("tab", "productivity")
     if tab not in dict(tabs): tab = "productivity"
     month, start, end = _aud_month()
-    view = dict(id=eid, Name=emp["Name"], desig=emp.get("Designation", ""), band=emp["Band"])   # never expose the password column
+    view = dict(id=eid, Name=emp["Name"], desig=emp.get("Designation", ""), band=emp["Band"])
     process = request.args.get("process", "").strip() if adm else ""
     if process not in audit_process_names(): process = ""
     ctx = dict(emp=view, base=base, tabs=tabs, tab=tab, month=month, label=start.strftime("%B %Y"), admin=adm, ro=ro, process=process)
@@ -11374,27 +11332,26 @@ def _audit_detail(base, eid, admin, acc=None, ro=False):
     else:
         subs = [s for s in load_subs(eid) if _key(s["emp_id"]) == _key(eid)]
         k = report([emp], subs, rows("Leave"), start, end)[0]
-        if tab == "attendance":                      # separate section: attendance only, no productivity figures
+        if tab == "attendance":
             body = AUD_ATT
             sess = [r for r in rows("Attendance") if _key(r["Employee ID"]) == _key(eid)
                     and str(start) <= str(r["Date"]) <= str(end)]
             sess.sort(key=lambda r: (str(r["Date"]), str(r["Login time"])), reverse=True)
             ctx.update(k=k, sess=sess, days=_aud_att_days(eid, subs, sess, start, end))
-        elif adm and process:                        # Admin / read-only lead came from a process: only that process's lines
+        elif adm and process:
             lines = [l for l in _aud_proc_rows(subs, start, end) if l["name"] == process]
             body = AUD_PROC
             ctx.update(allowed=[process], lines=lines, bd=_aud_breakdown(lines, [process]))
-        elif adm:                                    # Admin / read-only lead sees the employee's complete productivity
+        elif adm:
             body = AUD_PROD
             ctx.update(k=k, subs=[s for s in subs if str(start) <= str(s["date"]) <= str(end)])
-        else:                                        # employee: ONLY the processes Admin ticked, nothing else
+        else:
             allowed = audit_allowed(acc)
             lines = [l for l in _aud_proc_rows(subs, start, end) if l["name"] in allowed]
             body = AUD_PROC
             ctx.update(allowed=allowed, lines=lines, bd=_aud_breakdown(lines, allowed))
     return page(AUD_HEAD + body, title=f"Audit Log - {emp['Name']}", **ctx)
 
-# ---- Update102: Process + Month Productivity report (page, Print, Excel)
 def _aud_prod_report(process, start, end, emp_id=""):
     """All productivity lines for ONE process in ONE month (optionally one employee). Weekly-off days are not counted."""
     T = target_hours()
@@ -11500,7 +11457,7 @@ def _aud_prod_export(back):
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
         from openpyxl.utils import get_column_letter
-    except ImportError:      # openpyxl not installed: still give a file Excel opens
+    except ImportError:
         buf = io.StringIO(); w = csv.writer(buf)
         w.writerow([f"Productivity Audit Report - {process} - {label}"]); w.writerow(AUD_SUM_HEADS)
         w.writerows([[("" if v is None else v) for v in row] for row in srows])
@@ -11554,7 +11511,6 @@ def _aud_prod_export(back):
 @need("admin")
 def admin_audit_productivity_export(): return _aud_prod_export("/admin/audit")
 
-# ---- Admin side
 @app.route("/admin/audit")
 @need("admin")
 def admin_audit():
@@ -11570,7 +11526,7 @@ def admin_audit_detail(eid): return _audit_detail("/admin/audit", eid, True)
 def admin_audit_save(eid):
     emp = emp_or_404(eid)
     valid = audit_process_names()
-    picked = [p for p in request.form.getlist("procs") if p in valid]     # only real, ticked processes
+    picked = [p for p in request.form.getlist("procs") if p in valid]
     audit_write(emp, bool(picked), " | ".join(picked))
     flash(f"Audit Log access for {emp['Name']}: " + (", ".join(picked) if picked else "no process selected - Audit Log is off") + ".")
     return redirect(f"/admin/audit/{emp['Employee ID']}?tab=access")
@@ -11581,7 +11537,7 @@ def admin_audit_toggle(eid):
     emp = emp_or_404(eid)
     cur = audit_access(str(emp["Employee ID"]), fresh=True)
     if audit_active(cur):
-        audit_write(emp, False, cur["raw"])                # switched off; the ticked processes are remembered
+        audit_write(emp, False, cur["raw"])
         flash(f"Audit Log disabled for {emp['Name']}.")
     elif cur["procs"]:
         audit_write(emp, True, cur["raw"])
@@ -11591,7 +11547,6 @@ def admin_audit_toggle(eid):
         return redirect(f"/admin/audit/{emp['Employee ID']}?tab=access")
     return redirect(request.referrer or "/admin/audit")
 
-# ---- Employee side (only for employees Admin has given at least one process)
 @app.route("/employee/audit")
 @need("employee")
 @audit_need
@@ -11600,39 +11555,31 @@ def employee_audit(acc): return _audit_detail("/employee/audit", session["emp_id
 @app.route("/employee/audit/<eid>")
 @need("employee")
 @audit_need
-def employee_audit_detail(acc, eid): return _audit_detail("/employee/audit", eid, False, acc)   # 403 unless it is their own ID
+def employee_audit_detail(acc, eid): return _audit_detail("/employee/audit", eid, False, acc)
 
-# ================================================================ Mahizhchi (Question & Answer)  - Update62
-# Admin keeps multiple-choice questions in the "Mahizhchi Log" Google Sheet (or pastes them on the Admin page):
-#     Question | A | B | C | D | Correct Answer
-# The correct option carries ONE tick mark (✓) - either in the option cell ("Pacific Ocean ✓"), in the
-# Correct Answer column ("C"), or both (they must agree). Admin publishes the log and chooses which employees
-# may see it ("Mahizhchi Access" sheet). Employees tick ONE option per question and submit (saved once, in the
-# "Mahizhchi Answers" sheet, under their own ID only). They can never edit questions/options/the correct answer,
-# and the correct answer is never included in anything sent to them. Reachable only while published AND shared.
 import re as _re, hashlib as _hl
 MZ_TITLE = "Mahizhchi"
 MZ_SHEET, MZ_ACCESS_SHEET, MZ_ANS_SHEET, MZ_ATT_SHEET = "Mahizhchi Log", "Mahizhchi Access", "Mahizhchi Answers", "Mahizhchi Attempts"
-MZ_TIME_LIMIT = int(os.getenv("MZ_TIME_SECONDS", "150"))   # quiz time limit per employee (seconds) - 2 minutes 30 seconds
+MZ_TIME_LIMIT = int(os.getenv("MZ_TIME_SECONDS", "150"))
 MZ_SETS = int(os.getenv("MZ_SETS", "5"))
-MZ_PER_SET = int(os.getenv("MZ_PER_SET", "10"))              # questions in each Set (ALL must be answered to complete a Set)
-MZ_WIN_CORRECT = min(MZ_PER_SET, int(os.getenv("MZ_WIN_CORRECT", str(MZ_PER_SET))))   # correct answers needed to WIN a Set (default: all 10)
+MZ_PER_SET = int(os.getenv("MZ_PER_SET", "10"))
+MZ_WIN_CORRECT = min(MZ_PER_SET, int(os.getenv("MZ_WIN_CORRECT", str(MZ_PER_SET))))
 MZ_CSHEET, MZ_CATT_SHEET = "Mahizhchi Connections", "Mahizhchi Connection Attempts"
 MZ_CONN_TIME = int(os.getenv("MZ_CONN_SECONDS", "180"))
-MZ_CONN_MISTAKES = int(os.getenv("MZ_CONN_MISTAKES", "4"))    # wrong guesses allowed before the game is lost
+MZ_CONN_MISTAKES = int(os.getenv("MZ_CONN_MISTAKES", "4"))
 _rs = os.getenv("MZ_RETRY_SETS", "all").replace(" ", "").lower()
 MZ_RETRY_SETS = set(range(1, MZ_SETS + 1)) if _rs == "all" else {int(x) for x in _rs.split(",") if x.isdigit()}
 MZ_ANNOUNCE_TO = os.getenv("MZ_ANNOUNCE_TO", "all")
-MZ_GRACE = 8                                                # seconds of network delay tolerated when the page auto-submits at 0:00
+MZ_GRACE = 8
 def _mz_dur(sec):
     m, r = divmod(int(sec), 60)
     parts = ([f"{m} minute{'s' if m != 1 else ''}"] if m else []) + ([f"{r} second{'s' if r != 1 else ''}"] if r or not m else [])
     return " ".join(parts)
 app.jinja_env.globals["mz_dur"] = _mz_dur
 MZ_LETTERS = "ABCD"
-MZ_TICKS = "✓✔☑✅"                      # any of these typed by Admin is treated as "the correct answer" and shown as ✓
-MZ_PUB_KEY = "Mahizhchi Log published"   # row in the Settings sheet: Yes / No
-MZ_MAX_PASTE = 60000                     # characters accepted in one paste
+MZ_TICKS = "✓✔☑✅"
+MZ_PUB_KEY = "Mahizhchi Log published"
+MZ_MAX_PASTE = 60000
 app.jinja_env.globals["MZ_TITLE"] = MZ_TITLE
 
 def _mz_strip(v):
@@ -11672,7 +11619,7 @@ def mz_parse(r):
     if ca and tk and ca != tk: issues.append(f"Correct Answer column says {ca} but the ✓ is on {tk}")
     correct = ca or tk
     if not correct and not issues: issues.append("No correct answer marked (put a ✓ or fill the Correct Answer column)")
-    qid = _hl.sha1(q.casefold().encode("utf-8")).hexdigest()[:10]      # stable id from the question text (survives row moves)
+    qid = _hl.sha1(q.casefold().encode("utf-8")).hexdigest()[:10]
     return dict(row=r.get("_row"), qid=qid, q=q, opts=opts, correct=None if issues else correct, issues=issues, ok=not issues)
 
 def mz_questions():
@@ -11712,7 +11659,7 @@ def mz_attempts_from(src, eid):
         except ValueError: n = 1
         if n in out: continue
         try: start = dt.datetime.strptime(str(r.get("Started at", "")).strip(), "%Y-%m-%d %H:%M:%S")
-        except ValueError: start = dt.datetime(2000, 1, 1)          # unreadable start time -> treat the Set as long over
+        except ValueError: start = dt.datetime(2000, 1, 1)
         try: extra = max(0, int(str(r.get("Extra seconds", "")).strip() or 0))
         except ValueError: extra = 0
         out[n] = dict(row=r["_row"], start=start, closed=bool(str(r.get("Closed at", "")).strip()), set=n, extra=extra)
@@ -11750,7 +11697,7 @@ def mz_score(setqs, done, n=None):
     """(answered, correct, won) for one Set. A Set is WON only when every question is answered AND >= MZ_WIN_CORRECT are right."""
     a = sum(1 for q in setqs if q["qid"] in done)
     c = sum(1 for q in setqs if done.get(q["qid"]) == q["correct"])
-    need = len(setqs) if n in MZ_RETRY_SETS else MZ_WIN_CORRECT      # retry Sets are only won with EVERY question correct
+    need = len(setqs) if n in MZ_RETRY_SETS else MZ_WIN_CORRECT
     return a, c, (a == len(setqs) and c >= need)
 
 def mz_progress(eid, sets_q, atts, done, finalize=False):
@@ -11764,7 +11711,7 @@ def mz_progress(eid, sets_q, atts, done, finalize=False):
             if left > 0: st = "active"
             else:
                 if finalize and not att["closed"]: mz_close_attempt(att, a, c, won)
-                st = "won" if won else ("failed" if n not in MZ_RETRY_SETS else ("open" if prev_won else "locked"))   # retry Set: just try again
+                st = "won" if won else ("failed" if n not in MZ_RETRY_SETS else ("open" if prev_won else "locked"))
         else: st = "open" if prev_won else "locked"
         out.append(dict(n=n, status=st, answered=a, correct=c, total=len(sq), left=left, att=att))
         prev_won = prev_won and st == "won"
@@ -11814,9 +11761,6 @@ def mz_results(qs):
                       won_n=sum(1 for p in prog if p["status"] == "won"), status=mz_status_text(prog))
     return per
 
-# ---- Update85: Connection Game - BONUS ROUND, playable only by employees who have won all Sets.
-# Find 4 hidden groups of 4 words (16 words). Every guess is checked on the SERVER; the groups are never sent to the browser
-# until they are solved (or the game is over). Each employee sees the 16 words in their own random order.
 def mz_conn_puzzles():
     """{game id: puzzle} from the 'Mahizhchi Connections' sheet. A puzzle is ready only with exactly 4 groups of 4 distinct words."""
     out = {}
@@ -11930,7 +11874,7 @@ def mz_conn_ctx(eid):
         return dict(base, state="intro") if mz_conn_pick(eid, puzzles) else None
     puz = puzzles.get(att["game"])
     if not puz or not puz["ok"]: return None
-    if not att["result"] and mz_conn_left(att) == 0: mz_conn_save(att, att["solved"], att["mistakes"], "Lost")     # time over -> closes by itself
+    if not att["result"] and mz_conn_left(att) == 0: mz_conn_save(att, att["solved"], att["mistakes"], "Lost")
     solved = [dict(name=puz["groups"][i]["name"], words=puz["groups"][i]["words"], tone=TONES[i]) for i in att["solved"]]
     allw = [w for g in puz["groups"] for w in g["words"]]
     random.Random(int(_hl.sha1(f"cgw|{_key(eid)}|{puz['id']}".encode("utf-8")).hexdigest()[:12], 16)).shuffle(allw)
@@ -12038,9 +11982,6 @@ def mz_set_access(emps, enabled):
     if new: _with_retry(ws.append_rows, new, value_input_option="RAW")
     invalidate_cache(MZ_ACCESS_SHEET)
 
-# ---- paste importer: understands the layout Admin types, e.g.
-#   1. Which is the largest ocean on Earth?
-#   A. Atlantic Ocean   B. Indian Ocean   C. Pacific Ocean ✓   D. Arctic Ocean       (one option per line)
 _MZ_OPT = _re.compile(r"^\s*\(?([A-Za-z])\s*[.):]\s*(.*?)\s*$")
 _MZ_NUM = _re.compile(r"^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.):\-]\s*(.+?)\s*$", _re.I)
 _MZ_LABEL = _re.compile(r"^\s*(questions?|options?|answers?)\s*:?\s*$", _re.I)
@@ -12056,9 +11997,9 @@ def mz_parse_paste(text):
             cur["opts"].append((mo.group(1).upper(), mo.group(2))); continue
         mn = _MZ_NUM.match(line)
         if mn: cur = dict(q=mn.group(1), opts=[]); blocks.append(cur); continue
-        if cur is not None and not cur["opts"]: cur["q"] += " " + line.strip(); continue      # question wrapped over 2 lines
+        if cur is not None and not cur["opts"]: cur["q"] += " " + line.strip(); continue
         if cur is not None and cur["opts"]: a, b = cur["opts"][-1]; cur["opts"][-1] = (a, (b + " " + line.strip()).strip()); continue
-        cur = dict(q=line.strip(), opts=[]); blocks.append(cur)                              # un-numbered question
+        cur = dict(q=line.strip(), opts=[]); blocks.append(cur)
     good, bad = [], []
     for n, b in enumerate(blocks, start=1):
         q, _ = _mz_strip(b["q"]); why = None
@@ -12075,7 +12016,6 @@ def mz_parse_paste(text):
         good.append(row)
     return good, bad
 
-# ---- templates
 MZ_CSS = """<style>
 .mz-q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
 .mz-q h3{margin:0 0 8px;font-size:15px;line-height:1.5}.mz-q .no{color:var(--mut);font-weight:700;margin-right:6px}
@@ -12091,7 +12031,6 @@ MZ_CSS = """<style>
 .mz-timer.low{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
 .mz-locked .mz-o{opacity:.55;pointer-events:none}
 .mz-stats{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 4px}
-/* Update83: employee Mahizhchi page on a background PNG - content sits on frosted white so it stays readable */
 .mz-stage{position:relative;isolation:isolate;border-radius:18px;padding:22px;margin:0 0 16px;min-height:62vh;background:linear-gradient(135deg,#eef0ff,#fdf2f8 55%,#fff7e6)}
 .mz-stage.has-bg{background:var(--mzbg) center/cover no-repeat,linear-gradient(135deg,#eef0ff,#fdf2f8)}
 .mz-stage.has-bg::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.6))}
@@ -12103,7 +12042,6 @@ MZ_CSS = """<style>
 .mz-stage .mz-timer.low{background:rgba(254,242,242,.98)}
 .mz-stage button.primary{padding:10px 24px;font-size:15px;box-shadow:0 0 0 4px rgba(255,255,255,.85),0 8px 18px -6px rgba(79,70,229,.6)}
 @media(max-width:800px){.mz-stage{padding:12px;border-radius:12px;min-height:50vh}.mz-stage .head h1{font-size:22px;padding:4px 12px}}
-/* Update83: animated "Mahizhchi" access highlight */
 .mz-run{display:inline-flex;font-weight:800;letter-spacing:.4px;white-space:nowrap}
 .mz-run span{display:inline-block;background:linear-gradient(90deg,#4f46e5,#ec4899,#f59e0b,#10b981,#4f46e5);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
 animation:mzIn .45s ease both,mzWave 1.8s ease-in-out infinite,mzShine 4s linear infinite;
@@ -12298,7 +12236,6 @@ def mz_bg_path():
         if pth and os.path.isfile(pth): return pth
     return ""
 
-# ---- Admin side (full control)
 @app.route("/admin/mahizhchi")
 @need("admin")
 def admin_mahizhchi():
@@ -12322,7 +12259,7 @@ def admin_mahizhchi():
             d = d or dict(answered=0, last="", prog=[], won_n=0, status="Not started", conn="—")
             res.append(dict(id=e["Employee ID"], name=e["Name"], answered=d["answered"], last=d["last"], prog=d["prog"],
                             won_n=d["won_n"], status=d["status"], conn=d["conn"]))
-        res.sort(key=lambda r: (-r["won_n"], str(r["name"]).lower()))        # winners first
+        res.sort(key=lambda r: (-r["won_n"], str(r["name"]).lower()))
         return page(MZ_ADMIN_RESULTS, title=MZ_TITLE, tab="results", detail=None, res=res, nsets=MZ_SETS, per=MZ_PER_SET, need=MZ_WIN_CORRECT, board=mz_board(len(mz_split(qs))), overall=mz_overall_winner(len(mz_split(qs))))
     if tab == "access":
         q = request.args.get("q", "").strip()
@@ -12360,7 +12297,7 @@ def admin_mahizhchi_access():
     if action in ("share_all", "revoke_all"): chosen = emps
     elif action in ("share_selected", "revoke_selected"):
         want = {_key(i) for i in request.form.getlist("ids")}
-        chosen = [e for e in emps if _key(e["Employee ID"]) in want]           # only real employees, never raw form values
+        chosen = [e for e in emps if _key(e["Employee ID"]) in want]
         if not chosen:
             flash("Tick at least one employee first.", "error"); return redirect("/admin/mahizhchi?tab=access")
     else: abort(400)
@@ -12445,24 +12382,22 @@ def admin_mahizhchi_import():
     if len(bad) > 10: flash(f"…and {len(bad) - 10} more skipped.", "error")
     return redirect("/admin/mahizhchi" if good else "/admin/mahizhchi?tab=add")
 
-# ---- Employee side. The correct answer is deliberately NOT passed to the template (only qid / text / options / their own pick).
-# The time limit is enforced HERE on the server (start time is stored in the "Mahizhchi Attempts" sheet), not just by the page's clock.
 @app.route("/employee/mahizhchi", methods=["GET"])
 @need("employee")
 def employee_mahizhchi():
     eid = session.get("emp_id", "")
-    if not mz_active(eid, fresh=True): abort(404)     # not published / not shared: page does not exist for them
+    if not mz_active(eid, fresh=True): abort(404)
     sets_q = mz_split(mz_questions()); done = mz_my_answers(eid, fresh=True)
-    prog = mz_progress(eid, sets_q, mz_attempts(eid), done, finalize=True)      # a Set whose time ran out is closed here too
+    prog = mz_progress(eid, sets_q, mz_attempts(eid), done, finalize=True)
     act = next((p for p in prog if p["status"] == "active"), None)
     opn = next((p for p in prog if p["status"] == "open"), None)
     failed = next((p for p in prog if p["status"] == "failed"), None)
     qs, cur, remaining = [], 0, 0
     if act:
         state, cur, remaining = "active", act["n"], act["left"]
-        qs = [dict(qid=q["qid"], q=q["q"], opts=q["opts"]) for q in mz_order(eid, cur, sets_q[cur - 1])      # this employee's own order
-              if cur not in MZ_RETRY_SETS or done.get(q["qid"]) != q["correct"]]                              # retry Set: only what is not yet correct
-    elif opn: state, cur = "intro", opn["n"]                 # questions are not sent to the browser until the employee presses Start
+        qs = [dict(qid=q["qid"], q=q["q"], opts=q["opts"]) for q in mz_order(eid, cur, sets_q[cur - 1])
+              if cur not in MZ_RETRY_SETS or done.get(q["qid"]) != q["correct"]]
+    elif opn: state, cur = "intro", opn["n"]
     elif prog and not failed and len(prog) >= MZ_SETS: state = "winner"
     else: state = "closed"
     bg = mz_bg_path()
@@ -12494,7 +12429,7 @@ def employee_mahizhchi_winners():
 @app.route("/employee/mahizhchi/bg")
 @need("employee")
 def employee_mahizhchi_bg():
-    if not mz_active(session.get("emp_id", "")): abort(404)      # same rule as the page itself
+    if not mz_active(session.get("emp_id", "")): abort(404)
     bg = mz_bg_path()
     if not bg: abort(404)
     resp = send_file(bg, mimetype="image/png"); resp.headers["Cache-Control"] = "private, max-age=3600"
@@ -12511,7 +12446,7 @@ def employee_mahizhchi_start():
         flash("There are not enough questions yet.", "error"); return redirect("/employee/mahizhchi")
     prog = mz_progress(eid, sets_q, mz_attempts(eid), mz_my_answers(eid, fresh=True), finalize=True)
     opn = next((p for p in prog if p["status"] == "open"), None)
-    if not opn or any(p["status"] == "active" for p in prog):      # only the next unlocked Set can start; Start again never restarts a clock
+    if not opn or any(p["status"] == "active" for p in prog):
         return redirect("/employee/mahizhchi")
     stamp = now_local().strftime("%Y-%m-%d %H:%M:%S")
     if opn["att"] and opn["n"] in MZ_RETRY_SETS:
@@ -12533,13 +12468,13 @@ def employee_mahizhchi_submit():
     if act is None:
         flash("This Set is already closed.", "error"); return redirect("/employee/mahizhchi")
     att, sq = atts[act], sets_q[act - 1]
-    if (now_local() - att["start"]).total_seconds() > MZ_TIME_LIMIT + att.get("extra", 0) + MZ_GRACE:      # too late: nothing is accepted
+    if (now_local() - att["start"]).total_seconds() > MZ_TIME_LIMIT + att.get("extra", 0) + MZ_GRACE:
         a, c, won = mz_score(sq, done, act); mz_close_attempt(att, a, c, won)
         flash(f"Time is over ({_mz_dur(MZ_TIME_LIMIT)}). Set {act} is closed.", "error"); return redirect("/employee/mahizhchi")
     picks = []
-    for q in (q for q in sq if (done.get(q["qid"]) != q["correct"] if act in MZ_RETRY_SETS else q["qid"] not in done)):   # retry Sets re-take what is not yet correct;                    # ONLY this Set's questions are accepted
+    for q in (q for q in sq if (done.get(q["qid"]) != q["correct"] if act in MZ_RETRY_SETS else q["qid"] not in done)):
         a = request.form.get("a_" + q["qid"], "").strip().upper()
-        if a in [o["letter"] for o in q["opts"]]:                        # must be one of THIS question's real options; blanks stay unanswered
+        if a in [o["letter"] for o in q["opts"]]:
             picks.append((q, a))
     if picks:
         stamp = now_local().strftime("%Y-%m-%d %H:%M:%S")
@@ -12548,7 +12483,7 @@ def employee_mahizhchi_submit():
         invalidate_cache(MZ_ANS_SHEET)
         done = dict(done); done.update({q["qid"]: a for q, a in picks})
     a, c, won = mz_score(sq, done, act)
-    mz_close_attempt(att, a, c, won)                                     # Set is over: nothing more can be answered
+    mz_close_attempt(att, a, c, won)
     if won and act < len(sets_q) and act < MZ_SETS: flash(f"Set {act} won! You answered all {len(sq)} questions with {c} correct. Set {act + 1} is now open.")
     elif won:
         ov = mz_overall_winner(len(sets_q))
@@ -12562,8 +12497,8 @@ def employee_mahizhchi_submit():
 def employee_mahizhchi_connect_start():
     if request.method != "POST": return redirect("/employee/mahizhchi")
     eid = session.get("emp_id", "")
-    if not mz_active(eid, fresh=True) or not mz_all_won(eid): abort(404)      # bonus round: all Sets must be won first
-    if mz_conn_attempt(eid): return redirect("/employee/mahizhchi")           # one play only; Start again never restarts the clock
+    if not mz_active(eid, fresh=True) or not mz_all_won(eid): abort(404)
+    if mz_conn_attempt(eid): return redirect("/employee/mahizhchi")
     puz = mz_conn_pick(eid, mz_conn_puzzles())
     if not puz:
         flash("The Connection Game is not ready yet.", "error"); return redirect("/employee/mahizhchi")
@@ -12581,7 +12516,7 @@ def employee_mahizhchi_connect_guess():
     att = mz_conn_attempt(eid); puz = mz_conn_puzzles().get(att["game"]) if att else None
     if not att or not puz or not puz["ok"] or att["result"]:
         flash("The Connection Game is not open.", "error"); return redirect("/employee/mahizhchi")
-    if (now_local() - att["start"]).total_seconds() > MZ_CONN_TIME + att["extra"] + MZ_GRACE:      # too late: nothing is accepted
+    if (now_local() - att["start"]).total_seconds() > MZ_CONN_TIME + att["extra"] + MZ_GRACE:
         mz_conn_save(att, att["solved"], att["mistakes"], "Lost")
         flash("Time is over. The Connection Game is closed.", "error"); return redirect("/employee/mahizhchi")
     kind, gi = mz_conn_judge(puz, att["solved"], request.form.getlist("w"))
@@ -12599,10 +12534,6 @@ def employee_mahizhchi_connect_guess():
     return redirect("/employee/mahizhchi")
 
 
-# ---------------------------------------------------------------- Update90: REMINDER MAIL (Daily Productivity Entry not submitted)
-# Reminder e-mails are sent ONLY manually, and ONLY by an Admin (Admin > Email Controls / Missed Entries Log).
-# Environment variables:  SMTP_HOST (required unless BREVO_API_KEY), SMTP_PORT (587; 465 = SSL), SMTP_USER, SMTP_PASS, MAIL_FROM (default SMTP_USER),
-#                         BREVO_API_KEY (optional, HTTPS), APP_URL (optional link placed in the mail).
 import smtplib, ssl
 from email.message import EmailMessage
 from email.utils import formataddr
@@ -12625,7 +12556,7 @@ def productivity_access(eid, access_rows):
     return True
 
 def employee_office_email(e):
-    return str(e.get("Office Email ID") or e.get("Email") or "").strip()      # Office Email ID mirrors the login Email
+    return str(e.get("Office Email ID") or e.get("Email") or "").strip()
 
 def manager_lead_cc(to_email=""):
     """Update189: Office Email IDs of every employee whose Designation is a Manager or a Team Lead (live from the Employees sheet).
@@ -12675,12 +12606,12 @@ def _smtp_send(messages):
     import socket
     res = {}
     ctx = ssl.create_default_context()
-    try: ip = socket.getaddrinfo(SMTP_HOST, SMTP_PORT, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]      # force IPv4 (many hosts have no IPv6 route -> Errno 101)
+    try: ip = socket.getaddrinfo(SMTP_HOST, SMTP_PORT, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
     except Exception: ip = SMTP_HOST
     try:
         if SMTP_PORT == 465: srv = smtplib.SMTP_SSL(context=ctx, timeout=30)
         else: srv = smtplib.SMTP(timeout=30)
-        srv._host = SMTP_HOST                                  # keep the real host name for TLS certificate checking
+        srv._host = SMTP_HOST
         srv.connect(ip, SMTP_PORT)
     except Exception as ex:
         return {m["To"]: (f"Failed (SMTP, no BREVO_API_KEY set on server): {ex}. Render free blocks SMTP - add BREVO_API_KEY in Environment and redeploy.")[:230] for m in messages}
@@ -12698,7 +12629,6 @@ def _smtp_send(messages):
         except Exception: pass
     return res
 
-# ---------------------------------------------------------------- Update92: MISSED ENTRIES E-MAIL (manual + automatic)
 MISSED_LOG = "Missed Email Log"
 
 def _setting(key, fresh=False):
@@ -12726,7 +12656,6 @@ def missed_dates_for(eid, start, end):
     leaves = [l for l in rows("Leave") if _key(l["Employee ID"]) == _key(eid)]
     return missing_dates(eid, subs, leaves, start, end, fmt="%Y-%m-%d")
 
-# ---- Update98: sender settings + login link helpers
 MAIL_SENDER_EMAIL_KEY, MAIL_SENDER_NAME_KEY = "Mail Sender Email", "Mail Sender Name"
 EMAIL_RE = re.compile(r"^[^@\s,;<>\"]+@[^@\s,;<>\"]+\.[^@\s,;<>\"]+$")
 
@@ -12742,7 +12671,7 @@ def mail_sender(fresh=False):
     return ((nm or "Productivity Tracker (LN_Map)").replace("\r", " ").replace("\n", " ")[:60], em)
 
 def app_url():
-    u = APP_URL or os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")      # Render sets RENDER_EXTERNAL_URL automatically
+    u = APP_URL or os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
     if not u and has_request_context(): u = request.host_url.rstrip("/")
     return u
 
@@ -12852,7 +12781,7 @@ def request_message(emp, kind, status, date_txt, duration_txt, reason="", applie
                                 + (" and is waiting for the Admin's approval." if status == "Pending" else "."), card + extra, "", ""), subtype="html")
     return msg
 
-def approval_message(emp, kind, date_txt, duration_txt):      # kept for compatibility (Update100 name)
+def approval_message(emp, kind, date_txt, duration_txt):
     return request_message(emp, kind, "Approved", date_txt, duration_txt)
 
 def missed_message(emp, dates):
@@ -12935,7 +12864,7 @@ def notify_request(emp_row, kind, status, date_txt, duration_txt, count, reason=
     if status == "Pending": return (f"The request was submitted, but the confirmation e-mail could not be sent: {st}", "error")
     return (f"The request was {status.lower()}, but the {what} e-mail to {name} could not be sent: {st}", "error")
 
-def notify_approved(emp_row, kind, date_txt, duration_txt, count):      # kept for compatibility (Update100 name)
+def notify_approved(emp_row, kind, date_txt, duration_txt, count):
     return notify_request(emp_row, kind, "Approved", date_txt, duration_txt, count)
 
 @app.route("/admin/missed/send", methods=["POST"])
@@ -12967,7 +12896,6 @@ def admin_missed_send():
     else: flash(f"E-mail to {e['Name']} could not be sent: {st}", "error")
     return redirect(back)
 
-# ---------------------------------------------------------------- Update93: MISSED ENTRIES LOG (separate Admin page)
 MLOG = '''<div class="head"><div><h1>Missed Entries Log</h1>
 <p class="mut">{{label}} &middot; Every employee with working days (weekly off / holidays excluded) that have no productivity entry and no leave. Today is not included.</p></div>
 <form class="grid no-print" method="get"><input type="month" name="month" value="{{month if month!='all' else ''}}">
@@ -13019,9 +12947,6 @@ def mail_history(eid=None, limit=40):
     out = [r for r in rows(MISSED_LOG) if str(r.get("Employee ID", "")) != "__RUN__" and str(r.get("Mode", "")) in ("Manual", "Auto") and (eid is None or _key(r.get("Employee ID", "")) == _key(eid))]
     return sorted(out, key=lambda r: str(r.get("Sent at", "")), reverse=True)[:limit]
 
-# ---------------------------------------------------------------- Update234: Managers & Team Leads - logs
-# Designations: Associate Manager, Manager, Team Lead, Senior Team Lead (same matching as the summary e-mail). Admin sees them under Employee Info > Managers & Leads;
-# these employees get a read-only "Team Logs" menu (Productivity Log + Missed Entries Log of all employees) in their own panel. Access follows the Designation live.
 def is_lead_emp(e): return is_summary_recipient_designation(e.get("Designation", ""))
 
 def team_log_access():
@@ -13121,7 +13046,7 @@ def employee_people_edit(row):
     emp = next((e for e in rows("Employees") if e["_row"] == row), None)
     if not emp: abort(404)
     if request.method == "POST":
-        _pf = [f for f in EDITABLE_PERSONAL if f not in BIO_FIELDS]      # Update323: bio fields are Admin-only
+        _pf = [f for f in EDITABLE_PERSONAL if f not in BIO_FIELDS]
         changes = {f: request.form.get(f, "").strip() for f in _pf}
         lines = [field_change(f.replace("_", " "), emp.get(f, ""), changes[f]) for f in _pf if changes[f] != str(emp.get(f, "") or "").strip()]
         ok = save_employee_row(row, emp["Employee ID"], changes)
@@ -13166,7 +13091,7 @@ def _team_plog_page():
     if emp_q:
         ql = emp_q.lower(); emps = [e for e in emps if ql in str(e["Employee ID"]).lower() or ql in str(e["Name"]).lower()]
     subs, leaves = load_subs(), rows("Leave"); cuts = plog_cut_map()
-    if proc_q:      # process search: matching records of the matching employees (all dates unless a month is picked)
+    if proc_q:
         pl = proc_q.lower(); ids = {_key(e["Employee ID"]): e for e in emps}; tph = process_rates(); out = []
         if month_arg:
             m0, m1 = month_range(month_arg); label = m0.strftime("%B %Y"); month_arg = m0.strftime("%Y-%m")
@@ -13174,7 +13099,7 @@ def _team_plog_page():
         for x in subs:
             e = ids.get(_key(x["emp_id"]))
             if e is None or (m0 and not (str(m0) <= str(x["date"]) <= str(m1))): continue
-            if _key(x["emp_id"]) in cuts and str(x["date"])[:10] > cuts[_key(x["emp_id"])]: continue      # Update329
+            if _key(x["emp_id"]) in cuts and str(x["date"])[:10] > cuts[_key(x["emp_id"])]: continue
             for p in x["procs"]:
                 if pl not in str(p["name"]).lower(): continue
                 rate = tph.get(p["name"], 0) or 0; tgt = p["hour"] * rate
@@ -13191,9 +13116,9 @@ def _team_plog_page():
     for x in subs: by_emp.setdefault(_key(x["emp_id"]), []).append(x)
     for l in leaves: lv_by.setdefault(_key(l["Employee ID"]), []).append(l)
     end_m = min(m1, today - dt.timedelta(days=1)); lrows = []
-    for e in emps:      # same figures as Admin > Employee Info > Productivity
+    for e in emps:
         eid = str(e["Employee ID"]).strip(); k = _key(eid)
-        if k in cuts and cuts[k] < str(m0): continue      # Update329: Resigned / NCNS - no Productivity Log from the month after the relieving date
+        if k in cuts and cuts[k] < str(m0): continue
         pstart, jd, basis = prod_start_info(eid); r = reps.get(k, {})
         ea = max(m0, jd) if jd else m0
         entries = len({x["date"] for x in by_emp.get(k, []) if not x["off"] and str(ea) <= x["date"] <= str(m1)})
@@ -13206,7 +13131,6 @@ def _team_plog_page():
         lrows.append(dict(e=e, jd=jd, pstart=pstart, active=(not jd or jd <= m1), r=r, entries=entries, missed=missed, sepst=sepst))
     return page(TEAM_PLOG, title="Team Logs - Productivity Log", tl="prod", month=m0.strftime("%Y-%m"), label=m0.strftime("%B %Y"), emp=emp_q, proc="", lrows=lrows, prows=[], more=False, pemps=0)
 
-# ---------------- Update291: Audit Log for Associate Manager / Team Lead / Senior Team Lead (read-only copy of the Admin's By Process Audit Log)
 @app.route("/employee/team-audit")
 @need("employee")
 @team_need
@@ -13236,13 +13160,6 @@ def employee_team_plog(eid):
     ctx = plog_ctx(eid, request.args.get("month", "").strip(), cutoff=True)
     return page(T_PLOG, title=ctx["emp"]["Name"] + " - Productivity Log", back_url="/employee/team-logs", back_label="Team Logs", base_url=request.path, show_personal=False, **ctx)
 
-# ---------------------------------------------------------------- Update296: Employee Report (Manager / Team Lead / Senior Team Lead)
-# Menu item "Employee Report" -> /employee/emp-report (list) and /employee/emp-report/<id> (all dates and records). Read-only.
-# WHO MAY OPEN IT (live Designation, active login):  Manager  |  Team Lead  |  Senior Team Lead   (Team Leader / Senior Team Leader spellings are accepted too).
-# WHAT EACH VIEWER MAY SEE (one rule, enforced on the list AND on every detail URL - a hidden employee returns 403 even if the URL is typed):
-#   Manager                    -> Team Leads, Senior Team Leads and the other (non-manager) employees.
-#   Team Lead / Senior Team Lead -> the same list, but NEVER a Manager-level employee (Manager / Associate Manager / Senior Manager ...).
-#   Manager-level rows are not shown to anyone on this page.
 _REP_VIEWERS = {"manager", "team lead", "team leader", "senior team lead", "senior team leader"}
 _REP_LEADS = {"team lead", "team leader", "senior team lead", "senior team leader"}
 
@@ -13377,7 +13294,7 @@ def employee_report_list():
     today = today_local(); month_arg = _rep_month_arg()
     m0, m1 = month_range(month_arg or today.strftime("%Y-%m")); month = m0.strftime("%Y-%m")
     q = request.args.get("q", "").strip().lower()
-    emps = _rep_visible_emps(level)      # access rule applied BEFORE anything else is read or shown
+    emps = _rep_visible_emps(level)
     if q: emps = [e for e in emps if q in str(e["Employee ID"]).lower() or q in str(e["Name"]).lower()]
     emps.sort(key=lambda e: (sep_rank(e), str(e.get("Name", "")).lower()))
     subs, leaves = load_subs(), rows("Leave"); live = live_leaves(leaves)
@@ -13413,7 +13330,7 @@ def employee_report_detail(eid):
     level = _rep_level()
     prefetch("Employees", "Productivity log", "Leave", "Permissions", "Holidays", "Processes", "Attendance")
     emp = emp_or_404(eid)
-    if not _rep_can_view(level, emp): abort(403)      # e.g. a Team Lead typing a Manager's URL
+    if not _rep_can_view(level, emp): abort(403)
     eid = str(emp["Employee ID"]).strip(); k = _key(eid); today = today_local()
     month_arg = _rep_month_arg()
     if month_arg == "all":
@@ -13427,7 +13344,6 @@ def employee_report_detail(eid):
     sess = [a for a in att_rows if (_iso_date(a.get("Date")) or "") and str(m0) <= _iso_date(a.get("Date")) <= str(m1)]
     sess.sort(key=lambda a: (_iso_date(a.get("Date")), str(a.get("Login time", ""))))
     lv, pm = _rep_leave_perm(eid, rm0, m1); t = _rep_totals(lv, pm)
-    # day-by-day attendance
     jd_ = join_date(eid); present = {s["date"] for s in subs if not s["off"] and str(m0) <= s["date"] <= str(m1)}
     if r.get("vo"): present |= _rep_login_days(k, m0, m1, att_rows)
     lvl = [l for l in live if _key(l["Employee ID"]) == k]
@@ -13452,12 +13368,9 @@ def employee_report_detail(eid):
         d += dt.timedelta(days=1)
     days.reverse()
     pc = plog_ctx(eid, "" if month == "all" else month, cutoff=True)
-    e = dict(id=eid, name=emp.get("Name", ""), desig=emp.get("Designation", ""))      # never pass the whole Employees row (it holds the password column)
+    e = dict(id=eid, name=emp.get("Name", ""), desig=emp.get("Designation", ""))
     return page(REP_DETAIL, title=e["name"] + " - Employee Report", e=e, month=month, label=label, k=dict(r, vo=bool(r.get("vo"))), t=t, days=days, pdates=pc["dates"], plines=pc["lines"], lv=lv, pm=pm)
 
-# ---------------------------------------------------------------- Update324: Reports Log (Manager / Team Lead / Senior Team Lead)
-# /employee/reports-log (view) and /employee/reports-log/download (CSV). Same access + visibility rule as Employee Report (_rep_level / _rep_visible_emps):
-# checked on EVERY request, so a typed URL from any other employee returns 403. Data is read live from the Google Sheet (Productivity log / Leave / Permissions / Attendance).
 RL_VIEWS = [("summary", "Summary"), ("productivity", "Productivity Log"), ("process", "Process-wise"), ("leave", "Leave"), ("permission", "Permission"), ("attendance", "Attendance")]
 RL_MAX_DAYS = 366
 
@@ -13487,11 +13400,11 @@ def _rl_period():
     return dict(period=period, d0=d0, d1=d1, end=min(d1, today), label=label, week="%d-W%02d" % (iso[0], iso[1]), month=d0.strftime("%Y-%m"))
 
 def _rl_cell(v):
-    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"): return "'" + v      # stop spreadsheet formula injection
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"): return "'" + v
     return v
 
 def _rl_emps(level):
-    emps = _rep_visible_emps(level)      # access rule applied BEFORE anything is read or shown
+    emps = _rep_visible_emps(level)
     q = request.args.get("q", "").strip().lower(); one = request.args.get("emp", "").strip()
     if one: emps = [e for e in emps if _key(e["Employee ID"]) == _key(one)]
     if q: emps = [e for e in emps if q in str(e["Employee ID"]).lower() or q in str(e.get("Name", "")).lower()]
@@ -13531,7 +13444,7 @@ def _rl_data(level, view, P):
         H = (["Employee ID", "Name", "Designation", "Date", "Day", "Processes worked", "Productive hrs", "Non-productive hrs", "Total hrs", "Target count", "Completed count", "Target status", "Productivity %", "Submitted at"]
              if view == "productivity" else ["Employee ID", "Name", "Designation", "Date", "Day", "Process", "Description", "Hours", "Target count", "Completed count", "Result", "Productivity %"])
         tph = process_rates() if view == "process" else {}
-        _cm = plog_cut_map()      # Update329: Resigned / NCNS - rows only up to the relieving date
+        _cm = plog_cut_map()
         for x in sorted((x for x in load_subs() if _key(x["emp_id"]) in ids and str(d0) <= str(x["date"]) <= str(d1)
                          and not (_key(x["emp_id"]) in _cm and str(x["date"])[:10] > _cm[_key(x["emp_id"])])), key=lambda z: (str(z["date"]), str(z["emp_id"]))):
             e = ids[_key(x["emp_id"])]
@@ -13679,7 +13592,7 @@ def employee_team_leave():
         if str(norm_date(r.get("Date", "")) or "").startswith(cur_m) and str(r.get("Status", "")).strip() != "Rejected":
             mpm[_key(r["Employee ID"])] = mpm.get(_key(r["Employee ID"]), 0) + num(r.get("Hours"))
     def hl_of(eid, kind, d):
-        if sepm.get(_key(eid)) or not str(norm_date(d) or "").startswith(cur_m): return "", 0      # Resigned / NCNS keep their own colour; only this month's rows
+        if sepm.get(_key(eid)) or not str(norm_date(d) or "").startswith(cur_m): return "", 0
         if kind == "L": v = mlv.get(_key(eid), 0); return ("hl-leave" if v > LEAVE_HIGHLIGHT_DAYS + 1e-9 else ""), v
         v = round(mpm.get(_key(eid), 0), 2); return ("hl-perm" if v > PERMISSION_HIGHLIGHT_HOURS + 1e-9 else ""), v
     names = {_key(e["Employee ID"]): e.get("Name", "") for e in rows("Employees")}
@@ -13763,17 +13676,15 @@ def admin_missed_log_emp(eid):
     return page(MLOG_EMP, title="Missed entries - " + str(e["Name"]), emp=e, email=employee_office_email(e), month=month, label=label, dates=dates,
                 new_count=sum(1 for d in dates if not d["sent"]), smtp_ok=MAIL_READY, history=mail_history(eid))
 
-# ---------------------------------------------------------------- Update98: ADMIN EMAIL CONTROLS
 def mail_month_start(): return today_local().replace(day=1)
 
 def mail_status(v):
     v = str(v or "").strip()
     return "Sent" if v == "Sent" else ("Pending" if v == "Pending" else "Failed")
 
-# ---------------------------------------------------------------- Update122: AUTOMATIC missed-entry e-mail (Admin-only switch)
 AUTO_MAIL_KEY = "Auto Missed Email"
 AUTO_MAIL_TIME_KEY = "Auto Missed Email Time"
-AUTO_MAIL_TIME = os.getenv("AUTO_MAIL_TIME", "09:30").strip()      # HH:MM, app timezone - default until the Admin saves a time
+AUTO_MAIL_TIME = os.getenv("AUTO_MAIL_TIME", "09:30").strip()
 
 AUTO_MAIL_LOOKBACK_DAYS = int(os.getenv("AUTO_MAIL_LOOKBACK_DAYS", "45") or 45)
 
@@ -13825,15 +13736,15 @@ def _live_covered():
     by_name = {}
     for e in emps: by_name.setdefault(_key(e.get("Name", "")), set()).add(_key(e.get("Employee ID", "")))
     covered = {}
-    for r in _with_retry(ws_of("Productivity log").get_all_records, numericise_ignore=["all"]):          # RAW cell text - nothing normalised away
+    for r in _with_retry(ws_of("Productivity log").get_all_records, numericise_ignore=["all"]):
         n_ = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in r.items()}
         raw = n_.get("date", "")
         if not str(raw).strip(): continue
         k = _key(n_.get("employeeid", ""))
-        owners = {k} if k in known else (by_name.get(_key(n_.get("employeename", ""))) or {k})            # unknown ID -> match by name
+        owners = {k} if k in known else (by_name.get(_key(n_.get("employeename", ""))) or {k})
         for o in owners: covered.setdefault(o, set()).update(_date_candidates(raw))
     for l in _with_retry(ws_of("Leave").get_all_records, numericise_ignore=["all"]):
-        if leave_status(l) == "Rejected" or leave_is_half(l): continue                                      # a half-day leave still needs an entry
+        if leave_status(l) == "Rejected" or leave_is_half(l): continue
         covered.setdefault(_key(l.get("Employee ID", "")), set()).update(_date_candidates(l.get("Date", "")))
     hol = {d for h in _fetch_rows("Holidays") for d in _date_candidates(h.get("Date", ""))}
     return covered, hol
@@ -13859,7 +13770,7 @@ def run_auto_missed_mail(force=False):
         except Exception: access = []
         subs, leaves = load_subs(), _fetch_rows("Leave")
         t_ = str(today)
-        sent_today = set()                                              # (employee, date) pairs already reminded today (Sent) - one reminder per missed date per day
+        sent_today = set()
         for r in _fetch_rows(MISSED_LOG):
             if str(r.get("Employee ID", "")) != "__RUN__" and str(r.get("Date sent", "")) == t_ and str(r.get("Status", "")) == "Sent" and str(r.get("Mode", "")) in ("Manual", "Auto"):
                 for x in str(r.get("Missed dates", "")).split(","):
@@ -13870,13 +13781,13 @@ def run_auto_missed_mail(force=False):
             if not eid or emp_sep(e) or not productivity_access(eid, access): continue
             mail = employee_office_email(e)
             ds = missing_dates(eid, [x for x in subs if _key(x["emp_id"]) == k], [l for l in leaves if _key(l["Employee ID"]) == k], start, end, fmt="%Y-%m-%d")
-            pending = sorted(d for d in ds if force or (k, d) not in sent_today)      # ONLY dates still pending (read live: a date submitted since yesterday is simply gone)
+            pending = sorted(d for d in ds if force or (k, d) not in sent_today)
             if not pending: continue
             emp = dict(eid=eid, name=str(e.get("Name", "")), email=mail)
             if not EMAIL_RE.match(mail): noaddr.append((emp, pending)); continue
             per_emp.append((emp, pending))
         items = list(per_emp)
-        if noaddr:                                              # visible on the Email Controls status board (once per day per employee)
+        if noaddr:
             ws = ws_of(MISSED_LOG); t = str(today)
             have = {_key(r.get("Employee ID", "")) for r in _fetch_rows(MISSED_LOG) if str(r.get("Date sent", "")) == t and str(r.get("Mode", "")) == "Auto" and str(r.get("Status", "")).startswith("Failed: no valid")}
             rowsx = [[t, e["eid"], e["name"], e["email"], ", ".join(d), len(d), now_local().strftime("%Y-%m-%d %H:%M:%S"), "Auto", "Failed: no valid Office Email ID", "System"] for e, d in noaddr if _key(e["eid"]) not in have]
@@ -13897,24 +13808,19 @@ def run_auto_missed_mail(force=False):
                 skipped += len(pend) - len(left)
                 if left: keep.append((emp, missed_message(emp, left), ", ".join(left), len(left)))
             if not keep: continue
-            out = send_logged(keep, "Auto", "System")      # one log row per employee e-mail; failed ones stay "not e-mailed" and are retried
+            out = send_logged(keep, "Auto", "System")
             sent_n += len(keep)
             failed += sum(1 for v in out.values() if v != "Sent")
         print(f"Automatic missed-entry e-mail: {sent_n} e-mail(s) sent/tried for {len(per_emp)} employee(s), {skipped} date(s) skipped (no longer missing), {failed} failed, {len(noaddr)} without a valid e-mail.")
         try: sm_n, sm_f = run_manager_summary(force)
         except Exception as ex_: sm_n, sm_f = 0, 1; print("Manager summary error:", ex_)
         failed += sm_f
-        return (len(items) + sm_n, failed)                            # employees without a valid address are listed on the status board (Failed: no valid Office Email ID)
+        return (len(items) + sm_n, failed)
     except Exception as ex:
         print("Automatic missed-entry e-mail error:", ex); return (0, 1)
     finally:
         _tl.fresh = False
 
-# ---------------------------------------------------------------- Update225: MANAGER SUMMARY e-mail (automatic)
-# Every automatic run also sends ONE summary e-mail to each Manager / Associate Manager / Senior Team Lead / Team Lead (by Designation) listing every
-# employee who STILL has missed Productivity Entries: date(s), Employee ID . Name and the total number of missed entries. Same rules as the employee mails:
-# weekly offs, holidays, approved leave and dates before the joining date are never counted; dates submitted meanwhile are removed by a live re-check
-# just before sending; employees with nothing missing are not listed; nothing is sent when nobody has missed entries. Once per day per recipient.
 SUMMARY_MODE = "Manager Summary"
 
 def is_summary_recipient_designation(d):
@@ -13938,7 +13844,7 @@ def manager_summary_rows(today=None):
     try: access = _fetch_rows("Productivity Access")
     except Exception: access = []
     subs, leaves = load_subs(), _fetch_rows("Leave")
-    covered, hol = _live_covered()                                  # strict, un-cached read of Productivity log / Leave / Holidays
+    covered, hol = _live_covered()
     out = []
     for e in _fetch_rows("Employees"):
         eid = str(e.get("Employee ID", "")).strip(); k = _key(eid)
@@ -14012,7 +13918,7 @@ def _auto_mail_loop():
                     time.sleep(1500)
                 elif res is not None:
                     _auto_tries[0] += 1
-                    if res[1] == 0: _auto_done_day[0] = now.date()            # everything sent (or nothing to send) - finished for today
+                    if res[1] == 0: _auto_done_day[0] = now.date()
         except Exception as ex:
             print("auto mail loop error:", ex)
         time.sleep(60)
@@ -14034,7 +13940,7 @@ def admin_email_controls_run_now():
 @app.route("/admin/email-controls/auto", methods=["POST"])
 @need("admin")
 def admin_email_controls_auto():
-    _admin_only_mail()                                   # Admin session only - employees get 403
+    _admin_only_mail()
     on = request.form.get("auto") == "on"
     t = _parse_hhmm(request.form.get("auto_time", ""))
     if t is None:
@@ -14189,16 +14095,11 @@ def admin_email_controls_send():
     return redirect(back)
 
 
-# ---------------------------------------------------------------- Update150: ADMIN > MAIL NOTES
-# Admin writes an e-mail (subject + message), sees it live in ONE dedicated HTML e-mail design (MAIL_NOTE_HTML - the same markup as preview.html),
-# chooses the recipients (All Employees or only the ticked ones) and the DATE & TIME it is sent. A background job sends it automatically at that time
-# (checked every 30 s) - or the Admin can send it immediately. Sheets: "Mail Notes" (one row per note) and "Mail Notes Log" (one row per employee mailed).
 MN_SHEET = "Mail Notes"
 MN_LOG = "Mail Notes Log"
 _MN_FMT = "%Y-%m-%d %H:%M"
 _mn_inflight, _mn_inflight_lock = {}, threading.Lock()
 
-# The dedicated e-mail design. Placeholders: {{subject}}  {{message}}
 MAIL_NOTE_HTML = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14254,14 +14155,13 @@ MAIL_NOTE_HTML = r'''<!DOCTYPE html>
 </html>
 '''
 
-def _t12s(t): return t.strftime("%I:%M %p")                     # dt.time -> '09:30 AM'
+def _t12s(t): return t.strftime("%I:%M %p")
 
-# ---- Update162: rich-text message. Stored as  "<!--rt-->" + cleaned HTML  (older notes without the marker are plain text and still work).
 from html.parser import HTMLParser as _MnHP
 _MN_MARK = "<!--rt-->"
 _MN_RICH_MAX = 20000
 _MN_COLOR_RE = re.compile(r"^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))$")
-_MN_FONT_PX = {"1": 10, "2": 13, "3": 16, "4": 18, "5": 24, "6": 32, "7": 48}      # <font size=N> (old browsers) -> px
+_MN_FONT_PX = {"1": 10, "2": 13, "3": 16, "4": 18, "5": 24, "6": 32, "7": 48}
 _MN_ALIGN = ("left", "center", "right", "justify")
 
 def _mn_style(attrs, tag):
@@ -14355,7 +14255,7 @@ def _mn_body_html(text):
 def mail_note_html(subject, message):
     import html as _h
     vals = {"subject": _h.escape(str(subject)), "message": _mn_body_html(message)}
-    return re.sub(r"\{\{(\w+)\}\}", lambda m: vals.get(m.group(1), m.group(0)), MAIL_NOTE_HTML)      # one pass: typed text is never re-expanded
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: vals.get(m.group(1), m.group(0)), MAIL_NOTE_HTML)
 
 _MN_CC_MAX = 20
 def _mn_parse_cc(raw):
@@ -14373,13 +14273,12 @@ def _mn_cc_list(rec, to_email=""):
     """CC addresses saved on a mail note, without the recipient's own address."""
     return [a for a in _mn_parse_cc(str(rec.get("CC", "")).replace("|", ","))[0] if a.lower() != str(to_email or "").strip().lower()]
 
-# ---- Update219: attachments (Admin only). Bytes live in the "Mail Note Files" sheet so a SCHEDULED mail still has them when the server restarts.
 MN_FILES = "Mail Note Files"
 _MN_ATT_EXT = {"pdf": "application/pdf", "xls": "application/vnd.ms-excel", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                "csv": "text/csv", "doc": "application/msword", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                "ppt": "application/vnd.ms-powerpoint", "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation", "txt": "text/plain",
                "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "webp": "image/webp"}
-_MN_ATT_VIEW = {"pdf", "png", "jpg", "jpeg", "gif", "webp", "txt"}          # opened in the browser; everything else downloads
+_MN_ATT_VIEW = {"pdf", "png", "jpg", "jpeg", "gif", "webp", "txt"}
 _MN_ATT_MAX_FILES, _MN_ATT_MAX_EACH, _MN_ATT_MAX_TOTAL, _MN_CHUNK = 5, 2 * 1024 * 1024, 2_500_000, 40000
 
 def _mn_att_list(rec):
@@ -14846,7 +14745,7 @@ def admin_mail_notes():
 
 @app.route("/admin/maintenance-email")
 @need("admin")
-def admin_maintenance_email_old(): return redirect("/admin/mail-notes")          # the page was renamed Maintenance Email -> Mail Notes
+def admin_maintenance_email_old(): return redirect("/admin/mail-notes")
 
 @app.route("/admin/mail-notes/schedule", methods=["POST"])
 @need("admin")
@@ -14891,7 +14790,7 @@ def admin_mn_schedule():
     new_id = f"MN{now:%Y%m%d%H%M%S}{uuid.uuid4().hex[:3]}"; mid_ = form["mid"] or new_id
     try: fields["Attachments"] = json.dumps(keep + _mn_att_store(mid_, new_items)) if (keep or new_items) else ""
     except Exception as ex_: print("attachment save error:", ex_); return bad("The attachments could not be saved. Try again.")
-    if form["mid"]:                                           # editing a Scheduled mail
+    if form["mid"]:
         rec = _mn_get(form["mid"])
         if not rec or rec.get("Status") != "Scheduled": return bad("Only a Scheduled e-mail can be edited.")
         rec.update(fields); _mn_save(rec)
@@ -14971,7 +14870,7 @@ def admin_mn_retry(mid):
 @need("admin")
 def admin_mn_rich_preview():
     _admin_only_mail()
-    return jsonify(html=_mn_clean((request.form.get("message") or "")[:60000]))      # the live preview shows exactly what the e-mail will contain
+    return jsonify(html=_mn_clean((request.form.get("message") or "")[:60000]))
 
 @app.route("/admin/mail-notes/<mid>/preview")
 @need("admin")
@@ -14985,10 +14884,9 @@ def admin_mn_preview(mid):
 @need("admin")
 def admin_mn_template():
     _admin_only_mail()
-    return Response(MAIL_NOTE_HTML, mimetype="text/html")       # the empty template (placeholders only)
+    return Response(MAIL_NOTE_HTML, mimetype="text/html")
 
 
-# ---------------------------------------------------------------- Update99: "Missed Entries" section below the Productivity log
 LOG_MISSED = """<div class="card" id="missed-entries" style="margin-top:22px"><h2>Missed Entries</h2>
 <p class="mut">Working days (weekly off / holidays excluded) with no productivity entry and no leave &middot; today is not included. Same data as Employee Info &rarr; Missed Entries, for all employees. The Employee filter above also applies here.</p>
 <form class="grid no-print" method="get" action="/admin/log#missed-entries">
@@ -15022,7 +14920,6 @@ def log_missed_section():
     return dict(mdata=data, m_emps=len({r["id"] for r in data}), mmonth=month, mlabel=label)
 
 
-# ---------------------------------------------------------------- Update138: Work Time access (Admin chooses whose Work Time is shared with the Admin)
 WTS_PAGE = """<div class="card"><h2 style="margin-top:0">Work Time access <small class="mut">&middot; whose Work Time is shared with the Admin</small></h2>
 <p class="mut" style="margin:0 0 10px">Work Time is tracked automatically and silently for every employee. Tick the employees whose Work Time may be viewed by the Admin: only those employees appear in the
 Work Time log, the weekly / monthly reports, the lock events and the downloads. Unticking an employee hides their Work Time again at once (the recorded data is kept).</p>
@@ -15056,7 +14953,7 @@ def admin_work_time_access_save():
     allemps = rows("Employees"); valid = {_key(e["Employee ID"]) for e in allemps}
     shown = {_key(x) for x in request.form.getlist("shown")} & valid
     ticked = {_key(x) for x in request.form.getlist("share")} & shown
-    keep = {k for k in wts_map(fresh=True) if k in valid and k not in shown}          # employees hidden by the search filter keep their current setting
+    keep = {k for k in wts_map(fresh=True) if k in valid and k not in shown}
     final = keep | ticked
     wts_apply(final)
     flash(f"Work Time access saved: {len(final)} of {len(valid)} employee(s) shared with the Admin.")
@@ -15083,27 +14980,19 @@ def admin_work_time_access_add(): return _wts_one(True)
 def admin_work_time_access_remove(): return _wts_one(False)
 
 
-# ================================================================ Multiplayer Game "Number Rush"  - Update204
-# Two employees play the SAME board at the SAME time and race to tap the numbers 1..25 in order; whoever taps the current number first
-# scores it. The SERVER decides who was first, so both screens always agree and scores / progress stay synchronized.
-#   * Admin > Employee Info > Multiplayer Game: master Enable / Disable switch + per-employee access (stored in the Settings sheet).
-#   * Employees open it from their own left menu ("Multiplayer Game"); the link exists only for employees and only while the Admin allows it.
-#   * Lobby: lists the employees who are online (green = in the game lobby and can be invited), invite -> accept / decline -> match.
-#   * Live state (presence, invites, matches) lives in a small SQLite file shared by ALL server workers (gunicorn -w 4 safe, no Google Sheets
-#     calls while playing, so the main application is never slowed down). It is temporary data: a restart only ends running matches.
 import sqlite3, tempfile
 
 GM_DB = os.getenv("GAME_DB", os.path.join(tempfile.gettempdir(), "pt_multiplayer_game.db"))
-GM_ON_KEY, GM_BLOCK_KEY = "Multiplayer Game enabled", "Multiplayer Game blocked"        # rows in the Settings sheet (Yes / No, comma separated Employee IDs)
+GM_ON_KEY, GM_BLOCK_KEY = "Multiplayer Game enabled", "Multiplayer Game blocked"
 GM_TITLE = "Multiplayer Game"
-GM_TILES = 25               # numbers 1..25 on the board
-GM_MATCH_SEC = 90           # a match ends after this many seconds (or when all numbers are taken)
-GM_COUNTDOWN = 3.5          # seconds between "accepted" and the first tap
-GM_WRONG_LOCK = 1.0         # a wrong tap freezes that player's board for this long (stops button mashing)
-GM_LOBBY_TTL = 10           # game page not polled for this long -> no longer "in the lobby"
-GM_APP_TTL = 90             # same meaning as the main app's online list
-GM_INVITE_TTL = 30          # an invitation waits this long for an answer
-GM_PLAYER_TTL = 15          # a player silent this long during a match forfeits it
+GM_TILES = 25
+GM_MATCH_SEC = 90
+GM_COUNTDOWN = 3.5
+GM_WRONG_LOCK = 1.0
+GM_LOBBY_TTL = 10
+GM_APP_TTL = 90
+GM_INVITE_TTL = 30
+GM_PLAYER_TTL = 15
 
 _gm_ready, _gm_init_lock = False, threading.Lock()
 _gm_cfg_cache = (0.0, None)
@@ -15152,7 +15041,6 @@ class _gm_tx:
         return False
 
 
-# ---------------------------------------------------------------- Admin switch (Settings sheet is the permanent copy, SQLite the fast shared copy)
 def gm_cfg():
     """-> (enabled, {blocked Employee IDs as _key()}). Cached for 3 s inside one process; the same value is seen by every worker."""
     global _gm_cfg_cache
@@ -15161,7 +15049,7 @@ def gm_cfg():
     c = _gm_conn()
     try:
         d = {r["k"]: r["v"] for r in c.execute("SELECT k, v FROM cfg")}
-        if GM_ON_KEY not in d:                       # first start (or the temp file was wiped by a deploy): load what the Admin saved earlier
+        if GM_ON_KEY not in d:
             try:
                 on, bl = _setting(GM_ON_KEY).lower() in ("yes", "y", "true", "1", "on", "enabled"), _setting(GM_BLOCK_KEY)
                 c.execute("INSERT OR IGNORE INTO cfg VALUES(?,?)", (GM_ON_KEY, "Yes" if on else "No"))
@@ -15169,7 +15057,7 @@ def gm_cfg():
                 d = {r["k"]: r["v"] for r in c.execute("SELECT k, v FROM cfg")}
             except Exception as e:
                 print("Multiplayer Game: could not read the Settings sheet yet:", repr(e))
-                return (False, set())                # stays OFF (and is not cached) until the sheet can be read
+                return (False, set())
     finally: c.close()
     val = (d.get(GM_ON_KEY, "No") == "Yes", {_key(x) for x in d.get(GM_BLOCK_KEY, "").split(",") if x.strip()})
     _gm_cfg_cache = (time.time(), val)
@@ -15209,7 +15097,6 @@ def gm_touch_app(eid, name):
     finally: c.close()
 
 
-# ---------------------------------------------------------------- match engine
 def _gm_active(c, eid):
     return c.execute("SELECT 1 FROM matches WHERE (p1=? OR p2=?) AND status IN ('countdown','live') LIMIT 1", (eid, eid)).fetchone() is not None
 
@@ -15246,7 +15133,7 @@ def _gm_advance(c, m, eid, now):
 
 def _gm_create_match(c, a, an, b, bn, now, w1=0, w2=0):
     lay = list(range(1, GM_TILES + 1)); random.shuffle(lay)
-    for x in (a, b):                                     # a finished match still open on someone's screen is closed for them
+    for x in (a, b):
         c.execute("UPDATE matches SET gone1=1 WHERE p1=? AND status='done'", (x,)); c.execute("UPDATE matches SET gone2=1 WHERE p2=? AND status='done'", (x,))
     mid = uuid.uuid4().hex[:12]
     c.execute("""INSERT INTO matches(id,p1,p1n,p2,p2n,s1,s2,w1,w2,layout,claimed,nxt,start_at,status,winner,reason,last_n,last_by,lock1,lock2,rm1,rm2,gone1,gone2,seen1,seen2,created,updated)
@@ -15276,7 +15163,6 @@ def _gm_purge(c, now):
     c.execute("DELETE FROM presence WHERE app_seen<? AND game_seen<?", (now - 86400, now - 86400))
 
 
-# ---------------------------------------------------------------- the snapshot every screen polls
 def gm_snapshot(eid, name):
     now = time.time()
     if not gm_allowed(eid): return {"ok": False, "disabled": True, "now": now}
@@ -15308,7 +15194,6 @@ def gm_snapshot(eid, name):
     finally: c.close()
 
 
-# ---------------------------------------------------------------- actions (each returns None = OK, or a short message for the screen)
 def gm_invite(eid, name, to):
     now, to = time.time(), str(to)
     if not gm_allowed(to): return "That employee cannot play right now."
@@ -15320,7 +15205,7 @@ def gm_invite(eid, name, to):
         if not p or now - p["game_seen"] > GM_LOBBY_TTL: return "That employee is not in the game lobby right now."
         if _gm_active(c, to): return "%s is already playing." % p["name"]
         rev = c.execute("SELECT id FROM invites WHERE frm=? AND to_id=? AND status='pending'", (to, eid)).fetchone()
-        if rev:                                           # they had already invited me -> simply start
+        if rev:
             _gm_create_match(c, to, p["name"], eid, name, now); return None
         c.execute("UPDATE invites SET status='cancelled' WHERE frm=? AND status='pending'", (eid,))
         c.execute("INSERT INTO invites(frm,frm_name,to_id,to_name,status,created) VALUES(?,?,?,?,'pending',?)", (eid, name, to, p["name"], now))
@@ -15419,7 +15304,6 @@ def gm_admin_live():
     finally: c.close()
 
 
-# ---------------------------------------------------------------- employee routes
 def _gm_who(): return str(session.get("emp_id", "")), str(session.get("name", ""))
 
 @app.route("/employee/game")
@@ -15489,7 +15373,6 @@ def gm_bye_api():
     return ("", 204)
 
 
-# ---------------------------------------------------------------- admin routes
 @app.route("/admin/game")
 @need("admin")
 def admin_game():
@@ -15526,7 +15409,6 @@ def admin_game_access():
     return redirect("/admin/game")
 
 
-# ---------------------------------------------------------------- employee screen (everything between {% raw %} is plain CSS / JS, untouched by the template engine)
 GM_PAGE = r"""<div id="gm" class="gm" data-me="{{eid}}">
 <div class="gm-head"><div><h1>Multiplayer Game <span class="gm-tag">Number Rush</span></h1>
 <p class="mut">Invite an online colleague and race to tap the numbers 1 to 25 in order. The first to tap the current number scores it.</p></div>
@@ -15751,7 +15633,6 @@ poll();
 </script>{% endraw %}"""
 
 
-# ---------------------------------------------------------------- Admin control page
 GM_ADMIN = r"""<div class="head"><div><h1>Multiplayer Game</h1>
 <p class="mut">Control the two-player game employees see on their own page. Nothing here is visible to employees except the game link itself.</p></div></div>
 <div class="card gmA-top"><div class="gmA-state"><span class="gmA-dot {{'on' if on else 'off'}}"></span>
@@ -15784,10 +15665,6 @@ document.getElementById('gmA-q').addEventListener('input',function(){var q=this.
 </script>{% endraw %}"""
 
 
-# ================================================================ Admin Notes / Messages - Update248
-# Admin writes short notes or longer messages (Admin > Notes & Messages) and chooses WHO may view each one (all employees, or only the
-# employees ticked). Employees see them as 3D animated pop-up notifications on every page and in Employee > Messages (read / unread).
-# Sheets (created automatically): "Admin Notes" (one row per note) and "Admin Note Reads" (who has read what).
 NT_SHEET, NT_READS = "Admin Notes", "Admin Note Reads"
 NT_PRI = ("Normal", "Important", "Urgent")
 
@@ -16023,10 +15900,6 @@ NOTES_ADM = _nt_tabs("n") + r"""<style>
 </script>"""
 
 
-# ================================================================ Update275: file attachments on Notes & Messages
-# Admin > Notes & Messages: attach several files (images, PDF, Word, Excel, text, zip ...) with the 📎 button; images preview before sending.
-# Employees who may view the note (its audience) see the images and can download every file; nobody else can open them. Files are stored in the
-# Google Sheet (sheets 'Note Attachment Index' + 'Note Attachment Data', created automatically) so they survive a server restart.
 NA_INDEX, NA_DATA = "Note Attachment Index", "Note Attachment Data"
 NA_MAX_FILE, NA_MAX_FILES, NA_MAX_TOTAL, NA_CHUNK = 3 * 1024 * 1024, 6, 8 * 1024 * 1024, 45000
 
@@ -16082,7 +15955,7 @@ def _na_store(nid, files):
         idx_rows.append([aid, nid, name, "image" if mime else "file", mime or "application/octet-stream", len(data), len(parts), now, "Active"])
     try:
         wd = ws_of(NA_DATA)
-        for i in range(0, len(data_rows), 40): _with_retry(wd.append_rows, data_rows[i:i + 40], value_input_option="RAW")      # data first, index last: a file is listed only when complete
+        for i in range(0, len(data_rows), 40): _with_retry(wd.append_rows, data_rows[i:i + 40], value_input_option="RAW")
         _with_retry(ws_of(NA_INDEX).append_rows, idx_rows, value_input_option="RAW")
         invalidate_cache(NA_INDEX); invalidate_cache(NA_DATA)
     except Exception as ex:
@@ -16101,7 +15974,7 @@ def _na_load(aid):
 def _na_serve(aid, role):
     meta = next((r for r in rows(NA_INDEX) if str(r.get("Attachment ID", "")).strip() == aid and str(r.get("Status", "")).strip() != "Deleted"), None)
     if not meta: abort(404)
-    if role == "employee":      # same audience rule as the note itself (Live, sent to this employee)
+    if role == "employee":
         note = next((n for n in rows(NT_SHEET) if str(n.get("Note ID", "")).strip() == str(meta.get("Note ID", "")).strip()), None)
         if not note or not _nt_visible(note, session.get("emp_id", "")): abort(404)
     data = _na_load(aid)
@@ -16123,7 +15996,7 @@ def admin_note_file(aid): return _na_serve(aid, "admin")
 
 NT_MARQUEE = r"""<style id="ntm-css">
 .ntm{position:relative;display:flex;align-items:stretch;margin:0 0 14px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#312e81,#4f46e5 55%,#7c3aed);color:#fff;
-  box-shadow:0 14px 26px -14px #4f46e5cc,0 0 0 1px #ffffff2a inset;perspective:700px}
+box-shadow:0 14px 26px -14px #4f46e5cc,0 0 0 1px #ffffff2a inset;perspective:700px}
 .ntm-lb{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px 0 14px;font-weight:800;font-size:12.5px;letter-spacing:.08em;background:linear-gradient(135deg,#1e1b4b,#3730a3);position:relative;z-index:2;box-shadow:6px 0 14px -6px #0008}
 .ntm-ic{width:22px;height:16px;border-radius:3px;background:linear-gradient(145deg,#fff,#dbe2ff);position:relative;box-shadow:0 4px 7px #0006;animation:ntmSpin 4.5s ease-in-out infinite}
 .ntm-ic::before{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(135deg,transparent 49%,#9fb0f0 50%,transparent 52%),linear-gradient(225deg,transparent 49%,#9fb0f0 50%,transparent 52%)}
@@ -16342,12 +16215,12 @@ def admin_notes_status(nid):
     if cur is None or (not val and act not in ("startnow", "stopnow")):
         flash("Nothing changed.", "error"); return redirect("/admin/notes")
     now_s = now_local().strftime("%Y-%m-%d %H:%M"); ws = ws_of(NT_SHEET)
-    if act == "startnow":      # Scheduled -> show now (a stop time that is already earlier than now is cleared)
+    if act == "startnow":
         ws.update(range_name="N%d" % cur["_row"], values=[[now_s]], value_input_option="RAW")
         sp = _nt_window(cur)[1]
         if sp and sp <= now_local(): ws.update(range_name="O%d" % cur["_row"], values=[[""]], value_input_option="RAW"); ws.update(range_name="L%d" % cur["_row"], values=[[""]], value_input_option="RAW")
         flash("Started - employees can see it now.")
-    elif act == "stopnow":     # Live -> stop now (ends exactly now)
+    elif act == "stopnow":
         ws.update(range_name="O%d" % cur["_row"], values=[[now_s]], value_input_option="RAW"); ws.update(range_name="L%d" % cur["_row"], values=[[""]], value_input_option="RAW")
         flash("Stopped - it no longer shows in the Employee Panel.")
     else:
@@ -16357,10 +16230,6 @@ def admin_notes_status(nid):
     return redirect("/admin/notes")
 
 
-# ================================================================ Celebrations - Update260
-# Admin > Notes & Messages > Celebrations: the Admin creates celebration animations (fireworks, crackers, confetti, balloons ...) for occasions such as birthdays, Pongal,
-# Diwali or New Year, chooses WHO sees them (all employees or only the ones ticked), WHEN (Display / Stop date & time, or "Start now") and HOW OFTEN.
-# The Employee page (the page right after login) plays them as a full-screen animation with a greeting card. Sheets (created automatically): "Celebrations", "Celebration Seen".
 CL_SHEET, CL_SEEN = "Celebrations", "Celebration Seen"
 CL_FX = (("fireworks", "Fireworks"), ("crackers", "Crackers (ladi strings + flower pots)"), ("grand", "Fireworks + Crackers"), ("party", "Fireworks + Confetti"), ("confetti", "Confetti"), ("balloons", "Balloons"))
 CL_LVL = (("low", "Gentle"), ("mid", "Normal"), ("high", "Grand"))
@@ -16375,7 +16244,6 @@ CL_OCC = (("birthday", "Birthday", "Happy Birthday, {name}!", "Wishing you a won
           ("custom", "Custom", "", "", "fireworks"))
 CL_OCC_KEYS = {o[0] for o in CL_OCC}; CL_FX_KEYS = {o[0] for o in CL_FX}; CL_LVL_KEYS = {o[0] for o in CL_LVL}; CL_FREQ_KEYS = {o[0] for o in CL_FREQ}
 CL_PRESETS = {o[0]: dict(label=o[1], title=o[2], message=o[3], fx=o[4]) for o in CL_OCC}
-# ---- Update266: themes = decoration style + colours + emoji + default wish. Built-in ones are fixed; the Admin adds his own (sheet 'Celebration Themes').
 CL_THEME_SHEET = "Celebration Themes"
 CL_DECOR_OF = {"birthday": "birthday", "pongal": "pongal", "diwali": "diwali", "christmas": "christmas", "newyear": "stars", "anniversary": "stars", "festival": "lights", "custom": "lights"}
 CL_DECOR_OPTS = (("pongal", "Pongal - toran, sun, kolam, sugarcane, petals"), ("diwali", "Diwali - string lights, lanterns, diyas"), ("birthday", "Birthday - bunting, balloons, cake"),
@@ -16949,7 +16817,7 @@ def admin_celebrations_status(cid):
     if cur is None or (not val and act not in ("startnow", "stopnow")):
         flash("Nothing changed.", "error"); return redirect("/admin/celebrations-log")
     now_s = now_local().strftime("%Y-%m-%d %H:%M"); ws = ws_of(CL_SHEET); r = cur["_row"]; col = {n: chr(65 + HEADERS[CL_SHEET].index(n)) for n in ("Display from", "Stop at", "Status", "Updated at")}
-    if act == "startnow":      # Scheduled -> plays now (a stop time that is already earlier than now is cleared)
+    if act == "startnow":
         ws.update(range_name="%s%d" % (col["Display from"], r), values=[[now_s]], value_input_option="RAW")
         sp = _nt_window(cur)[1]
         if sp and sp <= now_local(): ws.update(range_name="%s%d" % (col["Stop at"], r), values=[[""]], value_input_option="RAW")
@@ -16974,11 +16842,6 @@ def _boot_warm():
 threading.Thread(target=_boot_warm, daemon=True).start()
 
 
-# ---------------------------------------------------------------- Update304: Employee profile pictures + Admin Team page (/admin/team)
-# Pictures are uploaded by the Admin (Employee Info list, or an employee's Personal Details tab) and saved as real files in PHOTO_DIR (one file per
-# employee, written atomically), so they survive page refreshes, application restarts and deployments as long as that folder is kept. Set the
-# environment variable / .env entry PHOTO_DIR to a persistent folder (e.g. a mounted disk) to keep them across deployments that replace the app folder.
-# Nothing in the login pages, the Sheets data or any other route is changed; the pictures are shown only to the signed-in Admin.
 PHOTO_DIR = os.environ.get("PHOTO_DIR", "").strip() or os.path.join(os.path.dirname(os.path.abspath(__file__)), "employee_photos")
 PHOTO_MAX = 4 * 1024 * 1024
 _PH_EXT = ("jpg", "png", "webp")
@@ -17160,7 +17023,7 @@ def _ph_send(eid):
     if not f: abort(404)
     resp = send_file(f, mimetype={"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[f.rsplit(".", 1)[1]], conditional=True, max_age=3600)
     resp.headers["Cache-Control"] = "private, max-age=3600"
-    resp.headers["Content-Disposition"] = "inline"; resp.headers["X-Content-Type-Options"] = "nosniff"; resp.headers["X-Robots-Tag"] = "noindex, noimageindex"      # Update330: view-only
+    resp.headers["Content-Disposition"] = "inline"; resp.headers["X-Content-Type-Options"] = "nosniff"; resp.headers["X-Robots-Tag"] = "noindex, noimageindex"
     return resp
 
 TEAM_PAGE = r"""<style>
@@ -17325,11 +17188,11 @@ def _team_people(base, active_only=False, show_bio=True):
         eid = str(e.get("Employee ID", "")).strip()
         if not eid: continue
         sep = emp_sep(e)
-        if active_only and _key(eid) in hidden: continue      # Update327: only an explicit Admin removal hides someone (a disabled login no longer does)
+        if active_only and _key(eid) in hidden: continue
         d = dict(eid=eid, name=str(e.get("Name", "") or eid).strip(), desig=str(e.get("Designation", "") or "").strip(),
                  mail=str(e.get("Office Email ID", "") or e.get("Email", "") or "").strip(), phone=str(e.get("Phone Number", "") or "").strip(),
                  desc=_bf(e, "Description", 800), bio=_bf(e, "Bio", 400), act=_bf(e, "Daily Activities", 600), sk=_bf(e, "Skills", 400), wk=_bf(e, "Type of Work", 400), photo=_ph_url(eid, base), ini=_ph_ini(e.get("Name", "") or eid), sep=sep, rank=sep_rank(e), hid=(_key(eid) in hidden), rel=(_rel_txt(e.get("Relieving date", "")) if sep else ""))
-        if not show_bio: d.update(desc="", bio="", act="", sk="", wk="")      # Update324: Employee Bio is Admin-only - never sent to employee accounts
+        if not show_bio: d.update(desc="", bio="", act="", sk="", wk="")
         for k, f in (("ig", "Instagram"), ("fb", "Facebook"), ("li", "LinkedIn"), ("x", "Twitter (X)"), ("web", "Website")):
             u = social_clean(f, e.get(f, ""))
             d[k] = u if re.match(r"^https?://", u, re.I) else ""
@@ -17391,7 +17254,6 @@ def admin_team_bio(eid):
 def employee_team_photo(eid): return _ph_send(eid)
 
 
-# ---------------------------------------------------------------- Update309: 3D "Meet our team" wall on the Employee login page
 import hmac as _hmac, hashlib as _hl309, html as _html309
 LOGIN_TEAM_WALL = os.getenv("LOGIN_TEAM_WALL", "1") == "1"
 _tw_cache = {"t": 0.0, "people": [], "tok": {}}
@@ -17422,7 +17284,7 @@ def _tw_people():
 
 @app.route("/login-team/photo/<tok>")
 def login_team_photo(tok):
-    if not LOGIN_TEAM_WALL or session.get("role") == "admin": abort(404)
+    if not LOGIN_TEAM_WALL or session.get("role") == "admin" or not _tw_photos_on(): abort(404)
     eid = _tw_cache["tok"].get(tok)
     if not eid:
         _tw_people(); eid = _tw_cache["tok"].get(tok)
@@ -17431,30 +17293,47 @@ def login_team_photo(tok):
 
 TWB_CSS = r"""<style>
 .lg:has(.twb),.ltw:has(.twb){isolation:isolate}
-.twb{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 46% 42% at 50% 48%,#0004 0,#0009 55%,#000 100%);mask-image:radial-gradient(ellipse 46% 42% at 50% 48%,#0004 0,#0009 55%,#000 100%)}
-.twb-g{position:absolute;inset:0}
-.twb-t{position:absolute;border-radius:50%;background-size:cover;background-position:center;border:3px solid #ffffffb3;box-sizing:border-box;box-shadow:0 8px 18px -8px #0006;opacity:0;animation:twIn .9s ease forwards,twP var(--p,7s) ease-in-out var(--dl,0s) infinite}
-@keyframes twIn{to{opacity:var(--o,.6)}}
-@keyframes twP{0%,100%{opacity:var(--o,.6)}50%{opacity:calc(var(--o,.6)*.5)}}
-.twb:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#6366f122,#db277722)}
-@media(prefers-reduced-motion:reduce){.twb-t{animation:twIn .01s forwards}}
+.twb{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#0b1030}
+.twb div{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.twb div.on{opacity:1}
+.twb i,.twb b{position:absolute;background-position:center;background-size:cover}
+.twb i{inset:0}
+@media(min-width:900px){.twb i{inset:-40px;filter:blur(24px) brightness(.55)}
+.twb b{width:min(420px,calc(50vw - 270px));aspect-ratio:1;left:calc((50vw - 215px)/2);top:50%;transform:translate(-50%,-50%);border-radius:24px;border:4px solid #fffc;box-shadow:0 24px 50px -16px #000b}
+.twb~.twx .twx-p,.twb~.twx .twx-t{display:none}}
+@media(prefers-reduced-motion:reduce){.twb div{transition:none}}
 </style>"""
-TWB_JS = r"""<script>(function(){var w=document.getElementById('twb');if(!w)return;var L=[];try{L=JSON.parse(w.getAttribute('data-p')||'[]')}catch(e){}if(!L.length)return;
-var g=document.createElement('div');g.className='twb-g';w.appendChild(g);var tm=null;
-function rnd(sd){return function(){sd|=0;sd=sd+0x6D2B79F5|0;var t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function build(){var W=w.clientWidth||innerWidth,H=w.clientHeight||innerHeight,S=W<640?58:80,G=W<640?10:16,st=S+G,R=rnd(7),f=document.createDocumentFragment(),n=0,k=0,order=L.slice();
-for(var q=order.length-1;q>0;q--){var j=Math.floor(R()*(q+1)),x=order[q];order[q]=order[j];order[j]=x}
-g.textContent='';var rows=Math.ceil(H/(st*.87))+1,cols=Math.ceil(W/st)+1;
-for(var r=0;r<rows&&n<420;r++){for(var c=0;c<cols&&n<420;c++,n++){var d=document.createElement('div');d.className='twb-t';
-d.style.cssText='width:'+S+'px;height:'+S+'px;left:'+(c*st+(r%2?st/2:0)-st/2)+'px;top:'+(r*st*.87-st/2)+'px;background-image:url(\''+order[k++%order.length]+'\');--o:'+(.45+R()*.3).toFixed(2)+';--p:'+(6+R()*5).toFixed(1)+'s;--dl:'+(R()*4).toFixed(1)+'s;animation-delay:'+(R()*1.2).toFixed(2)+'s,'+(1+R()*4).toFixed(1)+'s';f.appendChild(d)}}
-g.appendChild(f)}
-build();addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(build,250)})})();</script>"""
+TWB_JS = r"""<script>(function(){var w=document.getElementById('twb');if(!w)return;var L=JSON.parse(w.getAttribute('data-p')||'[]'),S=w.children,n=0,k=0,busy=false;
+function next(){if(busy||document.hidden)return;busy=true;var u=L[n],im=new Image();n=(n+1)%L.length;
+im.onload=function(){var e=S[k],bg='url("'+u+'")';e.firstChild.style.backgroundImage=e.lastChild.style.backgroundImage=bg;e.className='on';S[1-k].className='';k=1-k;busy=false};
+im.onerror=function(){busy=false};im.src=u}
+next();if(L.length>1)setInterval(next,4500)})();</script>"""
+
+_TW_ON = {"t": 0.0, "v": True}
+def _tw_photos_on(fresh=False):
+    """False when the Admin has removed employee photos from the login background."""
+    try:
+        if fresh or time.time() - _TW_ON["t"] > 30:
+            _TW_ON.update(v=_setting("ui_emp_login_photos", fresh=fresh) != "off", t=time.time())
+    except Exception as ex: print("login photo setting lookup failed:", repr(ex))
+    return _TW_ON["v"]
 
 def _tw_bg_html():
-    """Employee pictures as part of the Employee login background design: a soft mosaic of round pictures (static positions, gentle fade in / breathing only) behind the login window."""
+    """Employee pictures as the login background, one at a time."""
+    if not _tw_photos_on(): return ""
     data = ["/login-team/photo/%s?v=%s" % (p["tok"], p["v"]) for p in _tw_people() if p["v"]]
     if not data: return ""
-    return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"></div>' % _html309.escape(json.dumps(data), quote=True) + TWB_JS
+    return TWB_CSS + '<div class="twb" id="twb" aria-hidden="true" data-p="%s"><div><i></i><b></b></div><div><i></i><b></b></div></div>' % _html309.escape(json.dumps(data), quote=True) + TWB_JS
+
+@app.route("/admin/loginbg/photos", methods=["POST"])
+@need("admin")
+def admin_loginbg_photos():
+    on = request.form.get("photos") == "on"
+    try:
+        _set_setting("ui_emp_login_photos", "on" if on else "off"); _TW_ON.update(v=on, t=time.time())
+        flash("Employee photos are now %s the Employee login background." % ("shown in" if on else "removed from"))
+    except Exception as ex:
+        print("login photo setting save error:", repr(ex)); flash("Could not save. Please try again.", "error")
+    return redirect("/admin/loginbg")
 
 LOGIN_ACTIVITY_ANIM = os.getenv("LOGIN_ACTIVITY_ANIM", "1") == "1"
 TWA_CSS = r"""<style>
@@ -17542,7 +17421,7 @@ def _tw_inject(resp):
             body = resp.get_data(as_text=True)
             m = _TW_BGRE.search(body)
             if m:
-                nx = bool(re.search(r'class="ltw t-(?:neon|aurora|orbit)', body))      # dark / neon login themes get the neon colours
+                nx = bool(re.search(r'class="ltw t-(?:neon|aurora|orbit)', body))
                 g = (_tw_bg_html() if LOGIN_TEAM_WALL else "") + (_tw_act_html(nx) if LOGIN_ACTIVITY_ANIM else "")
                 if g: resp.set_data(body[:m.end()] + g + body[m.end():])
     except Exception as ex: print("login background skipped:", repr(ex))
@@ -17551,15 +17430,5 @@ def _tw_inject(resp):
 threading.Thread(target=_ph_sync_boot, daemon=True).start()
 
 if __name__ == "__main__":
-    # NOTE: Flask's built-in dev server (even with threaded=True) is still not
-    # meant for real concurrent traffic, and debug=True is a security risk in
-    # production (exposes a remote code-execution console on error pages).
-    # For local testing with a few users this is fine; for the real deployment
-    # run with a production WSGI server instead, e.g.:
-    #   pip install gunicorn
-    #   gunicorn -k gthread -w 2 --threads 8 --timeout 120 --graceful-timeout 30 --keep-alive 5 -b 0.0.0.0:$PORT <this file name without .py>:app
-    #   (Update259: do NOT add --preload - the background loops are started at import and would not survive the fork)
-    # (4 worker processes x 4 threads comfortably covers 20 concurrent users;
-    # gspread calls are I/O-bound so threads work well here.)
     debug = os.getenv("FLASK_DEBUG", "0") == "1"
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=debug, threaded=True)

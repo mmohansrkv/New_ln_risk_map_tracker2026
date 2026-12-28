@@ -10132,6 +10132,48 @@ html body .app.app.emp3d main :is(p,li,td){font-size:15px!important}
         except Exception as ex: print("avatar failed:", repr(ex))
     return out
 
+# ---- One font and one colour theme for all Employee text (loaded last; typography and colour only) ----
+EMP_TEXT_THEME = r"""<style id="emp-text-theme">
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--tx:#1e1b4b;--tx-head:#4c1d95;--tx-soft:#4b5078;--tx-link:#4338ca;--tx-font:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+/* one font everywhere */
+html body .app.app.app.emp3d,html body .app.app.app.emp3d :is(h1,h2,h3,h4,p,li,td,th,a,b,strong,span,small,div,label,summary,button,input,select,textarea),
+html body dialog#dayd,html body dialog#dayd *{font-family:var(--tx-font)!important}
+/* one type scale */
+html body .app.app.app.emp3d main h1{font-size:24px!important;font-weight:800!important;letter-spacing:-.01em!important}
+html body .app.app.app.emp3d main h2{font-size:18px!important;font-weight:700!important;letter-spacing:0!important}
+html body .app.app.app.emp3d main h3{font-size:15px!important;font-weight:700!important;letter-spacing:0!important}
+html body .app.app.app.emp3d main :is(p,li,td){font-size:14px!important}
+html body .app.app.app.emp3d main :is(th,label,.kpi span){font-size:12.5px!important;font-weight:700!important;letter-spacing:.02em!important;text-transform:none!important}
+html body .app.app.app.emp3d main :is(input,select,textarea){font-size:14px!important;color:var(--tx)!important}
+html body .app.app.app.emp3d main :is(button,.btnl){font-size:13.5px!important;font-weight:700!important;letter-spacing:0!important}
+/* colours on light surfaces */
+html body .app.app.app.emp3d main :is(h1,h2,h3){color:var(--tx-head)!important;-webkit-text-fill-color:var(--tx-head)!important;background-image:none}
+html body .app.app.app.emp3d main :is(p,li,td,.kpi b){color:var(--tx)!important}
+html body .app.app.app.emp3d main :is(label,.mut,.kpi span){color:var(--tx-soft)!important}
+html body .app.app.app.emp3d main :is(.card,table) a:not([class]){color:var(--tx-link)!important}
+/* white text on the dark banners, menu and table headings */
+html body .app.app.app.emp3d main .head:not(.hero):not(.cx .head) :is(h1,h2,p,a,b,span,.mut),
+html body .app.app.app.emp3d main>.mbody .welcome :is(h1,.wt,.wt *,.wsub,.seg,p),
+html body .app.app.app.emp3d main .welcome :is(h1,.wt,.wt *,.wsub,.seg,p),
+html body .app.app.app.emp3d main .hub :is(h1,h2,p,a,b,strong,small,h1+div),
+html body .app.app.app.emp3d main table th{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .app.app.app.emp3d main table th{background:#3730a3!important}
+/* calendar day pop-up and its "Open day page" button */
+html body dialog#dayd{color:var(--tx)!important;font-size:14px!important}
+html body dialog#dayd h2#dayd-t{font-size:18px!important;font-weight:700!important;color:var(--tx-head)!important}
+html body dialog#dayd :is(p,div,strong,small){color:var(--tx)!important}
+html body dialog#dayd a#dayd-go,html body dialog#dayd button#dayd-x{font-size:13.5px!important;font-weight:700!important;line-height:1.5!important;padding:8px 18px!important;background:linear-gradient(100deg,#6d28d9,#4338ca)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+</style>"""
+
+_page_before_text_theme = page
+def page(body, title="Productivity Tracker", **ctx):
+    """Final text layer for the Employee Panel."""
+    out = _page_before_text_theme(body, title=title, **ctx)
+    if not isinstance(out, str) or session.get("role") != "employee" or ctx.get("bare"): return out
+    head, sep, tail = out.rpartition("</body>")
+    return head + EMP_TEXT_THEME + sep + tail if sep else out
+
 @app.route("/employee")
 @need("employee")
 def employee_hub():

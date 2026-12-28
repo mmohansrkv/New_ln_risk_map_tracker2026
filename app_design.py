@@ -2012,6 +2012,7 @@ def next_url():
     """Update91: where View / Edit / Delete return to. Only an employee's own Productivity Info month page is accepted (no open redirect)."""
     n = (request.values.get("next") or "").strip()
     ok = (((session.get("role") == "employee" and n.startswith("/employee/productivity"))
+           or (session.get("role") == "employee" and n.startswith("/employee/day/"))
            or (session.get("role") == "admin" and (n == "/admin/log" or n.startswith("/admin/log?"))))
           and "//" not in n and "\\" not in n and "\n" not in n and "\r" not in n)
     return n if ok else ""
@@ -9569,15 +9570,7 @@ HUB_PAGE = r"""<link href="https://fonts.googleapis.com/css2?family=Sora:wght@50
 .hub-orb b:nth-child(2){border-color:#ff8cc6;animation-duration:4.5s;animation-direction:reverse}.hub-orb b:nth-child(3){inset:22px;border:0;background:radial-gradient(circle at 35% 30%,#fff,#8b7bff 45%,#3a1d9e);box-shadow:0 0 24px #8b7bff;animation:none}
 @keyframes hubr{from{transform:rotateX(68deg) rotateZ(0)}to{transform:rotateX(68deg) rotateY(360deg) rotateZ(360deg)}}
 .hub-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
-.hub-cal{background:#ffffff14;border:1px solid #ffffff33;border-radius:24px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 30px 60px -30px #000}
-.hub-mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hub .hub-mh button{width:40px;height:40px;padding:0;border-radius:12px;border:1px solid #fff4;background:#ffffff1a;color:#fff;font-size:18px;cursor:pointer;box-shadow:none}
-.hub-d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.hub-d small{opacity:.75;font-weight:600}
-.hub-d span,.hub-d a{height:clamp(40px,6.4vh,58px);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;background:#ffffff10;font-weight:600;color:#fff;position:relative}
-.hub-d em{width:7px;height:7px;border-radius:50%;margin-top:3px}.P{background:#3ee58f}.A{background:#ff5b6e}.L{background:#ffb020}.H{background:#ffe45c}.O{background:#38c6ff}.W{background:#9a93c9}
-.hub-d a.now{background:linear-gradient(135deg,#ff4fa3,#ffb020);color:#1a0830;text-decoration:none;font-size:1.15em;font-weight:800;animation:hubp 1.8s infinite;transition:transform .2s}.hub-d a.now:hover,.hub-d a.now:focus-visible{transform:scale(1.15) rotate(-3deg);outline:3px solid #fff}
-@keyframes hubp{0%{box-shadow:0 0 0 0 #ff4fa3cc}100%{box-shadow:0 0 0 12px #ff4fa300}}
-.hub-key{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px}.hub-key em{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-.hub a.hub-small{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:#08231f;background:linear-gradient(90deg,#7ef5e3,#b8ff8a);text-decoration:none}
+
 .hub-nav{display:grid;grid-template-columns:1fr 1fr;gap:14px;perspective:900px}
 .hub .hub-nav a{display:block;min-height:96px;padding:16px;border-radius:20px;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 0 -2px #0005,0 22px 30px -18px #000;transform-style:preserve-3d;transition:transform .25s;animation:hubin .7s both}
 .hub-nav a:nth-child(2){animation-delay:.08s}.hub-nav a:nth-child(3){animation-delay:.16s}.hub-nav a:nth-child(4){animation-delay:.24s}.hub-nav a:nth-child(5){animation-delay:.32s;grid-column:1/-1}
@@ -9585,30 +9578,20 @@ HUB_PAGE = r"""<link href="https://fonts.googleapis.com/css2?family=Sora:wght@50
 .hub-nav svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:translateZ(30px)}
 .hub-nav strong{display:block;font:700 16px Sora,sans-serif;margin-top:8px}.hub-nav small{opacity:.92}
 @keyframes hubin{from{opacity:0;transform:translateY(26px) rotateX(-25deg)}}
-.app:has(.hub) .emp-cal,.app:has(.hub) #empcal{display:none}
 @media(max-width:860px){.hub{padding:14px;border-radius:20px}.hub-grid{grid-template-columns:1fr}.hub-d{gap:4px}.hub-orb{width:54px;height:54px}}
 @media(prefers-reduced-motion:reduce){.hub *{animation:none!important;transition:none!important}}
 </style>
 <section class="hub"><div class="hub-fx" aria-hidden="true"><i></i><i></i><i></i><canvas id="hubc"></canvas></div>
 <div class="hub-top"><div><h1 id="hubhi">Welcome, {{session.name}}</h1><div>Tap <b>today</b> on the calendar to fill your daily entry.</div></div><div class="hub-orb" aria-hidden="true"><b></b><b></b><b></b></div></div>
-<div class="hub-grid"><div><div class="hub-cal"><div class="hub-mh"><button type="button" id="hubprev" aria-label="Previous month">&#8249;</button><h2 id="hubm"></h2><button type="button" id="hubnext" aria-label="Next month">&#8250;</button></div>
-<div class="hub-d" id="hubd"></div><div class="hub-key">{% for c,t in [('P','Present'),('A','Absent'),('L','Leave'),('H','Half day'),('O','Holiday'),('W','Weekly off')] %}<span><em class="{{c}}"></em>{{t}}</span>{% endfor %}</div></div>
-<a class="hub-small" href="/employee/leave">Leave &amp; Permission</a></div>
+<div class="hub-grid"><div><div class="hub-cal" id="hubslot"></div>
+</div>
 <nav class="hub-nav" aria-label="Sections">
 {% for href,name,note,a,b,icon in tiles %}<a href="{{href}}" style="--a:{{a}};--b:{{b}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icon}}"/></svg><strong>{{name}}</strong><small>{{note}}</small></a>{% endfor %}
 </nav></div></section>
-<script>(function(){var D={{cal|tojson}},T=D.today.split('-').map(Number),y=T[0],m=T[1]-1,g=document.getElementById('hubd');
-var N=['January','February','March','April','May','June','July','August','September','October','November','December'];
-function z(n){return (n<10?'0':'')+n}
-function draw(){document.getElementById('hubm').textContent=N[m]+' '+y;g.textContent='';
-['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function(n){var e=document.createElement('small');e.textContent=n;g.appendChild(e)});
-for(var i=new Date(y,m,1).getDay();i>0;i--)g.appendChild(document.createElement('i'));
-for(var d=1,L=new Date(y,m+1,0).getDate();d<=L;d++){var k=y+'-'+z(m+1)+'-'+z(d),now=k===D.today,e=document.createElement(now?'a':'span'),c=D.att[k]||(D.hol[k]?'O':'');e.textContent=d;
-if(D.hol[k])e.title=D.hol[k];if(c){var q=document.createElement('em');q.className=c;e.appendChild(q)}
-if(now){e.href='/employee/daily';e.className='now';e.setAttribute('aria-label','Today, open daily entry')}g.appendChild(e)}}
-function move(s){m+=s;if(m<0){m=11;y--}if(m>11){m=0;y++}draw()}
-document.getElementById('hubprev').onclick=function(){move(-1)};document.getElementById('hubnext').onclick=function(){move(1)};draw();
-var h=new Date().getHours(),t=document.getElementById('hubhi');t.textContent=t.textContent.replace('Welcome',h<12?'Good morning':h<17?'Good afternoon':'Good evening');
+<script>document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('cal'),t=document.getElementById('hubslot');if(!c||!t)return;
+c.classList.remove('cal');c.open=true;t.appendChild(c);
+});</script>
+<script>(function(){var h=new Date().getHours(),t=document.getElementById('hubhi');t.textContent=t.textContent.replace('Welcome',h<12?'Good morning':h<17?'Good afternoon':'Good evening');
 var cv=document.getElementById('hubc'),x=cv.getContext('2d'),P=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(var i=0;i<42;i++)P.push([Math.random(),Math.random(),(Math.random()-.5)/1400,(Math.random()-.5)/1400]);
 (function tick(){var w=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;x.fillStyle='#bfefff';x.strokeStyle='#8fd8ff';
@@ -9617,21 +9600,127 @@ for(var j=i+1;j<P.length;j++){var a=(p[0]-P[j][0])*w,b=(p[1]-P[j][1])*H,r=Math.h
 if(!still)requestAnimationFrame(tick)})()})();</script>"""
 
 EMP_SKIN = """<style>
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Outfit:wght@400;600&display=swap');
-.app.emp3d main{font-family:Outfit,system-ui,sans-serif}
-.app.emp3d main h1,.app.emp3d main h2{font-family:Sora,system-ui,sans-serif}
-.app.emp3d main .card{border-radius:20px;border-top:3px solid #8b5cf6;box-shadow:0 18px 34px -22px #3b1d8f;transition:transform .25s,box-shadow .25s}
-.app.emp3d main .card:hover{box-shadow:0 26px 40px -22px #7c3aed}
-.app.emp3d main button.primary{border:0;border-radius:999px;color:#fff;background:linear-gradient(100deg,#7c3aed,#db2777);box-shadow:0 5px 0 -1px #4c1d95;transition:transform .15s,filter .2s}
-.app.emp3d main button.primary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Outfit:wght@400;500;600&display=swap');
+body .app main,body .app aside{font-family:Outfit,system-ui,sans-serif}
+body .app main h1,body .app main h2,body .app main h3{font-family:Sora,system-ui,sans-serif}
+body .app aside{background:linear-gradient(165deg,#17104a,#2a1670 50%,#074766)!important}
+body .app aside a:not(.prof-out){color:#eef0ff!important}
+body .app aside a.on:not(.prof-out){background:linear-gradient(100deg,#7c3aed,#0e7490)!important;color:#fff!important}
+body .app main .card{border-radius:20px;border-top:3px solid #8b5cf6;box-shadow:0 18px 34px -22px #3b1d8f;transition:transform .25s,box-shadow .25s;animation:skin3d .6s both}
+body .app main .card:hover{box-shadow:0 26px 40px -22px #7c3aed}
+@keyframes skin3d{from{opacity:0;transform:perspective(800px) rotateX(-8deg) translateY(16px)}}
+body .app main button.primary{border:0;border-radius:999px;color:#fff;background:linear-gradient(100deg,#6d28d9,#0e7490);box-shadow:0 5px 0 -1px #2e1065;transition:transform .15s,filter .2s}
+body .app main button.primary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+/* calendar: new light glass design */
+body .app #cal>summary{color:#c7f9ff!important;font:700 12px Sora,sans-serif;letter-spacing:.08em}
+body .app #cal .cal-pop{background:linear-gradient(160deg,#fff,#eef0ff 60%,#e0fbff)!important;border:1px solid #c7d2fe!important;border-radius:22px!important;padding:10px!important;box-shadow:0 20px 40px -20px #0009,inset 0 1px 0 #fff!important;color:#1e1b4b!important;font-family:Outfit,sans-serif}
+body .app #cal .cal-h{background:linear-gradient(100deg,#4338ca,#0e7490);border-radius:14px;padding:5px;margin:6px 0}
+body .app #cal .cal-h b{color:#fff!important;font:700 13px Sora,sans-serif}
+body .app #cal .cal-h button{background:#ffffff2e!important;color:#fff!important;border:0;border-radius:10px;min-width:26px}
+body .app #cal .cal-ct{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;color:#3730a3!important;font-size:10.5px}
+body .app #cal .cal-ct[hidden]{display:none!important}
+body .app #cal .cal-ct span{background:#fff;border-radius:10px;padding:4px;box-shadow:0 3px 8px -4px #4338ca66;color:#3730a3!important}
+body .app #cal .cal-ct b{display:block;font:800 16px Sora,sans-serif}
+body .app #cal .cal-ct b.cp{color:#047857!important}body .app #cal .cal-ct b.ca{color:#86198f!important}body .app #cal .cal-ct b.cl{color:#1d4ed8!important}body .app #cal .cal-ct b.cm{color:#92400e!important}
+body .app #cal .cal-g{gap:3px}
+body .app #cal .cal-g span{border-radius:10px;color:#1e1b4b!important;font-weight:600;background:none;box-shadow:none;transition:transform .2s}
+body .app #cal .cal-g span:not(.w):hover{transform:translateY(-3px) scale(1.12)}
+body .app #cal .cal-g .w{color:#4f46e5!important;font-weight:700}body .app #cal .cal-g .o{color:#a5a8c4!important}
+body .app #cal .cal-g :is(.p,.sp){background:#bbf7d0}body .app #cal .cal-g :is(.a,.sa){background:#f5d0fe}body .app #cal .cal-g :is(.l,.sl){background:#bfdbfe}
+body .app #cal .cal-g :is(.ho,.sho){background:#fde68a}body .app #cal .cal-g :is(.f,.sw){background:#e2e8f0}
+body .app #cal .cal-g .nh{box-shadow:inset 0 0 0 2px #d97706}
+body .app #cal .cal-g .t{background:linear-gradient(135deg,#6d28d9,#0e7490)!important;color:#fff!important;box-shadow:0 0 0 3px #a5b4fc;cursor:pointer}
+body .app #cal .cal-up,body .app #cal .cal-up *{color:#3730a3!important}
+body .app #cal .cal-today{background:linear-gradient(100deg,#4338ca,#0e7490)!important;color:#fff!important;border-radius:999px;padding:6px}
+/* home: large calendar and readable text on the coloured buttons */
+body .app .hub #cal>summary{display:none}
+body .app .hub #cal .cal-pop{position:static!important;width:auto!important;max-width:none!important;max-height:none!important;padding:16px!important;transform:none!important}
+body .app .hub #cal .cal-h b{font-size:19px}
+body .app .hub #cal .cal-ct{grid-template-columns:repeat(4,1fr)}
+body .app .hub #cal .cal-g span{font-size:15px!important;padding:11px 0!important}
+body .app .hub .hub-nav a,body .app .hub .hub-nav a strong,body .app .hub .hub-nav a small{color:#fff!important;-webkit-text-fill-color:#fff!important}
+body .app .hub h1,body .app .hub h1+div,body .app .hub h1+div b{color:#fff!important}
+@media(max-width:500px){body .app .hub #cal .cal-pop{padding:9px!important}body .app .hub #cal .cal-g span{padding:8px 0!important;font-size:13px!important}}
+@media(prefers-reduced-motion:reduce){body .app main .card{animation:none}body .app #cal .cal-g span{transition:none}}
 </style>"""
+
+ADMIN_HERO = """<style>.ahero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:18px;margin-bottom:16px;border-radius:24px;background:linear-gradient(140deg,#120a3a,#241063 45%,#063b52);perspective:900px}
+body .app .ahero a{display:block;padding:18px 14px;border-radius:18px;font:700 14px Sora,system-ui,sans-serif;color:#fff!important;text-decoration:none;box-shadow:0 8px 0 -2px #0005;transition:transform .25s;animation:skin3d .6s both}
+body .app .ahero a:hover,body .app .ahero a:focus-visible{transform:translateY(-6px) rotateX(10deg) rotateY(-8deg)}</style>"""
 
 _page_before_skin = page
 def page(body, title="Productivity Tracker", **ctx):
-    """The new Employee Panel style on every employee page."""
+    """One shared look for the Employee and Admin panels."""
     out = _page_before_skin(body, title=title, **ctx)
-    if isinstance(out, str) and session.get("role") == "employee" and not ctx.get("bare"):
+    role = session.get("role")
+    if isinstance(out, str) and role in ("employee", "admin") and not ctx.get("bare"):
         out = out.replace("</head>", EMP_SKIN + "</head>", 1)
+        if role == "admin" and request.path in ("/admin/summary", "/admin/log"):
+            tint = ("#7c3aed,#be185d", "#0e7490,#0f766e", "#c2410c,#be185d", "#1d4ed8,#6d28d9", "#047857,#0369a1")
+            links = "".join('<a href="%s" style="background:linear-gradient(135deg,%s);animation-delay:%.2fs">%s</a>'
+                            % (h, tint[n % 5], n * .06, _html309.escape(label))
+                            for n, (h, label) in enumerate(NAVS.get("admin", [])) if h != request.path)
+            at = out.find(">", out.find("<main")) + 1
+            if at > 0 and links: out = out[:at] + ADMIN_HERO + '<nav class="ahero" aria-label="Admin shortcuts">' + links + "</nav>" + out[at:]
+    return out
+
+EMP_PAGES = """<style>
+body .app.emp3d{background:linear-gradient(135deg,#eef0ff,#e6fbff 55%,#fdf0ff)}
+body .app.emp3d main{animation:pgin .5s ease both}@keyframes pgin{from{opacity:0;transform:translateY(14px)}}
+body .app.emp3d main a.home-btn{display:inline-block;width:max-content!important;align-self:flex-start;justify-self:start;margin:0 0 12px;padding:7px 16px;border-radius:999px;font:700 13px Sora,system-ui,sans-serif;color:#fff!important;text-decoration:none;background:linear-gradient(100deg,#6d28d9,#0e7490);box-shadow:0 4px 0 -1px #2e1065;transition:transform .2s}
+.home-btn:hover,.home-btn:focus-visible{transform:translateY(-3px) scale(1.04)}
+body .app.emp3d main .head,body .app.emp3d main>h1{padding:18px 22px;border-radius:22px;background:linear-gradient(120deg,#17104a,#4c1d95 55%,#0e7490);box-shadow:0 20px 36px -22px #17104a;margin-bottom:16px}
+body .app.emp3d main .head h1,body .app.emp3d main .head p,body .app.emp3d main>h1{color:#fff!important;-webkit-text-fill-color:#fff!important}
+body .app.emp3d main table{border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 18px 34px -24px #312e81}
+body .app.emp3d main table th{background:linear-gradient(100deg,#3730a3,#0e7490)!important;color:#fff!important}
+body .app.emp3d main table td{color:#1e1b4b;border-bottom:1px solid #e0e7ff}
+body .app.emp3d main table tr:hover td{background:#eef2ff}
+body .app.emp3d main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:12px;border:1.5px solid #c7d2fe;transition:box-shadow .2s,border-color .2s}
+body .app.emp3d main :is(input,select,textarea):focus{border-color:#7c3aed;box-shadow:0 0 0 4px #c4b5fd88;outline:none}
+body .app.emp3d main .totals{border-radius:16px;padding:14px;background:linear-gradient(100deg,#ede9fe,#cffafe);color:#1e1b4b}
+body .app #cal .cal-g span.go{cursor:pointer}
+@media(prefers-reduced-motion:reduce){body .app.emp3d main{animation:none}}
+</style>"""
+
+DATE_JS = """<script>document.addEventListener('DOMContentLoaded',function(){var g=document.getElementById('cal_g'),t=document.getElementById('cal_t'),T=%s;if(!g||!t)return;
+var M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+function key(c){if(!c||/(^| )(w|o)( |$)/.test(c.className))return'';var p=t.textContent.split(' ');return p[1]+'-'+('0'+(M.indexOf(p[0])+1)).slice(-2)+'-'+('0'+c.textContent).slice(-2)}
+function open(e){if(e.type==='keydown'&&e.key!=='Enter')return;var k=key(e.target.closest('#cal_g span'));if(k&&k<=T)location.href=k===T?'/employee/daily':'/employee/day/'+k}
+function mark(){g.querySelectorAll('span').forEach(function(c){var k=key(c);if(k&&k<=T){c.classList.add('go');c.tabIndex=0;c.setAttribute('role','link')}})}
+document.addEventListener('click',open);document.addEventListener('keydown',open);new MutationObserver(mark).observe(g,{childList:true});mark()});</script>"""
+
+DAY_PAGE = """<div class="head"><h1>Work on {{nice}}</h1></div>
+{% for s in subs %}<div class="card"><h2>Work details</h2><table><tr><th>Process</th><th>Description</th><th>Hours</th><th>Count</th></tr>
+{% for p in s.procs %}<tr><td>{{p.name}}</td><td>{{p.desc}}</td><td>{{p.hour|g}}</td><td>{{ '-' if p.training else (p.count|g) }}</td></tr>{% endfor %}</table>
+{% if s.notes %}<h3>Notes</h3><table><tr><th>Note</th><th>Hours</th></tr>{% for n in s.notes %}<tr><td>{{n.desc}}</td><td>{{n.hour|g}}</td></tr>{% endfor %}</table>{% endif %}</div>{% endfor %}
+<h2>{{ 'Entry actions' if subs else 'No entry' }}</h2><div style="overflow-x:auto">""" + LIST + """</div>
+{% if not subs %}<p><a href="/employee/daily">Open Daily Entry</a> to add one.</p>{% endif %}"""
+
+@app.route("/employee/day/<d>")
+@need("employee")
+def employee_day(d):
+    """The work entered on one past date, with View / Edit / Delete."""
+    if hide_entry_pages(): return redirect("/employee")
+    try: day = dt.date.fromisoformat(d)
+    except ValueError: return redirect("/employee")
+    if day >= today_local(): return redirect("/employee/daily" if day == today_local() else "/employee")
+    eid = session.get("emp_id", "")
+    mine = [x for x in load_subs(eid) if _key(x["emp_id"]) == _key(eid) and norm_date(x["date"]) == str(day)]
+    nice = day.strftime("%d %B %Y")
+    return page(DAY_PAGE, title=nice, subs=mine, nice=nice, nxt="/employee/day/" + str(day),
+                empty_msg="No work was entered for " + nice + ".")
+
+_page_before_dates = page
+def page(body, title="Productivity Tracker", **ctx):
+    """Home button, page styling and clickable calendar dates for the Employee Panel."""
+    out = _page_before_dates(body, title=title, **ctx)
+    if not isinstance(out, str) or session.get("role") != "employee" or ctx.get("bare"): return out
+    extra = EMP_PAGES
+    if not hide_entry_pages(): extra += DATE_JS % json.dumps(str(today_local()))
+    out = out.replace("</head>", extra + "</head>", 1)
+    if request.path != "/employee" and "<main" in out:
+        at = out.find(">", out.find("<main")) + 1
+        out = out[:at] + '<a class="home-btn" href="/employee">&#8962; Home</a><br>' + out[at:]
     return out
 
 @app.route("/employee")
@@ -9643,15 +9732,12 @@ def employee_hub():
     eid = session.get("emp_id", "")
     try: session["designation"] = find_designation(eid, session["name"], session["band"])
     except Exception as ex: print("home designation lookup failed:", repr(ex))
-    cal = dict(today=str(today_local()), att={}, hol={})
-    try: cal.update(att=employee_att_map(eid), hol=json.loads(employee_holiday_json()))
-    except Exception as ex: print("home calendar failed:", repr(ex))
     tiles = [("/employee/daily", "Daily Entry", "Log today's work", "#7c3aed", "#db2777", "M4 20h4L19 9l-4-4L4 16zM14 6l4 4"),
              ("/employee/leave", "Leave & Permission", "Apply and track", "#0e7490", "#0f766e", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 3"),
              ("/employee/profile", "Personal Details", "Your profile", "#c2410c", "#be185d", "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c1-5 15-5 16 0"),
              ("/employee/productivity", "Productivity Info", "Hours and score", "#1d4ed8", "#6d28d9", "M5 20v-7M12 20V4M19 20v-11"),
              ("/employee/team", "Meet The Team", "See your colleagues", "#047857", "#0369a1", "M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2 20c1-6 13-6 14 0M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6")]
-    return page(HUB_PAGE, title="Home", cal=cal, tiles=tiles)
+    return page(HUB_PAGE, title="Home", tiles=tiles)
 
 @app.route("/employee/daily")
 @need("employee")

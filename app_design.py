@@ -9644,9 +9644,6 @@ body .app .hub h1,body .app .hub h1+div,body .app .hub h1+div b{color:#fff!impor
 @media(prefers-reduced-motion:reduce){body .app main .card{animation:none}body .app #cal .cal-g span{transition:none}}
 </style>"""
 
-ADMIN_HERO = """<style>.ahero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:18px;margin-bottom:16px;border-radius:24px;background:linear-gradient(140deg,#120a3a,#241063 45%,#063b52);perspective:900px}
-body .app .ahero a{display:block;padding:18px 14px;border-radius:18px;font:700 14px Sora,system-ui,sans-serif;color:#fff!important;text-decoration:none;box-shadow:0 8px 0 -2px #0005;transition:transform .25s;animation:skin3d .6s both}
-body .app .ahero a:hover,body .app .ahero a:focus-visible{transform:translateY(-6px) rotateX(10deg) rotateY(-8deg)}</style>"""
 
 _page_before_skin = page
 def page(body, title="Productivity Tracker", **ctx):
@@ -9655,13 +9652,6 @@ def page(body, title="Productivity Tracker", **ctx):
     role = session.get("role")
     if isinstance(out, str) and role in ("employee", "admin") and not ctx.get("bare"):
         out = out.replace("</head>", EMP_SKIN + "</head>", 1)
-        if role == "admin" and request.path in ("/admin/summary", "/admin/log"):
-            tint = ("#7c3aed,#be185d", "#0e7490,#0f766e", "#c2410c,#be185d", "#1d4ed8,#6d28d9", "#047857,#0369a1")
-            links = "".join('<a href="%s" style="background:linear-gradient(135deg,%s);animation-delay:%.2fs">%s</a>'
-                            % (h, tint[n % 5], n * .06, _html309.escape(label))
-                            for n, (h, label) in enumerate(NAVS.get("admin", [])) if h != request.path)
-            at = out.find(">", out.find("<main")) + 1
-            if at > 0 and links: out = out[:at] + ADMIN_HERO + '<nav class="ahero" aria-label="Admin shortcuts">' + links + "</nav>" + out[at:]
     return out
 
 EMP_PAGES = """<style>
@@ -9723,6 +9713,155 @@ def page(body, title="Productivity Tracker", **ctx):
         out = out[:at] + '<a class="home-btn" href="/employee">&#8962; Home</a><br>' + out[at:]
     return out
 
+HOME_LOOK = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700&display=swap');
+body .app .hub{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(#22d3ee12 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,#22d3ee12 1px,transparent 1px) 0 0/34px 34px,radial-gradient(120% 90% at 0 0,#1e1b6b,#070b24 60%,#04141f);border:1px solid #22d3ee55;box-shadow:0 30px 70px -35px #06b6d4}
+body .app .hub h1,body .app .hub h2,body .app .hub #cal .cal-h b,body .app .hub .hub-nav a strong{font-family:'Space Grotesk',system-ui,sans-serif}
+body .app .hub .hub-nav a{background:linear-gradient(150deg,#1b2160,#0a1030) padding-box,linear-gradient(135deg,var(--a),#22d3ee,var(--b)) border-box;border:2px solid transparent;box-shadow:0 18px 34px -20px var(--a),inset 0 0 40px -18px var(--a)}
+body .app .hub .hub-nav a:hover{box-shadow:0 24px 40px -18px #22d3ee,inset 0 0 50px -12px var(--a)}
+body .app .hub .hub-nav svg{stroke:#67e8f9;filter:drop-shadow(0 0 6px #22d3ee)}
+body .app .hub #cal .cal-h,body .app .hub #cal .cal-today{background:linear-gradient(100deg,#111660,#6d28d9,#0e7490)!important}
+.app:has(.hub) aside :is(a[href="/employee"],a[href="/employee/daily"],a[href="/employee/leave"],a[href="/employee/profile"],a[href="/employee/productivity"],a[href="/employee/team"]){display:none!important}
+</style>"""
+
+APPLIED_JS = """<style>
+body .app #cal .cal-g :is(.lv,.l,.sl){background:#fdba74!important}
+body .app #cal .cal-g .pm{background:#67e8f9!important}
+body .app #cal .cal-g .lv.pm{background:linear-gradient(135deg,#fdba74 50%%,#67e8f9 50%%)!important}
+body .app #cal .cal-g .wait{outline:2px dashed #4338ca;outline-offset:-3px}
+body .app #cal .cal-g .t:is(.lv,.pm){color:#1e1b4b!important}
+body .app #cal .cal-ct b.cl{color:#9a3412!important}body .app #cal .cal-ct b.cm{color:#0e7490!important}
+body .app #cal .cal-g .ms{background:#e11d48!important;color:#fff!important}
+body .app #cal .cal-g .ms.pm{background:linear-gradient(135deg,#e11d48 62%%,#67e8f9 62%%)!important}
+body .app #cal .cal-g .ms.lv{background:linear-gradient(135deg,#e11d48 62%%,#fdba74 62%%)!important}
+.ap-key{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:11px;color:#3730a3}.ap-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+</style><script>document.addEventListener('DOMContentLoaded',function(){var A=%s,g=document.getElementById('cal_g'),t=document.getElementById('cal_t');if(!g||!t)return;
+var M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+function mark(){var p=t.textContent.split(' ');g.querySelectorAll('span:not(.w):not(.o)').forEach(function(c){
+var a=A[p[1]+'-'+('0'+(M.indexOf(p[0])+1)).slice(-2)+'-'+('0'+c.textContent).slice(-2)];if(!a)return;
+if(a.l)c.classList.add('lv');if(a.p)c.classList.add('pm');if(a.w)c.classList.add('wait');if(a.m)c.classList.add('ms');c.title=a.n.join(' + ')})}
+new MutationObserver(mark).observe(g,{childList:true});mark();
+var k=document.createElement('div');k.className='ap-key';k.innerHTML='<span><i style="background:#e11d48"></i>Missed entry</span><span><i style="background:#fdba74"></i>Leave</span><span><i style="background:#67e8f9"></i>Permission</span><span><i style="border:2px dashed #4338ca"></i>Awaiting approval</span>';g.after(k)});</script>"""
+
+def emp_applied_map(eid):
+    """{date: leave / permission the employee applied for}; rejected and cancelled requests are left out."""
+    k, out = _key(eid), {}
+    def put(date, kind, label, status):
+        d = norm_date(date)
+        if not d or status.lower().startswith(("reject", "cancel", "declin")): return
+        a = out.setdefault(d, dict(l=0, p=0, w=0, n=[]))
+        a[kind] = 1
+        if status != "Approved": a["w"] = 1
+        a["n"].append("%s (%s)" % (label, status or "Pending"))
+    for l in live_leaves([l for l in rows("Leave") if _key(l.get("Employee ID", "")) == k]):
+        put(l.get("Date", ""), "l", "Half day leave" if leave_is_half(l) else "Leave", str(leave_status(l)).strip())
+    for r in rows("Permissions"):
+        if _key(r.get("Employee ID", "")) == k:
+            put(r.get("Date", ""), "p", "Permission %s hr" % r.get("Hours", ""), str(r.get("Status", "")).strip())
+    # missed daily entries: the same rule as the reminders (working days up to yesterday)
+    t = today_local()
+    for d in missing_dates(eid, load_subs(eid), rows("Leave"), t - dt.timedelta(days=400), t - dt.timedelta(days=1), "%Y-%m-%d"):
+        a = out.setdefault(d, dict(l=0, p=0, w=0, n=[]))
+        a["m"] = 1
+        a["n"].append("Daily entry missing")
+    return out
+
+_page_before_applied = page
+def page(body, title="Productivity Tracker", **ctx):
+    """Colours the applied Leave / Permission dates on the Employee calendar."""
+    out = _page_before_applied(body, title=title, **ctx)
+    if not isinstance(out, str) or session.get("role") != "employee" or ctx.get("bare") or hide_entry_pages(): return out
+    try: data = json.dumps(emp_applied_map(session.get("emp_id", ""))).replace("<", "\\u003c")
+    except Exception as ex:
+        print("applied dates lookup failed:", repr(ex)); return out
+    return out.replace("</head>", APPLIED_JS % data + "</head>", 1)
+
+# ---- Admin calendar: team-wide Leave / Permission / Missing productivity entry ----
+def admin_cal_map():
+    """{date: {'l': [[name, note, pending]], 'p': [...], 'm': [...]}} for all employees.
+    Rejected / cancelled requests are left out. Missed entries follow the same rule as the reminders (missing_dates, up to yesterday)."""
+    out = {}
+    emps = {_key(e.get("Employee ID", "")): e for e in rows("Employees") if _key(e.get("Employee ID", ""))}
+    def who(k, r):
+        return str(emps.get(k, {}).get("Name") or r.get("Employee name") or r.get("Employee ID") or "")
+    def put(date, kind, name, note="", pending=False):
+        if date: out.setdefault(date, dict(l=[], p=[], m=[]))[kind].append([name, note, int(pending)])
+    skip = ("reject", "cancel", "declin")
+    leaves_by, subs_by = {}, {}
+    for l in rows("Leave"):
+        k = _key(l.get("Employee ID", "")); leaves_by.setdefault(k, []).append(l)
+        st = leave_status(l)
+        if not st.lower().startswith(skip):
+            put(norm_date(l.get("Date", "")), "l", who(k, l), "Half day" if leave_is_half(l) else "Full day", st != "Approved")
+    for r in rows("Permissions"):
+        k = _key(r.get("Employee ID", "")); st = str(r.get("Status", "")).strip()
+        if not st.lower().startswith(skip):
+            put(norm_date(r.get("Date", "")), "p", who(k, r), "%s hr" % r.get("Hours", ""), st != "Approved")
+    for x in load_subs():
+        subs_by.setdefault(_key(x["emp_id"]), []).append(x)
+    t = today_local()
+    for k, e in emps.items():
+        eid = str(e.get("Employee ID", "")).strip()
+        for d in missing_dates(eid, subs_by.get(k, []), leaves_by.get(k, []), t - dt.timedelta(days=400), t - dt.timedelta(days=1), "%Y-%m-%d"):
+            put(d, "m", who(k, e))
+    return out
+
+@app.route("/admin/calendar-data")
+@need("admin")
+def admin_calendar_data():
+    resp = jsonify(days=admin_cal_map())
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+ADMIN_CAL = """<style>
+body .app #cal .cal-g span.ac{background:#eef2ff!important;box-shadow:inset 0 0 0 1px #a5b4fc;color:#1e1b4b!important;cursor:pointer}
+body .app #cal .cal-g span.ac.t{box-shadow:0 0 0 3px #6d28d9}
+body .app #cal .cal-g span.ac.sel{outline:2px solid #1e1b4b}
+.ac-row{display:flex;justify-content:center;gap:1px;margin-top:2px}
+body .app #cal .cal-g .ac-row b{min-width:10px;padding:0 1px;border-radius:4px;font:700 9px/13px system-ui,sans-serif;border:1px solid transparent}
+body .app #cal .ac-l{background:#fdba74;color:#431407}
+body .app #cal .ac-p{background:#67e8f9;color:#083344}
+body .app #cal .ac-m{background:#be123c;color:#fff}
+body .app #cal .ac-w{border:1px dashed #1e1b4b!important}
+.ac-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:8px 0 0;font-size:11px;color:#1e1b4b}
+.ac-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+body .app #cal .ac-info{margin-top:8px;padding:8px;border-radius:10px;background:#fff;color:#1e1b4b;font-size:12px;max-height:190px;overflow:auto;text-align:left}
+body .app #cal .ac-info h4{margin:6px 0 2px;padding:2px 6px;border-radius:5px;font-size:11.5px}
+body .app #cal .ac-info div{padding:1px 6px;color:#1e1b4b}
+</style><script>document.addEventListener('DOMContentLoaded',function(){
+var g=document.getElementById('cal_g'),t=document.getElementById('cal_t'),d=document.getElementById('cal');if(!g||!t||!d)return;
+var M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),A=null,busy=false,sel='';
+var T=[['l','Leave'],['p','Permission'],['m','Missing entry']];
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+var key=el('div','ac-key');T.forEach(function(x){var s=el('span'),i=el('i','ac-'+x[0]);s.appendChild(i);s.appendChild(document.createTextNode(x[1]));key.appendChild(s)});
+var w=el('span'),wi=el('i','ac-w');w.appendChild(wi);w.appendChild(document.createTextNode('Awaiting approval'));key.appendChild(w);
+var info=el('div','ac-info','Numbers = employees. Click a date to see names.');g.after(key,info);
+function keyOf(c){var p=t.textContent.split(' ');return p[1]+'-'+('0'+(M.indexOf(p[0])+1)).slice(-2)+'-'+('0'+c.getAttribute('data-d')).slice(-2)}
+function show(){info.textContent='';if(!sel){info.textContent='Numbers = employees. Click a date to see names.';return}
+var a=A&&A[sel],p=sel.split('-');info.appendChild(el('b','',(+p[2])+' '+M[+p[1]-1]+' '+p[0]));
+if(!a){info.appendChild(el('div','','No leave, permission or missing entry.'));return}
+T.forEach(function(x){var l=a[x[0]];if(!l.length)return;info.appendChild(el('h4','ac-'+x[0],x[1]+' ('+l.length+')'));
+l.forEach(function(r){info.appendChild(el('div','',r[0]+(r[1]?' - '+r[1]:'')+(r[2]?' (awaiting approval)':'')))})})}
+function mark(){if(!A)return;g.querySelectorAll('span:not(.w):not(.o):not([data-d])').forEach(function(c){
+var n=c.textContent;c.setAttribute('data-d',n);var k=keyOf(c),a=A[k];c.classList.add('ac');c.tabIndex=0;if(k===sel)c.classList.add('sel');if(!a)return;
+var row=el('div','ac-row'),tip=[];T.forEach(function(x){var l=a[x[0]];if(!l.length)return;
+var b=el('b','ac-'+x[0]+(l.some(function(r){return r[2]})?' ac-w':''),l.length);row.appendChild(b);tip.push(x[1]+': '+l.length)});
+if(tip.length){c.appendChild(row);c.title=tip.join(', ')}})}
+function redraw(){g.querySelectorAll('span[data-d]').forEach(function(c){var r=c.querySelector('.ac-row');if(r)r.remove();c.removeAttribute('data-d');c.classList.remove('sel')});mark()}
+function load(){if(busy||!d.open)return;busy=true;if(!A)info.textContent='Loading team calendar...';
+fetch('/admin/calendar-data',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok||r.redirected)throw 0;return r.json()}).then(function(j){A=j.days;busy=false;redraw();show()})
+.catch(function(){busy=false;info.textContent='Could not load the team calendar. Close and reopen it to retry.'})}
+function pick(e){if(e.type==='keydown'&&e.key!=='Enter')return;var c=e.target.closest('span[data-d]');if(!c)return;sel=keyOf(c);redraw();show()}
+g.addEventListener('click',pick);g.addEventListener('keydown',pick);
+d.addEventListener('toggle',load);new MutationObserver(mark).observe(g,{childList:true});load()});</script>"""
+
+_page_before_admin_cal = page
+def page(body, title="Productivity Tracker", **ctx):
+    """Team-wide Leave / Permission / Missing entry marks on the Admin calendar."""
+    out = _page_before_admin_cal(body, title=title, **ctx)
+    if not isinstance(out, str) or session.get("role") != "admin" or ctx.get("bare"): return out
+    return out.replace("</head>", ADMIN_CAL + "</head>", 1)
+
 @app.route("/employee")
 @need("employee")
 def employee_hub():
@@ -9737,7 +9876,7 @@ def employee_hub():
              ("/employee/profile", "Personal Details", "Your profile", "#c2410c", "#be185d", "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c1-5 15-5 16 0"),
              ("/employee/productivity", "Productivity Info", "Hours and score", "#1d4ed8", "#6d28d9", "M5 20v-7M12 20V4M19 20v-11"),
              ("/employee/team", "Meet The Team", "See your colleagues", "#047857", "#0369a1", "M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2 20c1-6 13-6 14 0M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6")]
-    return page(HUB_PAGE, title="Home", tiles=tiles)
+    return page(HUB_PAGE + HOME_LOOK, title="Home", tiles=tiles)
 
 @app.route("/employee/daily")
 @need("employee")

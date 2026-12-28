@@ -10174,6 +10174,79 @@ def page(body, title="Productivity Tracker", **ctx):
     head, sep, tail = out.rpartition("</body>")
     return head + EMP_TEXT_THEME + sep + tail if sep else out
 
+# ---- Employee and Admin pages shown at 90% size on desktop screens ----
+PAGE_90 = r"""<style id="page-90">
+@media screen and (min-width:801px){
+html{zoom:.9}
+/* full-height areas are enlarged so they still reach the bottom of the window at 90% */
+html body .app.app.app{min-height:calc(100vh / .9)!important}
+html body .app.app.app aside{height:calc(100vh / .9)!important}
+html body .app.app.app.emp3d main{height:calc(100vh / .9)!important}
+html.fit188 body .app.app.app.emp3d{height:calc(100vh / .9)!important}
+html.fit188 body .app.app.app:not(.emp3d) main{height:calc(100vh / .9)!important}
+}
+</style>"""
+
+_page_before_90 = page
+def page(body, title="Productivity Tracker", **ctx):
+    """90% display size for the Employee and Admin Panels."""
+    out = _page_before_90(body, title=title, **ctx)
+    if not isinstance(out, str) or session.get("role") not in ("employee", "admin") or ctx.get("bare"): return out
+    head, sep, tail = out.rpartition("</body>")
+    return head + PAGE_90 + sep + tail if sep else out
+
+# ---- Speed: read a page's Google Sheets together (not one after another) and load web fonts early ----
+# The sheets each page uses are remembered; next time they are read at the same time. Cache times are unchanged.
+_PAGE_SHEETS = {}
+_EMP_EXTRA_SHEETS = ("Lead Productivity Access", "Attendance", "Audit Access", "Note Attachment Index",
+                     "Admin Notes", "Admin Note Reads", "Agent Consent", "Employee Photo Index")
+
+_rows_untracked = rows
+def rows(name):
+    data = _rows_untracked(name)
+    if has_request_context():
+        from flask import g as _g
+        used = getattr(_g, "_sheets_used", None)
+        if used is not None: used.add(name)
+    return data
+
+@app.before_request
+def _load_page_sheets_together():
+    from flask import g as _g
+    _g._sheets_used = None
+    if request.method != "GET" or session.get("role") not in ("employee", "admin"): return
+    _g._sheets_used = set()
+    try:
+        names = set(_PAGE_SHEETS.get(request.endpoint, ()))
+        if not names: return   # not a page seen before (also covers small background requests)
+        if session.get("role") == "employee": names |= set(_EMP_EXTRA_SHEETS)
+        now, sf = time.time(), session.get("fresh") or {}
+        fresh = [n for n in names if session.get("fresh_all", 0) > now or sf.get(n, 0) > now]
+        prefetch(*[n for n in names if n not in fresh])
+        _live_parallel(fresh)   # just after a save: still read live, but all at once
+    except Exception as ex: print("page prefetch skipped:", repr(ex))
+
+_FONT_IMPORT = re.compile(r"(<style\b[^>]*>)((?:\s*@import url\('https://fonts\.googleapis\.com/[^']+'\);)+)")
+
+@app.after_request
+def _speed_up_page(resp):
+    try:
+        from flask import g as _g
+        used = getattr(_g, "_sheets_used", None)
+        if (used is None or resp.status_code != 200 or resp.mimetype != "text/html"
+                or resp.direct_passthrough): return resp
+        if used and request.endpoint: _PAGE_SHEETS[request.endpoint] = set(_PAGE_SHEETS.get(request.endpoint, ())) | used
+        html, fonts = resp.get_data(as_text=True), {}
+        def take(m):
+            for u in re.findall(r"url\('([^']+)'\)", m.group(2)): fonts[u] = 1
+            return m.group(1)
+        out = _FONT_IMPORT.sub(take, html)
+        if fonts and "</head>" in out:
+            links = "".join('<link rel="stylesheet" href="%s">' % u.replace("&", "&amp;") for u in fonts)
+            resp.set_data(out.replace("</head>", '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' + links + "</head>", 1))
+    except Exception as ex: print("page speed-up skipped:", repr(ex))
+    return resp
+
 @app.route("/employee")
 @need("employee")
 def employee_hub():

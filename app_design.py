@@ -9882,6 +9882,55 @@ html body .app.app .hub .hub-nav small{display:none}
 .hbar span{margin-left:auto;font-weight:700;color:#1e1b4b}
 </style>"""
 
+# ---- One size, type scale and alignment for every Employee page ----
+EMP_UNIFORM = r"""<style id="emp-uniform">
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap');
+html body .app.app.emp3d main{font-family:Manrope,system-ui,sans-serif;font-size:14px;line-height:1.5}
+/* same page width and edges everywhere */
+html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody,html body .app.app.emp3d main>p.flash{width:100%!important;max-width:1360px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+/* one type scale */
+html body .app.app.emp3d main :is(h1,h2,h3){font-family:'Space Grotesk',system-ui,sans-serif!important;line-height:1.3}
+html body .app.app.emp3d main h1{font-size:24px!important}
+html body .app.app.emp3d main h2{font-size:18px!important;margin:14px 0 10px}
+html body .app.app.emp3d main h3{font-size:15px!important}
+html body .app.app.emp3d main :is(input,select,textarea,button,.btnl,label,p,li){font-family:Manrope,system-ui,sans-serif}
+html body .app.app.emp3d main :is(p,li){font-size:14px}
+html body .app.app.emp3d main label{font-size:12.5px}
+html body .app.app.emp3d main :is(button,.btnl){font-size:13.5px}
+@media(min-width:801px){html body .app.app.emp3d main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:14px!important;min-height:42px;box-sizing:border-box}}
+/* same spacing for banners and cards */
+html body .app.app.emp3d main .head{box-sizing:border-box;width:100%;margin:0 0 16px;padding:18px 22px;border-radius:18px}
+html body .app.app.emp3d main .card{box-sizing:border-box;margin:0 0 16px;padding:20px 22px!important;border-radius:18px}
+html body .app.app.emp3d main .kpis{gap:14px;margin-bottom:16px}
+html body .app.app.emp3d main .kpi b{font-size:26px}
+html body .app.app.emp3d main .head a{color:#fff!important}
+/* greeting banner: plain readable text in place of the blank pills */
+html body .app.app.emp3d main .head.hero{padding:0;background:none;box-shadow:none}
+html body .app.app.emp3d main .welcome .wt{font-size:24px!important}
+html body .app.app.emp3d main .welcome .wsub .seg{background:none!important;-webkit-text-fill-color:#e6fffb!important;color:#e6fffb!important;animation:none!important;opacity:1}
+/* Home */
+html body .app.app.emp3d main .ehx{max-width:none;grid-template-columns:280px minmax(0,1fr);gap:18px;font-size:14px}
+html body .app.app.emp3d main .ehx .ehx-cal{padding:18px}
+html body .app.app.emp3d main .ehx .ehx-cal .head{margin:0 0 12px;padding:0}
+html body .app.app.emp3d main .ehx .hub h1{font-size:20px!important}
+html body .app.app.emp3d main .ehx .hub h1+div{font-size:13px}
+html body .app.app.emp3d main .ehx .hub .hub-nav a{padding:11px 12px!important}
+html body .app.app.emp3d main .ehx .hub .hub-nav strong{font-size:14px}
+html body .app.app.emp3d main .ehx .hub .hub-nav small{font-size:12px}
+html body .app.app.emp3d main .ehx .dc-bar{font-size:12.5px}
+html body .app.app.emp3d main .ehx .dc-bar a{color:#fff!important}
+html body .app.app.emp3d main .ehx .dc-bar .dc-tag{font-size:12px}
+html body .app.app.emp3d main .ehx .dc-h{font-size:12.5px}
+@media(min-width:561px){
+html body .app.app.emp3d main .ehx .dc-day{min-height:90px;font-size:12px}
+html body .app.app.emp3d main .ehx .dc-day .dc-tag{font-size:11px}}
+html body .app.app.emp3d main .ehx .dc-day a{color:#161a3a!important}
+@media(max-width:820px){html body .app.app.emp3d main .ehx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){
+html body .app.app.emp3d main h1,html body .app.app.emp3d main .welcome .wt{font-size:20px!important}
+html body .app.app.emp3d main .card{padding:14px!important}}
+</style>"""
+
 _page_before_nomenu = page
 def page(body, title="Productivity Tracker", **ctx):
     """Employee pages: the old menu is hidden; a small Home / Logout bar replaces it."""
@@ -9890,7 +9939,7 @@ def page(body, title="Productivity Tracker", **ctx):
     at = out.find(">", out.find("<main")) + 1
     home = "" if request.path == "/employee" else '<a href="/employee">&#8962; Home</a>'
     bar = '<div class="hbar">%s<span>%s</span><a href="/logout">Logout</a></div>' % (home, _html309.escape(str(session.get("name", ""))))
-    return (out[:at] + bar + out[at:]).replace("</body>", NOMENU + "</body>", 1)
+    return (out[:at] + bar + out[at:]).replace("</body>", NOMENU + EMP_UNIFORM + "</body>", 1)
 
 # ---- Employee Home layout: menu on the left, smaller calendar on the right ----
 EMP_HOME_LAYOUT = r"""<style>

@@ -9892,6 +9892,51 @@ def page(body, title="Productivity Tracker", **ctx):
     bar = '<div class="hbar">%s<span>%s</span><a href="/logout">Logout</a></div>' % (home, _html309.escape(str(session.get("name", ""))))
     return (out[:at] + bar + out[at:]).replace("</body>", NOMENU + "</body>", 1)
 
+# ---- Employee Home layout: menu on the left, smaller calendar on the right ----
+EMP_HOME_LAYOUT = r"""<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap');
+.ehx{--ink:#161a3a;--mut:#5d6488;--vio:#6d4aff;--cyan:#06b6d4;display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start;max-width:1180px;margin:0 auto;font:500 13px/1.45 Manrope,system-ui,sans-serif;color:var(--ink)}
+/* left: menu panel */
+html body .app.app.emp3d .ehx .hub{margin:0;padding:14px;border-radius:20px;font-family:Manrope,system-ui,sans-serif;background:radial-gradient(130% 60% at 0 0,#3b2a8f,transparent 70%),linear-gradient(170deg,#12163d,#0a0f28 60%,#06232e);border:1px solid #67e8f940}
+html body .app.app.emp3d .ehx .hub h1{font:700 17px/1.3 'Space Grotesk',system-ui,sans-serif;overflow-wrap:anywhere}
+html body .app.app.emp3d .ehx .hub h1+div{font-size:11.5px;opacity:.8;margin-top:4px}
+html body .app.app.emp3d .ehx .hub .hub-nav{grid-template-columns:minmax(0,1fr)!important;gap:7px;perspective:none}
+html body .app.app.emp3d .ehx .hub .hub-nav a{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;align-items:center;min-height:0;padding:8px 10px!important;border-radius:13px;border:1px solid #ffffff14;background:#ffffff0a;box-shadow:none;position:relative;overflow:hidden;animation:ehxIn .45s ease both;transition:transform .2s,background .2s,border-color .2s}
+html body .app.app.emp3d .ehx .hub .hub-nav a::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--a),var(--b));opacity:0;transition:opacity .25s}
+html body .app.app.emp3d .ehx .hub .hub-nav a:hover,html body .app.app.emp3d .ehx .hub .hub-nav a:focus-visible{transform:translateX(5px);border-color:#67e8f9aa}
+.ehx .hub-nav a:hover::before,.ehx .hub-nav a:focus-visible::before{opacity:.5!important}
+html body .app.app.emp3d .ehx .hub .hub-nav a>*{position:relative}
+html body .app.app.emp3d .ehx .hub .hub-nav svg{grid-row:span 2;width:32px;height:32px;box-sizing:border-box;padding:7px;border-radius:10px;background:linear-gradient(135deg,var(--a),var(--b));stroke:#fff;transform:none;filter:none}
+html body .app.app.emp3d .ehx .hub .hub-nav strong{font:700 12.5px 'Space Grotesk',system-ui,sans-serif;margin:0}
+html body .app.app.emp3d .ehx .hub .hub-nav a>strong:only-child{grid-column:1/-1;padding:7px 0}
+html body .app.app.emp3d .ehx .hub .hub-nav small{display:block;font-size:10.5px;opacity:.7}
+.ehx .hub-fx i{opacity:.28}
+/* right: calendar */
+.ehx-cal{min-width:0;padding:14px;border-radius:20px;background:#ffffffd9;border:1px solid #d9ddff;box-shadow:0 22px 44px -30px #3b2a8f;animation:ehxIn .5s .1s ease both}
+html body .app.app.emp3d .ehx .ehx-cal .head{margin:0 0 10px;padding:0;background:none;box-shadow:none;border-radius:0}
+html body .app.app.emp3d .ehx .ehx-cal .head h1{font:700 17px 'Space Grotesk',system-ui,sans-serif;margin:0;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+.ehx .dc-bar{gap:6px;margin-bottom:10px;font-size:11px}
+.ehx .dc-bar a{padding:4px 11px;font-weight:600;background:linear-gradient(100deg,var(--vio),#2563eb);transition:transform .2s,filter .2s}
+.ehx .dc-bar a:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.ehx .dc-bar .dc-tag{display:inline-block;margin:0;padding:3px 8px;border-radius:999px;font-size:10.5px}
+.ehx .dc-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-width:0}
+.ehx .dc-h{font:700 11px 'Space Grotesk',system-ui,sans-serif;color:var(--mut)}
+.ehx .dc-day{min-height:70px;padding:5px 6px;border-radius:11px;border-color:#e3e6fb;font-size:10.5px;transition:transform .18s,box-shadow .18s}
+.ehx .dc-day:hover{transform:translateY(-2px);box-shadow:0 10px 18px -12px #4f46e5}
+.ehx .dc-day.off{background:#eef0f8}
+.ehx .dc-day.today{border:2px solid var(--vio);box-shadow:0 0 0 3px #6d4aff2e}
+.ehx .dc-day a{color:var(--ink);text-decoration:none}
+.ehx .dc-day a:hover{color:var(--vio)}
+.ehx .dc-day .dc-tag{margin-top:3px;font-size:9.5px;font-weight:600}
+@keyframes ehxIn{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:820px){.ehx{grid-template-columns:minmax(0,1fr)}
+ html body .app.app.emp3d .ehx .hub .hub-nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}}
+@media(max-width:560px){html body .app.app.emp3d main{padding:10px!important}.ehx-cal{padding:9px}.ehx .dc-grid{gap:3px}
+ .ehx .dc-day{min-height:48px;padding:3px;border-radius:8px;font-size:0}.ehx .dc-day b{font-size:11px}
+ .ehx .dc-day .dc-tag{height:5px;padding:0;overflow:hidden;font-size:0}.ehx .dc-day .dc-tag *{display:none}}
+@media(prefers-reduced-motion:reduce){.ehx,.ehx *{animation:none!important;transition:none!important}}
+</style>"""
+
 @app.route("/employee")
 @need("employee")
 def employee_hub():
@@ -9906,7 +9951,7 @@ def employee_hub():
              ("/employee/productivity", "Productivity Info", "Hours and score", "#1d4ed8", "#6d28d9", "M5 20v-7M12 20V4M19 20v-11"),
              ("/employee/team", "Meet The Team", "See your colleagues", "#047857", "#0369a1", "M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2 20c1-6 13-6 14 0M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6")]
     if hide_entry_pages(): tiles = []   # leads: their own menu entries are added as tiles
-    return page(HUB_PAGE + ADMIN_CAL_PAGE + HOME_LOOK, title="Home", tiles=tiles, **calendar_ctx(eid, "/employee"))
+    return page(HOME_LOOK + EMP_HOME_LAYOUT + '<div class="ehx">' + HUB_PAGE + '<div class="ehx-cal">' + ADMIN_CAL_PAGE + '</div></div>', title="Home", tiles=tiles, **calendar_ctx(eid, "/employee"))
 
 @app.route("/employee/daily")
 @need("employee")

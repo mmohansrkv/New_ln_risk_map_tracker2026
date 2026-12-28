@@ -6614,8 +6614,8 @@ _TB_PHOTO = ("Your Team Photo", "Use your own team photo (https link) with the s
 @keyframes tbKen{from{transform:scale(1.04) translate3d(-1.5%,0,0)}to{transform:scale(1.16) translate3d(1.5%,-1.5%,0)}}
 .tbg-photo .tb-tn{position:absolute;inset:0;background:linear-gradient(160deg,#1d4ed855,#7c3aed44 55%,#0b103099)}
 .tbg-photo .tb-gl{position:absolute;width:20vmin;height:23vmin;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#ffffff44,#ffffff10);animation:tbBob 6s ease-in-out infinite alternate;transform:translateZ(120px)}""")
-_TB_IDS = list(_TB_SCENES) + ["photo"]
-_TB_NAMES = {k: (v[0], v[1]) for k, v in _TB_SCENES.items()}; _TB_NAMES["photo"] = (_TB_PHOTO[0], _TB_PHOTO[1])
+_TB_IDS = list(_TB_SCENES)   # drawn backgrounds only; no photo background on the login page
+_TB_NAMES = {k: (v[0], v[1]) for k, v in _TB_SCENES.items()}
 _TB_URL_RE = re.compile(r"https://[A-Za-z0-9._~:/?#\[\]@!$&*+,;=%-]{4,480}")
 
 def _tb_url_ok(u): return bool(u) and bool(_TB_URL_RE.fullmatch(u))
@@ -6699,9 +6699,6 @@ TB_PAGE = r"""<style>
 </style>
 <div class="head"><div><h1>Employee Login Background</h1><p class="mut">Add an animated <b>3D team group</b> behind the <b>Employee login</b> window. Pick a background, watch it live, then apply. The login form, sign-in checks and messages are not touched - the picture is a decorative layer behind the existing window. <a href="/admin/studio">Theme Studio</a> &middot; <a href="/admin/layoutlogin">Login Layout</a></p></div></div>
 {% if unsupported %}<div class="tb-warn">The Employee login currently uses <b>{{cur_login}}</b>, a full-screen theme with its own scene, so a team background cannot show behind it. Choose <b>Classic</b> or one of the new themes (Glacier, Emerald, Lavender, Coral) in <a href="/admin/studio">Theme Studio</a> to use a team background. The preview below shows it on the Classic login.</div>{% endif %}
-<form method="post" action="/admin/loginbg/photos" class="card"><h2 style="margin:0">Employee photos in the background</h2>
-<p class="mut">{% if photos_on %}<b>Shown</b>: employee photos appear one at a time behind the login window.{% else %}<b>Removed</b>: no employee photos appear on the login page.{% endif %}</p>
-<button class="{{'back' if photos_on else 'primary'}}" type="submit" name="photos" value="{{'off' if photos_on else 'on'}}">{{'Remove employee photos' if photos_on else 'Show employee photos'}}</button></form>
 <form method="post" action="/admin/loginbg/apply" id="tbf" class="card">
 <p class="mut" style="margin:0 0 6px">Applied now: <b>{{cur_name}}</b></p>
 <h2 style="margin:6px 0 0">1. Pick a team background</h2>
@@ -17967,7 +17964,7 @@ def employee_team_photo(eid): return _ph_send(eid)
 
 
 import hmac as _hmac, hashlib as _hl309, html as _html309
-LOGIN_TEAM_WALL = os.getenv("LOGIN_TEAM_WALL", "1") == "1"
+LOGIN_TEAM_WALL = False   # employee photos are never shown on the login page
 _tw_cache = {"t": 0.0, "people": [], "tok": {}}
 def _tw_token(eid):
     return _hmac.new(str(app.secret_key).encode(), ("tw:" + str(eid).lower()).encode(), _hl309.sha256).hexdigest()[:20]

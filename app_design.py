@@ -9787,7 +9787,7 @@ def admin_cal_map(start, end, only=None):
     def who(k, r):
         return str(emps.get(k, {}).get("Name") or r.get("Employee name") or r.get("Employee ID") or "")
     def put(date, kind, name, note="", pending=False, k_=""):
-        if (only is None or k_ == _key(only)) and date and str(start) <= date <= str(end): out.setdefault(date, dict(l=[], p=[], m=[], e=[]))[kind].append([name, note, int(pending)])
+        if (only is None or k_ == _key(only)) and date and str(start) <= date <= str(end): out.setdefault(date, dict(l=[], p=[], m=[], e=[]))[kind].append([name, note, int(pending), k_])
     skip = ("reject", "cancel", "declin")
     leaves_by, subs_by = {}, {}
     for l in rows("Leave"):
@@ -9811,6 +9811,21 @@ def admin_cal_map(start, end, only=None):
             put(d, "m", who(k, e), k_=k)
     return out
 
+CX_JS = r"""<dialog class="dayd" id="dayd" aria-labelledby="dayd-t"><h2 id="dayd-t"></h2><div id="dayd-b"></div><a id="dayd-go">Open day page</a><button type="button" id="dayd-x">Close</button></dialog>
+<script type="application/json" id="cx-data">{{ {'info':info,'who':who,'av':av}|tojson }}</script>
+<script>(function(){var D=JSON.parse(document.getElementById('cx-data').textContent),d=document.getElementById('dayd'),B=document.getElementById('dayd-b');
+function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e}
+function show(c){var k=c.dataset.d,go=document.getElementById('dayd-go');B.textContent='';
+document.getElementById('dayd-t').textContent=new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+if(c.dataset.h)el('p','Holiday: '+c.dataset.h,B);
+(D.info[k]||[]).forEach(function(r){var w=D.who[r.who],box=el('div','',B);box.className='rec '+r.kind;box.insertAdjacentHTML('afterbegin',D.av[r.who]);var t=el('div','',box);
+el('strong',w.name+' ('+w.id+')'+(w.des?', '+w.des:''),t);el('div',r.title,t);r.lines.forEach(function(l){el('small',l,el('div','',t))})});
+if(!D.info[k])el('p','No records for this date.',B);
+go.hidden=!c.dataset.go;if(c.dataset.go)go.href=c.dataset.go;d.showModal()}
+document.querySelectorAll('.cx .dc-day').forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();show(c)});
+c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(c)}})});
+document.getElementById('dayd-x').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()})})();</script>"""
+
 ADMIN_CAL_PAGE = """<style>
 .dc-wrap{overflow-x:auto}.dc-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .dc-bar a{padding:6px 14px;border-radius:999px;background:#3730a3;color:#fff;text-decoration:none}
@@ -9823,16 +9838,105 @@ ADMIN_CAL_PAGE = """<style>
 .dc-w{border:2px dashed #1e1b4b}
 .dc-day summary{cursor:pointer}
 </style>
-<div class="head"><h1>{{heading}} &middot; {{label}}</h1></div>
+<div class="cx"><div class="head"><h1>{{heading}} &middot; {{label}}</h1></div>
 <div class="dc-bar"><a href="?month={{prev}}">&lsaquo; Previous</a><a href="{{base}}">Today</a><a href="?month={{nxt}}">Next &rsaquo;</a>
 <span class="dc-tag dc-l">Leave: {{n.l}}</span><span class="dc-tag dc-p">Permission: {{n.p}}</span><span class="dc-tag dc-m">Missing entry: {{n.m}}</span><span class="dc-tag dc-e">Entry submitted</span><span class="dc-tag dc-w">Awaiting approval</span>{% if mine %}<span class="dc-tag">Present: <b>{{present}}</b> &middot; Absent: <b>{{absent}}</b></span>{% endif %}</div>
 <div class="dc-wrap"><div class="dc-grid">{% for w in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<div class="dc-h">{{w}}</div>{% endfor %}
 {% for i in range(lead) %}<div></div>{% endfor %}
-{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}">{% if c.link %}<a href="{{c.link}}" title="Open this day"><b>{{c.day}} &rsaquo;</b></a>{% else %}<b>{{c.day}}</b>{% endif %} {{c.hol}}
-{% for k,t in [('l','Leave'),('p','Permission')] %}{% for r in c.a.get(k,[]) %}<span class="dc-tag dc-{{k}}{{' dc-w' if r[2]}}"><b>{{t}}{{":" if not mine}}</b> {% if not mine %}{{r[0]}}{% endif %}{% if r[1] %} ({{r[1]}}){% endif %}</span>{% endfor %}{% endfor %}
-{% if c.a.get('m') %}<span class="dc-tag dc-m">{% if mine %}<b>Missing entry</b>{% else %}<b>Missing ({{c.a.m|length}}):</b> {{c.a.m|map('first')|join(', ')}}{% endif %}</span>{% endif %}
-{% if c.a.get('e') %}{% if mine %}<span class="dc-tag dc-e">Entry submitted</span>{% else %}<details class="dc-tag dc-e"><summary>Entries: {{c.a.e|length}}</summary>{% for r in c.a.e %}<div>{{r[0]}}</div>{% endfor %}</details>{% endif %}{% endif %}</div>{% endfor %}
-</div></div>"""
+{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}" data-d="{{c.date}}" data-go="{{c.link}}" data-h="{{c.hol}}" tabindex="0" role="button"><b>{{c.day}}</b> {{c.hol}}
+{% for k,t in [('l','Leave'),('p','Permission'),('m','Missing'),('e','Entry')] %}{% set L=c.a.get(k,[]) %}{% if L %}<span class="dc-tag dc-{{k}}{{' dc-w' if k in 'lp' and L|selectattr(2)|list}}"><b>{{t}}</b>{% if not mine %}: {{L|length}}{% elif k in 'lp' %} {{L[0][1]}}{% endif %}</span>{% endif %}{% endfor %}</div>{% endfor %}
+</div></div></div>""" + CX_JS
+
+# ---- Calendar day details, illustrated avatars and the shared 2027 look ----
+def _face(g):
+    hair = {"f": '<path fill="#2b1b3f" d="M22 52C14 14 86 14 78 52L82 82H66L68 46C54 44 42 38 36 30C36 40 32 46 31 48L34 82H18Z"/>',
+            "m": '<path fill="#1d2440" d="M30 44C24 18 52 14 66 22C76 24 74 36 71 46C68 34 62 31 54 33C44 35 38 32 35 34Z"/>'}.get(g, '<path fill="#33294f" d="M30 42C28 14 72 14 70 42C60 30 40 30 30 42Z"/>')
+    return ('<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="%s"/><path fill="%s" d="M14 100C18 68 82 68 86 100Z"/>'
+            '<path fill="#e9ac88" d="M43 60h14v16q-7 7-14 0z"/><ellipse cx="50" cy="46" rx="19" ry="22" fill="#f4bf9a"/>%s'
+            '<g class="eyes" fill="#1b1b2f"><circle cx="43" cy="46" r="2.3"/><circle cx="57" cy="46" r="2.3"/></g>'
+            '<path d="M43 57q7 5 14 0" fill="none" stroke="#9d4b4b" stroke-width="2" stroke-linecap="round"/></svg>') % (
+            {"f": "#ffd6ec", "m": "#cdeeff"}.get(g, "#e4ddff"), {"f": "#a21caf", "m": "#1d4ed8"}.get(g, "#5b4bd6"), hair)
+
+def _person(e, eid, admin):
+    name = str(e.get("Name", "") or eid)
+    try: g = {"female": "f", "male": "m"}.get(gender_of(e, name), "n")
+    except Exception: g = "n"
+    try: ph = _ph_url(eid)
+    except Exception: ph = ""
+    if ph and not admin: ph = "/employee/team/photo/" + urllib.parse.quote(str(eid), safe="")
+    return dict(name=name, id=str(eid), des=str(e.get("Designation", "") or ""), g=g, ph=ph)
+
+def _avatar(p):
+    img = '<img src="%s" alt="">' % _html309.escape(p["ph"]) if p["ph"] else _face(p["g"])
+    return '<span class="ava"><span>%s</span></span>' % img
+
+def day_details(start, end, only, data):
+    """{date: [record]} and {key: person} for the calendar pop-up. Same include / exclude rules as the calendar."""
+    emps = {_key(e.get("Employee ID", "")): e for e in rows("Employees")}
+    info, who = {}, {}
+    def put(date, k, kind, title, lines=(), eid=""):
+        if not (date and str(start) <= date <= str(end)) or (only is not None and k != _key(only)): return
+        if k not in who:
+            e = emps.get(k, {}); who[k] = _person(e, str(e.get("Employee ID") or eid or k), only is None)
+        info.setdefault(date, []).append(dict(who=k, kind=kind, title=title, lines=[str(x) for x in lines if x]))
+    skip = ("reject", "cancel", "declin")
+    for l in rows("Leave"):
+        st = str(leave_status(l))
+        if not st.lower().startswith(skip):
+            put(norm_date(l.get("Date", "")), _key(l.get("Employee ID", "")), "l", "Leave: %s (%s)" % ("half day" if leave_is_half(l) else "full day", st),
+                ["Reason: %s" % (l.get("Reason") or "-"), "Applied: %s" % (l.get("Applied at") or "-")])
+    for r in rows("Permissions"):
+        st = str(r.get("Status", "")).strip() or "Pending"
+        if not st.lower().startswith(skip):
+            put(norm_date(r.get("Date", "")), _key(r.get("Employee ID", "")), "p", "Permission: %s hr (%s)" % (r.get("Hours", ""), st),
+                ["Reason: %s" % (r.get("Reason") or "-"), "Applied: %s" % (r.get("Applied at") or "-")])
+    for x in load_subs(only):
+        lines = ["%s: %s hr, count %s. %s" % (p["name"], p["hour"], "-" if p.get("training") else p["count"], p.get("desc", "")) for p in x["procs"]]
+        lines += ["Note: %s (%s hr)" % (n["desc"], n["hour"]) for n in x["notes"]]
+        lines.append("Productive %s hr, non-productive %s hr%s" % (x["prod"], x["non"], "" if x["off"] else ", productivity %s%%" % x["pct"]))
+        put(norm_date(x["date"]), _key(x["emp_id"]), "e", "Daily productivity entry", lines, x["emp_id"])
+    for d, v in data.items():
+        for r in v["m"]: put(d, r[3], "m", "Missing productivity entry")
+    return info, who
+
+CX_CSS = r"""<style id="cx-css">
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@500;700&display=swap');
+.ava{display:inline-block;width:44px;height:44px;flex:none;border-radius:50%;padding:3px;box-sizing:border-box;background:conic-gradient(#22d3ee,#a855f7,#ec4899,#22d3ee);animation:avaSpin 5s linear infinite,avaGlow 2.6s ease-in-out infinite}
+.ava>span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;animation:avaSpin 5s linear infinite reverse}
+.ava svg,.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava .eyes{transform-origin:50px 46px;animation:avaBlink 4s infinite}
+.dayd [hidden]{display:none}
+html body .app.app.emp3d main .ehx .ehx-cal{background:none;border:0;padding:0;box-shadow:none}
+html body .app main .cx.cx.cx.cx.cx.cx .head.head.head{background:none!important;width:auto}
+.hub-top .ava{width:92px;height:92px;margin-bottom:8px}.hub-top .hub-orb{display:none}
+html body .hub .hub-top>div{width:100%;text-align:center}
+.hbar .ava{margin-left:auto}.hbar .ava+span{margin-left:0!important}
+@keyframes avaSpin{to{transform:rotate(360deg)}}@keyframes avaGlow{50%{box-shadow:0 0 22px #a855f7aa}}@keyframes avaBlink{94%,98%{transform:none}96%{transform:scaleY(.1)}}
+html body .cx.cx.cx.cx.cx.cx{font-family:Manrope,system-ui,sans-serif;font-size:14px;color:#eaf0ff;padding:20px;border-radius:24px;border:1px solid #7dd3fc55;background:radial-gradient(60% 50% at 0 0,#6d28d955,transparent),radial-gradient(50% 60% at 100% 100%,#0891b255,transparent),#0b1026;box-shadow:0 30px 60px -30px #4c1d95}
+html body .cx.cx.cx.cx.cx.cx .head{background:none;box-shadow:none;padding:0;margin:0 0 12px}
+html body .cx.cx.cx.cx.cx.cx .head h1{font:700 24px 'Space Grotesk',system-ui,sans-serif;background:linear-gradient(90deg,#67e8f9,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html body .cx.cx.cx.cx.cx.cx .dc-bar a{background:linear-gradient(100deg,#7c3aed,#0891b2);color:#fff!important}
+html body .cx.cx.cx.cx.cx.cx .dc-grid{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0;gap:7px;perspective:1000px}
+html body .cx.cx.cx.cx.cx.cx .dc-h{color:#a5b4fc}
+html body .cx.cx.cx.cx.cx.cx .dc-day{min-height:96px;cursor:pointer;color:#eaf0ff;background:linear-gradient(150deg,#ffffff1c,#ffffff08);border:1px solid #ffffff22;border-radius:14px;transition:transform .25s,box-shadow .25s;animation:cxIn .5s ease backwards}
+html body .cx.cx.cx.cx.cx.cx .dc-day:hover,html body .cx.cx.cx.cx.cx.cx .dc-day:focus-visible{transform:translateY(-5px) rotateX(10deg) scale(1.04);box-shadow:0 16px 24px -12px #22d3ee;border-color:#67e8f9;outline:none}
+html body .cx.cx.cx.cx.cx.cx .dc-day.off{background:#ffffff05;color:#94a3b8}
+html body .cx.cx.cx.cx.cx.cx .dc-day.today{border:2px solid #f0abfc;box-shadow:0 0 22px #d946ef88}
+html body .cx.cx.cx.cx.cx.cx .dc-day b{color:inherit}
+html body .cx.cx.cx.cx.cx.cx .dc-day>a{color:#eaf0ff!important;text-decoration:none}
+html body .cx.cx.cx.cx.cx.cx .dc-day .dc-tag b{color:inherit}
+@keyframes cxIn{from{opacity:0;transform:translateY(14px) rotateX(-20deg)}}
+.dayd{width:min(560px,92vw);max-height:82vh;padding:20px;border:1px solid #a78bfa;border-radius:22px;background:#0f1533;color:#eef2ff;font:500 14px/1.5 Manrope,system-ui,sans-serif}
+.dayd[open]{animation:cxIn .35s ease}.dayd::backdrop{background:#050818b3;backdrop-filter:blur(5px)}
+.dayd h2{margin:0;font:700 19px 'Space Grotesk',sans-serif;color:#fff!important}
+.dayd .rec{display:flex;gap:12px;margin-top:12px;padding:12px;border-radius:14px;background:#ffffff10;border-left:4px solid #34d399;overflow-wrap:anywhere}
+.dayd .rec.l{border-color:#fb923c}.dayd .rec.p{border-color:#22d3ee}.dayd .rec.m{border-color:#fb7185}
+.dayd button,.dayd a{display:inline-block;margin:14px 8px 0 0;padding:8px 18px;border:0;border-radius:99px;background:linear-gradient(100deg,#7c3aed,#0891b2);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}
+@media(max-width:560px){html body .cx.cx.cx.cx.cx.cx{padding:10px}html body .cx.cx.cx.cx.cx.cx .dc-grid{gap:3px}
+html body .cx.cx.cx.cx.cx.cx .dc-day{min-height:50px;padding:3px;font-size:0}html body .cx.cx.cx.cx.cx.cx .dc-day b{font-size:12px}
+html body .cx.cx.cx.cx.cx.cx .dc-day .dc-tag{height:5px;padding:0;overflow:hidden;font-size:0}html body .cx.cx.cx.cx.cx.cx .dc-day .dc-tag *{display:none}}
+@media(prefers-reduced-motion:reduce){.ava,.ava *,.cx *,.dayd{animation:none!important;transition:none!important}}
+</style>"""
 
 def calendar_ctx(only=None, base="/admin/calendar"):
     """The one calendar used by both panels: only=None shows the whole team, otherwise just that employee."""
@@ -9846,10 +9950,11 @@ def calendar_ctx(only=None, base="/admin/calendar"):
     for i in range(1, end.day + 1):
         d = start.replace(day=i); t = today_local()
         link = "" if not mine or lead or d > t else ("/employee/daily" if d == t else "/employee/day/" + str(d))
-        cells.append(dict(day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == t, link=link,
+        cells.append(dict(date=str(d), day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == t, link=link,
                           hol=holiday_name(d) if is_holiday(d) else ""))
     month = start.strftime("%Y-%m")
-    return dict(label=start.strftime("%B %Y"), cells=cells, lead=(start.weekday() + 1) % 7, base=base, mine=mine,
+    info, who = ({}, {}) if lead else day_details(start, end, only, data)
+    return dict(info=info, who=who, av={k: _avatar(p) for k, p in who.items()}, label=start.strftime("%B %Y"), cells=cells, lead=(start.weekday() + 1) % 7, base=base, mine=mine,
                 heading="My Calendar" if mine else "Team Calendar",
                 present=sum(1 if v == "P" else 0.5 if v == "H" else 0 for k, v in att.items() if k.startswith(month)),
                 absent=sum(v == "A" for k, v in att.items() if k.startswith(month)),
@@ -9985,6 +10090,24 @@ html body .app.app.emp3d .ehx .ehx-cal .head h1{font:700 17px 'Space Grotesk',sy
  .ehx .dc-day .dc-tag{height:5px;padding:0;overflow:hidden;font-size:0}.ehx .dc-day .dc-tag *{display:none}}
 @media(prefers-reduced-motion:reduce){.ehx,.ehx *{animation:none!important;transition:none!important}}
 </style>"""
+
+_page_before_cx = page
+def page(body, title="Productivity Tracker", **ctx):
+    """Shared calendar look for both panels; the employee's avatar on every Employee page."""
+    out = _page_before_cx(body, title=title, **ctx)
+    role = session.get("role")
+    if not isinstance(out, str) or role not in ("employee", "admin") or ctx.get("bare"): return out
+    out = out.replace("</body>", CX_CSS + "</body>", 1)
+    if role == "employee":
+        try:
+            av = _avatar(_person(my_emp_row() or {"Name": session.get("name", "")}, session.get("emp_id", ""), False))
+            out = out.replace('<div class="hub-top"><div>', '<div class="hub-top"><div>' + av, 1)
+            if request.path != "/employee": out = out.replace('<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), av + '<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), 1)
+            out = out.replace("</body>", """<style>html body .app.app.emp3d main{font-size:15px}html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody{max-width:1440px!important}
+html body .app.app.emp3d main h1{font-size:26px!important}html body .app.app.emp3d main .head:not(.hero),html body .app.app.emp3d main .welcome{background:linear-gradient(115deg,#0b1026,#5b21b6 55%,#be185d)!important}
+html body .app.app.emp3d main .ehx .hub{background:linear-gradient(165deg,#3b0764,#0b1026 55%,#083344)}</style></body>""", 1)
+        except Exception as ex: print("avatar failed:", repr(ex))
+    return out
 
 @app.route("/employee")
 @need("employee")

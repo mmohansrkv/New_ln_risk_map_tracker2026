@@ -9936,6 +9936,20 @@ html body .cx.cx.cx.cx.cx.cx .dc-day .dc-tag b{color:inherit}
 html body .cx.cx.cx.cx.cx.cx .dc-day{min-height:50px;padding:3px;font-size:0}html body .cx.cx.cx.cx.cx.cx .dc-day b{font-size:12px}
 html body .cx.cx.cx.cx.cx.cx .dc-day .dc-tag{height:5px;padding:0;overflow:hidden;font-size:0}html body .cx.cx.cx.cx.cx.cx .dc-day .dc-tag *{display:none}}
 @media(prefers-reduced-motion:reduce){.ava,.ava *,.cx *,.dayd{animation:none!important;transition:none!important}}
+/* bright AI theme: violet / sky / pink, no black */
+html body .cx.cx.cx.cx.cx.cx{color:#312e81;border:2px solid #fff;background:linear-gradient(125deg,#ede9fe,#dbeafe,#cffafe,#fce7f3,#ede9fe);background-size:300% 300%;animation:cxFlow 14s ease infinite;box-shadow:0 28px 55px -28px #7c3aed}
+html body .cx.cx.cx.cx.cx.cx .head h1{background-image:linear-gradient(90deg,#6d28d9,#2563eb,#db2777)}
+html body .cx.cx.cx.cx.cx.cx .dc-h{color:#5b21b6;font-weight:700}
+html body .cx.cx.cx.cx.cx.cx .dc-day{color:#312e81;background:linear-gradient(150deg,#ffffffee,#ffffffa8);border:1px solid #c4b5fd}
+html body .cx.cx.cx.cx.cx.cx .dc-day:hover,html body .cx.cx.cx.cx.cx.cx .dc-day:focus-visible{border-color:#7c3aed;box-shadow:0 16px 26px -12px #8b5cf6}
+html body .cx.cx.cx.cx.cx.cx .dc-day.off{background:#e0e7ff99;color:#6366f1}
+html body .cx.cx.cx.cx.cx.cx .dc-day.today{border:3px solid #db2777;background:#fff;animation:cxPulse 2.2s ease-in-out infinite}
+html body .cx.cx.cx.cx.cx.cx .dc-day>a{color:#312e81!important}
+html body .cx.cx.cx.cx.cx.cx .dc-bar span{color:#312e81}html body .cx.cx.cx.cx.cx.cx .dc-bar .dc-m{color:#fff}
+@keyframes cxFlow{50%{background-position:100% 100%}}@keyframes cxPulse{0%,100%{box-shadow:0 0 0 0 #ec489966}50%{box-shadow:0 0 0 7px #ec489900}}
+.dayd{background:linear-gradient(150deg,#f5f3ff,#e0f2fe);color:#312e81;border:2px solid #a78bfa}
+.dayd::backdrop{background:#6d28d955}.dayd h2{color:#5b21b6!important}.dayd .rec{background:#fff}
+@media(prefers-reduced-motion:reduce){C,html body .cx.cx.cx.cx.cx.cx .dc-day.today{animation:none!important}}
 </style>"""
 
 def calendar_ctx(only=None, base="/admin/calendar"):
@@ -10103,9 +10117,18 @@ def page(body, title="Productivity Tracker", **ctx):
             av = _avatar(_person(my_emp_row() or {"Name": session.get("name", "")}, session.get("emp_id", ""), False))
             out = out.replace('<div class="hub-top"><div>', '<div class="hub-top"><div>' + av, 1)
             if request.path != "/employee": out = out.replace('<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), av + '<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), 1)
-            out = out.replace("</body>", """<style>html body .app.app.emp3d main{font-size:15px}html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody{max-width:1440px!important}
-html body .app.app.emp3d main h1{font-size:26px!important}html body .app.app.emp3d main .head:not(.hero),html body .app.app.emp3d main .welcome{background:linear-gradient(115deg,#0b1026,#5b21b6 55%,#be185d)!important}
-html body .app.app.emp3d main .ehx .hub{background:linear-gradient(165deg,#3b0764,#0b1026 55%,#083344)}</style></body>""", 1)
+            out = out.replace("</body>", """<style>html body .app.app.emp3d main{font-size:16px}html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody{max-width:1560px!important}
+html body .app.app.emp3d main h1{font-size:28px!important}html body .app.app.emp3d main .head:not(.hero),html body .app.app.emp3d main .welcome{background:linear-gradient(115deg,#4f46e5,#9333ea 55%,#db2777)!important}
+html body .app.app.emp3d main .ehx .hub{background:linear-gradient(165deg,#7c3aed,#4f46e5 55%,#0284c7)}
+html body .app.app.emp3d main .ehx{grid-template-columns:310px minmax(0,1fr);gap:22px}
+html body .app.app.emp3d main .ehx .hub h1{font-size:23px!important}
+html body .app.app.emp3d main .ehx .hub .hub-nav a{padding:14px!important}
+html body .app.app.emp3d main .ehx .hub .hub-nav strong{font-size:16px}
+html body .app.app.emp3d main .ehx .hub .hub-nav small{font-size:13px}
+html body .app.app.emp3d main .card{padding:24px 26px!important}
+html body .app.app.emp3d main :is(p,li,td){font-size:15px!important}
+@media(min-width:561px){html body .app.app.emp3d main .cx .dc-grid .dc-day{min-height:110px!important;font-size:14px}html body .app.app.emp3d main .cx .dc-grid .dc-day .dc-tag{font-size:12.5px}}
+@media(max-width:820px){html body .app.app.emp3d main .ehx{grid-template-columns:minmax(0,1fr)}}</style></body>""", 1)
         except Exception as ex: print("avatar failed:", repr(ex))
     return out
 

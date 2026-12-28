@@ -254,7 +254,7 @@ def _method_not_allowed(e):
     """Update88: never show "Method Not Allowed" to a user - send them back to a page that works for their role."""
     if session.get("role") == "employee":
         return redirect("/employee/mahizhchi" if request.path.startswith("/employee/mahizhchi") else "/employee")
-    if session.get("role") == "admin": return redirect("/admin/summary")
+    if session.get("role") == "admin": return redirect("/admin/calendar")
     return redirect("/")
 
 def _error_text(e):
@@ -271,7 +271,7 @@ def _error_text(e):
 def _server_error(e):
     import traceback; traceback.print_exc()
     msg = _error_text(e)
-    _home = "/employee" if session.get("role") == "employee" else ("/admin/summary" if session.get("role") == "admin" else "/")
+    _home = "/employee" if session.get("role") == "employee" else ("/admin/calendar" if session.get("role") == "admin" else "/")
     try:
         if request.headers.get("X-Requested-With") == "fetch":
             return jsonify(ok=False, messages=[dict(kind="error", text=msg)]), 500
@@ -3028,7 +3028,7 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <div class="kids">{% for kh,kl,kon in kids %}<a href="{{kh}}" class="{{'on' if kon else ''}}" onclick="var g=this.closest('.ng');g.classList.remove('open');g.firstElementChild.setAttribute('aria-expanded','false')">{{kl}}</a>{% endfor %}</div></div>
 {% elif h == '/employee/mahizhchi' %}<a href="{{h}}" class="mzn{{' on' if on else ''}}" aria-label="{{l}}"><span class="mzn-em e1" aria-hidden="true">✨</span><span class="mzn-em e2" aria-hidden="true">🎉</span><span class="mzn-em e3" aria-hidden="true">🌟</span>{% for ch in l %}<span class="mzn-c" aria-hidden="true" style="--i:{{loop.index0}}">{{ch}}</span>{% endfor %}</a>
 {% else %}<a href="{{h}}" class="{{'on' if on else ''}}">{{l}}</a>{% endif %}{% endfor %}
-{% if session.role!='admin' %}<details class="cal" id="cal"><summary>Calendar</summary><div class="cal-pop"><div class="cal-ct" id="cal_ct" hidden></div><div class="cal-h"><button type="button" id="cal_p" aria-label="Previous month">&lsaquo;</button><b id="cal_t"></b><button type="button" id="cal_n" aria-label="Next month">&rsaquo;</button></div><div class="cal-g" id="cal_g"></div><div class="cal-up" id="cal_up" hidden></div><button type="button" class="cal-today" id="cal_td">Today</button></div></details>{% endif %}
+
 <div class="prof{{' prof-emp' if session.role=='employee' else ''}}"><div class="prof-row">{{side_avatar|safe}}<div class="prof-info"><div class="prof-name" title="{{side_name or session.name}}">{% if side_name_html %}{{side_name_html|safe}}{% else %}{{session.name}}{% endif %}</div></div></div>
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
@@ -8210,11 +8210,11 @@ box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44
 <script>
 (function(){
  /* Update114: Welcome Page = animation only. No AI voice, no music, no audio. The dashboard data loads in the background meanwhile. */
- var DEST={{ ('/admin/summary' if session.role=='admin' else '/employee') | tojson }};
+ var DEST={{ ('/admin/calendar' if session.role=='admin' else '/employee') | tojson }};
  setTimeout(function(){ window.location.replace(DEST) },2200);
 })();
 </script>
-<noscript><meta http-equiv="refresh" content="3;url={{ '/admin/summary' if session.role=='admin' else '/employee' }}"></noscript>"""
+<noscript><meta http-equiv="refresh" content="3;url={{ '/admin/calendar' if session.role=='admin' else '/employee' }}"></noscript>"""
 
 @app.route("/admin/welcome")
 @need("admin")
@@ -9583,15 +9583,15 @@ HUB_PAGE = r"""<link href="https://fonts.googleapis.com/css2?family=Sora:wght@50
 @media(prefers-reduced-motion:reduce){.hub *{animation:none!important;transition:none!important}}
 </style>
 <section class="hub"><div class="hub-fx" aria-hidden="true"><i></i><i></i><i></i><canvas id="hubc"></canvas></div>
-<div class="hub-top"><div><h1 id="hubhi">Welcome, {{session.name}}</h1><div>Tap <b>today</b> on the calendar to fill your daily entry.</div></div><div class="hub-orb" aria-hidden="true"><b></b><b></b><b></b></div></div>
-<div class="hub-grid"><div><div class="hub-cal" id="hubslot"></div>
-</div>
-<nav class="hub-nav" aria-label="Sections">
+<div class="hub-top"><div><h1 id="hubhi">Welcome, {{session.name}}</h1><div>{% if not hide_status %}Tap <b>today&rsquo;s date</b> on the calendar to fill your daily entry.{% endif %}</div></div><div class="hub-orb" aria-hidden="true"><b></b><b></b><b></b></div></div>
+<div class="hub-grid" style="grid-template-columns:1fr"><nav class="hub-nav" aria-label="Sections">
 {% for href,name,note,a,b,icon in tiles %}<a href="{{href}}" style="--a:{{a}};--b:{{b}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icon}}"/></svg><strong>{{name}}</strong><small>{{note}}</small></a>{% endfor %}
 </nav></div></section>
-<script>document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('cal'),t=document.getElementById('hubslot');if(!c||!t)return;
-c.classList.remove('cal');c.open=true;t.appendChild(c);
-});</script>
+<script>document.addEventListener('DOMContentLoaded',function(){var n=document.querySelector('.hub-nav');
+document.querySelectorAll('aside a[href^="/employee"]').forEach(function(a){var h=a.getAttribute('href');
+if(h==='/employee'||n.querySelector('a[href="'+h+'"]'))return;
+var x=document.createElement('a'),b=document.createElement('strong');x.href=h;x.style.cssText='--a:#4338ca;--b:#0e7490;grid-column:auto';
+b.textContent=a.getAttribute('aria-label')||a.textContent.trim();x.appendChild(b);n.appendChild(x)})});</script>
 <script>(function(){var h=new Date().getHours(),t=document.getElementById('hubhi');t.textContent=t.textContent.replace('Welcome',h<12?'Good morning':h<17?'Good afternoon':'Good evening');
 var cv=document.getElementById('hubc'),x=cv.getContext('2d'),P=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(var i=0;i<42;i++)P.push([Math.random(),Math.random(),(Math.random()-.5)/1400,(Math.random()-.5)/1400]);
@@ -9778,36 +9778,37 @@ def page(body, title="Productivity Tracker", **ctx):
     return out.replace("</head>", APPLIED_JS % data + "</head>", 1)
 
 # ---- Admin calendar: team-wide Leave / Permission / Missing productivity entry ----
-def admin_cal_map(start, end):
+def admin_cal_map(start, end, only=None):
     """{date: {'l': [[name, note, pending]], 'p': [...], 'm': [...]}} for all employees.
     Rejected / cancelled requests are left out. Missed entries follow the same rule as the reminders (missing_dates, up to yesterday)."""
     out = {}
     emps = {_key(e.get("Employee ID", "")): e for e in rows("Employees") if _key(e.get("Employee ID", ""))}
+    if only is not None: emps = {k: e for k, e in emps.items() if k == _key(only)}
     def who(k, r):
         return str(emps.get(k, {}).get("Name") or r.get("Employee name") or r.get("Employee ID") or "")
-    def put(date, kind, name, note="", pending=False):
-        if date and str(start) <= date <= str(end): out.setdefault(date, dict(l=[], p=[], m=[], e=[]))[kind].append([name, note, int(pending)])
+    def put(date, kind, name, note="", pending=False, k_=""):
+        if (only is None or k_ == _key(only)) and date and str(start) <= date <= str(end): out.setdefault(date, dict(l=[], p=[], m=[], e=[]))[kind].append([name, note, int(pending)])
     skip = ("reject", "cancel", "declin")
     leaves_by, subs_by = {}, {}
     for l in rows("Leave"):
         k = _key(l.get("Employee ID", "")); leaves_by.setdefault(k, []).append(l)
         st = leave_status(l)
         if not st.lower().startswith(skip):
-            put(norm_date(l.get("Date", "")), "l", who(k, l), "Half day" if leave_is_half(l) else "Full day", st != "Approved")
+            put(norm_date(l.get("Date", "")), "l", who(k, l), "Half day" if leave_is_half(l) else "Full day", st != "Approved", k)
     for r in rows("Permissions"):
         k = _key(r.get("Employee ID", "")); st = str(r.get("Status", "")).strip()
         if not st.lower().startswith(skip):
-            put(norm_date(r.get("Date", "")), "p", who(k, r), "%s hr" % r.get("Hours", ""), st != "Approved")
+            put(norm_date(r.get("Date", "")), "p", who(k, r), "%s hr" % r.get("Hours", ""), st != "Approved", k)
     seen = set()
-    for x in load_subs():
+    for x in load_subs(only):
         k = _key(x["emp_id"]); subs_by.setdefault(k, []).append(x)
         d = norm_date(x["date"])
-        if k in emps and (d, k) not in seen: seen.add((d, k)); put(d, "e", who(k, emps[k]))
+        if k in emps and (d, k) not in seen: seen.add((d, k)); put(d, "e", who(k, emps[k]), k_=k)
     t = today_local()
     for k, e in emps.items():
         eid = str(e.get("Employee ID", "")).strip()
         for d in missing_dates(eid, subs_by.get(k, []), leaves_by.get(k, []), start, min(end, t - dt.timedelta(days=1)), "%Y-%m-%d"):
-            put(d, "m", who(k, e))
+            put(d, "m", who(k, e), k_=k)
     return out
 
 ADMIN_CAL_PAGE = """<style>
@@ -9815,71 +9816,86 @@ ADMIN_CAL_PAGE = """<style>
 .dc-bar a{padding:6px 14px;border-radius:999px;background:#3730a3;color:#fff;text-decoration:none}
 .dc-grid{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:6px;min-width:870px}
 .dc-h{text-align:center;font-weight:700;color:#3730a3}
-.dc-day{background:#fff;border:1px solid #c7d2fe;border-radius:10px;padding:6px;min-height:110px;max-height:240px;overflow:auto;color:#1e1b4b;font-size:12px}
+.dc-day{background:#fff;border:1px solid #c7d2fe;border-radius:10px;padding:6px;min-height:110px;overflow-wrap:anywhere;color:#1e1b4b;font-size:12px}
 .dc-day.off{background:#e8ecf4}.dc-day.today{border:3px solid #6d28d9}
 .dc-tag{display:block;margin-top:3px;padding:2px 5px;border-radius:5px;line-height:1.35}
 .dc-l{background:#fdba74;color:#431407}.dc-p{background:#67e8f9;color:#083344}.dc-m{background:#be123c;color:#fff}.dc-e{background:#bbf7d0;color:#14532d}
 .dc-w{border:2px dashed #1e1b4b}
 .dc-day summary{cursor:pointer}
 </style>
-<div class="head"><h1>Team Calendar &middot; {{label}}</h1></div>
-<div class="dc-bar"><a href="?month={{prev}}">&lsaquo; Previous</a><a href="/admin/calendar">Today</a><a href="?month={{nxt}}">Next &rsaquo;</a>
-<span class="dc-tag dc-l">Leave: {{n.l}}</span><span class="dc-tag dc-p">Permission: {{n.p}}</span><span class="dc-tag dc-m">Missing entry: {{n.m}}</span><span class="dc-tag dc-e">Entry submitted</span><span class="dc-tag dc-w">Awaiting approval</span></div>
+<div class="head"><h1>{{heading}} &middot; {{label}}</h1></div>
+<div class="dc-bar"><a href="?month={{prev}}">&lsaquo; Previous</a><a href="{{base}}">Today</a><a href="?month={{nxt}}">Next &rsaquo;</a>
+<span class="dc-tag dc-l">Leave: {{n.l}}</span><span class="dc-tag dc-p">Permission: {{n.p}}</span><span class="dc-tag dc-m">Missing entry: {{n.m}}</span><span class="dc-tag dc-e">Entry submitted</span><span class="dc-tag dc-w">Awaiting approval</span>{% if mine %}<span class="dc-tag">Present: <b>{{present}}</b> &middot; Absent: <b>{{absent}}</b></span>{% endif %}</div>
 <div class="dc-wrap"><div class="dc-grid">{% for w in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<div class="dc-h">{{w}}</div>{% endfor %}
 {% for i in range(lead) %}<div></div>{% endfor %}
-{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}"><b>{{c.day}}</b> {{c.hol}}
-{% for k,t in [('l','Leave'),('p','Permission'),('m','Missing')] %}{% for r in c.a.get(k,[]) %}<span class="dc-tag dc-{{k}}{{' dc-w' if r[2]}}"><b>{{t}}:</b> {{r[0]}}{% if r[1] %} ({{r[1]}}){% endif %}</span>{% endfor %}{% endfor %}
-{% if c.a.get('e') %}<details class="dc-tag dc-e"><summary>Entries: {{c.a.e|length}}</summary>{% for r in c.a.e %}<div>{{r[0]}}</div>{% endfor %}</details>{% endif %}</div>{% endfor %}
+{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}">{% if c.link %}<a href="{{c.link}}" title="Open this day"><b>{{c.day}} &rsaquo;</b></a>{% else %}<b>{{c.day}}</b>{% endif %} {{c.hol}}
+{% for k,t in [('l','Leave'),('p','Permission')] %}{% for r in c.a.get(k,[]) %}<span class="dc-tag dc-{{k}}{{' dc-w' if r[2]}}"><b>{{t}}{{":" if not mine}}</b> {% if not mine %}{{r[0]}}{% endif %}{% if r[1] %} ({{r[1]}}){% endif %}</span>{% endfor %}{% endfor %}
+{% if c.a.get('m') %}<span class="dc-tag dc-m">{% if mine %}<b>Missing entry</b>{% else %}<b>Missing ({{c.a.m|length}}):</b> {{c.a.m|map('first')|join(', ')}}{% endif %}</span>{% endif %}
+{% if c.a.get('e') %}{% if mine %}<span class="dc-tag dc-e">Entry submitted</span>{% else %}<details class="dc-tag dc-e"><summary>Entries: {{c.a.e|length}}</summary>{% for r in c.a.e %}<div>{{r[0]}}</div>{% endfor %}</details>{% endif %}{% endif %}</div>{% endfor %}
 </div></div>"""
+
+def calendar_ctx(only=None, base="/admin/calendar"):
+    """The one calendar used by both panels: only=None shows the whole team, otherwise just that employee."""
+    start, end = month_range(request.args.get("month") or today_local().strftime("%Y-%m"))
+    end = (start + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)   # full month, incl. upcoming leave
+    mine = only is not None
+    lead = mine and hide_entry_pages()   # leads see holidays only, as before
+    data = {} if lead else admin_cal_map(start, end, only)
+    att = employee_att_map(only) if mine and not lead else {}
+    cells = []
+    for i in range(1, end.day + 1):
+        d = start.replace(day=i); t = today_local()
+        link = "" if not mine or lead or d > t else ("/employee/daily" if d == t else "/employee/day/" + str(d))
+        cells.append(dict(day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == t, link=link,
+                          hol=holiday_name(d) if is_holiday(d) else ""))
+    month = start.strftime("%Y-%m")
+    return dict(label=start.strftime("%B %Y"), cells=cells, lead=(start.weekday() + 1) % 7, base=base, mine=mine,
+                heading="My Calendar" if mine else "Team Calendar",
+                present=sum(1 if v == "P" else 0.5 if v == "H" else 0 for k, v in att.items() if k.startswith(month)),
+                absent=sum(v == "A" for k, v in att.items() if k.startswith(month)),
+                prev=(start - dt.timedelta(days=1)).strftime("%Y-%m"), nxt=(end + dt.timedelta(days=1)).strftime("%Y-%m"),
+                n={k: sum(len(v[k]) for v in data.values()) for k in "lpm"})
 
 @app.route("/admin/calendar")
 @need("admin")
 @live_data(*LIVE_REPORT_SHEETS)
 def admin_calendar():
-    try: start, end = month_range(request.args.get("month") or today_local().strftime("%Y-%m"))
-    except Exception: start, end = month_range(today_local().strftime("%Y-%m"))
-    end = (start + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)   # full month, incl. upcoming leave
-    data = admin_cal_map(start, end)
-    cells = []
-    for i in range(1, end.day + 1):
-        d = start.replace(day=i)
-        cells.append(dict(day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == today_local(),
-                          hol=holiday_name(d) if is_holiday(d) else ""))
-    return page(ADMIN_CAL_PAGE, title="Calendar", label=start.strftime("%B %Y"), cells=cells, lead=(start.weekday() + 1) % 7,
-                prev=(start - dt.timedelta(days=1)).strftime("%Y-%m"), nxt=(end + dt.timedelta(days=1)).strftime("%Y-%m"),
-                n={k: sum(len(v[k]) for v in data.values()) for k in "lpm"})
+    return page(ADMIN_CAL_PAGE, title="Calendar", **calendar_ctx())
 
-# ---- Employee pages: left-side menu panel (desktop) ----
-LSB_PAGES = ("/employee/daily", "/employee/leave", "/employee/profile", "/employee/productivity", "/employee/team")
-LSB_CSS = """<style>@media(min-width:801px){
-html body .app.app.emp3d{display:block!important;padding:0 0 0 230px!important}
-html body .app.app.emp3d aside.emp.emp{position:fixed!important;inset:0 auto 0 0!important;width:230px!important;max-width:230px!important;height:100vh!important;margin:0!important;padding:14px 10px!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:6px!important;overflow-y:auto!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,#0b3b3c,#0f5a55)!important;z-index:40;transform:none!important}
-html body .app.app.emp3d aside.emp.emp>*{order:0!important;flex:0 0 auto!important}
-html body .app.app.emp3d aside.emp.emp .panel-ttl{font:800 17px Sora,system-ui,sans-serif!important;color:#fff!important;text-align:left!important;padding:2px 8px 12px!important;border:0!important;border-bottom:1px solid #ffffff26!important;display:block!important}
-html body .app.app.emp3d aside.emp.emp>a{display:block!important;width:auto!important;text-align:left!important;padding:12px 16px!important;font-size:13.5px!important;border-radius:12px!important;color:#fff!important}
-html body .app.app.emp3d aside.emp.emp>a.on{background:linear-gradient(100deg,#ff5f6d,#ff8a4c)!important;box-shadow:0 8px 18px -8px #ff6b5b!important}
-html body .app.app.emp3d aside.emp.emp details.cal{order:0!important;background:#ffffff0f!important;border:1px solid #ffffff1f!important;border-radius:12px!important}
-html body .app.app.emp3d aside.emp.emp details.cal>summary{padding:10px 12px!important;color:#c7f9ff!important}
-html body .app.app.emp3d aside.emp.emp details.cal .cal-pop{position:static!important;width:100%!important;max-height:none!important}
-html body .app.app.emp3d aside.emp.emp .prof{margin-top:auto!important}
-html body .app.app.emp3d main{margin:0!important;width:auto!important;max-width:none!important;padding:20px 24px!important;height:100vh!important;box-sizing:border-box}
+# ---- Employee pages: no menu; the Home page is the only navigation ----
+NOMENU = """<style>
+html body .app.app.emp3d{display:block!important;padding:0!important}
+html body .app.app.emp3d aside.emp.emp{display:none!important}
+html body .app.app.emp3d main{margin:0!important;width:100%!important;max-width:none!important;height:100vh!important;box-sizing:border-box;padding:16px 24px!important}
 html body .app.app.emp3d main>.mbody{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow:auto!important}
 html body .app.app.emp3d main>.mbody>.fitin{width:100%!important;height:auto!important;transform:none!important;zoom:1!important}
 html body .app.app.emp3d main>a.home-btn,html body .app.app.emp3d main>a.home-btn+br{display:none!important}
-}</style>"""
+html body .app.app .hub{padding:14px 18px;margin-bottom:12px;overflow:hidden;flex:none}
+html body .app.app .hub .hub-orb{display:none}
+html body .app.app .hub .hub-grid{margin-top:10px}
+html body .app.app .hub .hub-nav{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}
+html body .app.app .hub .hub-nav a{min-height:0!important;padding:10px 12px!important;grid-column:auto!important}
+html body .app.app .hub .hub-nav svg{width:22px;height:22px}
+html body .app.app .hub .hub-nav small{display:none}
+.hbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex:none}
+.hbar a{padding:7px 16px;border-radius:999px;background:#3730a3;color:#fff!important;text-decoration:none;font-weight:700}
+.hbar span{margin-left:auto;font-weight:700;color:#1e1b4b}
+</style>"""
 
-_page_before_lsb = page
+_page_before_nomenu = page
 def page(body, title="Productivity Tracker", **ctx):
-    """Left-side menu panel on the five main Employee pages."""
-    out = _page_before_lsb(body, title=title, **ctx)
-    if not isinstance(out, str) or session.get("role") != "employee" or ctx.get("bare") or request.path not in LSB_PAGES: return out
-    return out.replace("</body>", LSB_CSS + "</body>", 1)
+    """Employee pages: the old menu is hidden; a small Home / Logout bar replaces it."""
+    out = _page_before_nomenu(body, title=title, **ctx)
+    if not isinstance(out, str) or session.get("role") != "employee" or ctx.get("bare") or "<main" not in out: return out
+    at = out.find(">", out.find("<main")) + 1
+    home = "" if request.path == "/employee" else '<a href="/employee">&#8962; Home</a>'
+    bar = '<div class="hbar">%s<span>%s</span><a href="/logout">Logout</a></div>' % (home, _html309.escape(str(session.get("name", ""))))
+    return (out[:at] + bar + out[at:]).replace("</body>", NOMENU + "</body>", 1)
 
 @app.route("/employee")
 @need("employee")
 def employee_hub():
     """Home after login: calendar first, today opens the daily entry."""
-    if hide_entry_pages(): return redirect("/employee/team-logs")
     prefetch(*EMP_PAGE_SHEETS)
     eid = session.get("emp_id", "")
     try: session["designation"] = find_designation(eid, session["name"], session["band"])
@@ -9889,7 +9905,8 @@ def employee_hub():
              ("/employee/profile", "Personal Details", "Your profile", "#c2410c", "#be185d", "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c1-5 15-5 16 0"),
              ("/employee/productivity", "Productivity Info", "Hours and score", "#1d4ed8", "#6d28d9", "M5 20v-7M12 20V4M19 20v-11"),
              ("/employee/team", "Meet The Team", "See your colleagues", "#047857", "#0369a1", "M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2 20c1-6 13-6 14 0M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6")]
-    return page(HUB_PAGE + HOME_LOOK, title="Home", tiles=tiles)
+    if hide_entry_pages(): tiles = []   # leads: their own menu entries are added as tiles
+    return page(HUB_PAGE + ADMIN_CAL_PAGE + HOME_LOOK, title="Home", tiles=tiles, **calendar_ctx(eid, "/employee"))
 
 @app.route("/employee/daily")
 @need("employee")

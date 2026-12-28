@@ -52,9 +52,10 @@ def _learn_order(vals):
         if m and int(m.group(1)) > 12 >= int(m.group(2)): return "DMY"
     return None
 def _slash_to_iso(t):
-    m = re.match(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:$|[ T,])", str(t).strip())
+    m = re.match(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(?:$|[ T,])", str(t).strip())
     if not m: return None
     a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if y < 100: y += 2000
     order = "DMY" if a > 12 else "MDY" if b > 12 else _date_order()
     d, mo = (a, b) if order == "DMY" else (b, a)
     try: return dt.date(y, mo, d).isoformat()
@@ -72,7 +73,7 @@ def _iso_date(v):
         try: return (dt.date(1899, 12, 30) + dt.timedelta(days=int(float(t)))).isoformat()
         except Exception: return t
     t0 = re.split(r"[ T]", t, 1)[0] if re.match(r"\d{4}-\d{2}-\d{2}[ T]", t) else t
-    for f in ("%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%d/%m/%Y", "%d %b %Y", "%d-%b-%Y", "%d %B %Y", "%d.%m.%Y"):
+    for f in ("%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%d/%m/%Y", "%d %b %Y", "%d-%b-%Y", "%d %B %Y", "%d.%m.%Y", "%d %b %y", "%d-%b-%y", "%b %d, %Y", "%B %d, %Y"):
         try: return dt.datetime.strptime(t0, f).date().isoformat()
         except ValueError: pass
     return t
@@ -967,7 +968,7 @@ def load_subs(emp_id=None):
 def get_sub(sid):
     s = next((s for s in load_subs() if s["id"] == sid), None)
     if not s: abort(404)
-    if session["role"] == "employee" and s["emp_id"] != session["emp_id"]: abort(403)
+    if session["role"] == "employee" and _key(s["emp_id"]) != _key(session["emp_id"]): abort(403)
     return s
 
 TRAINING_PROCESS = "Training"
@@ -3027,7 +3028,7 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <div class="kids">{% for kh,kl,kon in kids %}<a href="{{kh}}" class="{{'on' if kon else ''}}" onclick="var g=this.closest('.ng');g.classList.remove('open');g.firstElementChild.setAttribute('aria-expanded','false')">{{kl}}</a>{% endfor %}</div></div>
 {% elif h == '/employee/mahizhchi' %}<a href="{{h}}" class="mzn{{' on' if on else ''}}" aria-label="{{l}}"><span class="mzn-em e1" aria-hidden="true">✨</span><span class="mzn-em e2" aria-hidden="true">🎉</span><span class="mzn-em e3" aria-hidden="true">🌟</span>{% for ch in l %}<span class="mzn-c" aria-hidden="true" style="--i:{{loop.index0}}">{{ch}}</span>{% endfor %}</a>
 {% else %}<a href="{{h}}" class="{{'on' if on else ''}}">{{l}}</a>{% endif %}{% endfor %}
-<details class="cal" id="cal"><summary>Calendar</summary><div class="cal-pop"><div class="cal-ct" id="cal_ct" hidden></div><div class="cal-h"><button type="button" id="cal_p" aria-label="Previous month">&lsaquo;</button><b id="cal_t"></b><button type="button" id="cal_n" aria-label="Next month">&rsaquo;</button></div><div class="cal-g" id="cal_g"></div><div class="cal-up" id="cal_up" hidden></div><button type="button" class="cal-today" id="cal_td">Today</button></div></details>
+{% if session.role!='admin' %}<details class="cal" id="cal"><summary>Calendar</summary><div class="cal-pop"><div class="cal-ct" id="cal_ct" hidden></div><div class="cal-h"><button type="button" id="cal_p" aria-label="Previous month">&lsaquo;</button><b id="cal_t"></b><button type="button" id="cal_n" aria-label="Next month">&rsaquo;</button></div><div class="cal-g" id="cal_g"></div><div class="cal-up" id="cal_up" hidden></div><button type="button" class="cal-today" id="cal_td">Today</button></div></details>{% endif %}
 <div class="prof{{' prof-emp' if session.role=='employee' else ''}}"><div class="prof-row">{{side_avatar|safe}}<div class="prof-info"><div class="prof-name" title="{{side_name or session.name}}">{% if side_name_html %}{{side_name_html|safe}}{% else %}{{session.name}}{% endif %}</div></div></div>
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
@@ -4353,7 +4354,7 @@ def hide_entry_pages():
     except Exception: return False
 
 NAVS = {
-    "admin": [("/admin/summary", "Overview"), ("/admin/processes", "Processes"), ("/admin/log", "Productivity log"), 
+    "admin": [("/admin/calendar", "Calendar"), ("/admin/summary", "Overview"), ("/admin/processes", "Processes"), ("/admin/log", "Productivity log"), 
               ("/admin/leave-permission", "Leave & Permission Log"),
               ("/admin/employee-info", "Employee Info"), ("/admin/audit", "Audit Log"),
               ("/admin/email-controls", "Email Controls"), ("/admin/mail-notes", "Mail Notes"),
@@ -4939,7 +4940,7 @@ def page(body, title="Productivity Tracker", **ctx):
         def _on(h): return p == h or p.startswith(h + "/")
         log_kids = [(h, l, _on(h) and not (h == "/admin/work-time" and p.startswith("/admin/work-time/access"))) for h, l in LOG_KIDS]
         by_h = {n[0]: n for n in nav}
-        nav = [by_h["/admin/summary"], by_h["/admin/processes"],
+        nav = [by_h["/admin/calendar"], by_h["/admin/summary"], by_h["/admin/processes"],
                ("/admin/log", "Log", any(k[2] for k in log_kids), log_kids),
                by_h["/admin/employee-info"], by_h["/admin/notes"]]
     side_avatar = ""
@@ -6981,14 +6982,14 @@ def admin_login():
             session.clear(); session.update(role="admin", name="Admin")
             track_login("ADMIN", "Admin", "-")
             _bg(prefetch, "Employees", "Productivity log", "Processes", "Leave", "Permissions", "Settings", "Holidays")
-            return redirect("/admin/summary")
+            return redirect("/admin/calendar")
         flash("Wrong username or password.")
     return page(login_tpl("admin"), title="Admin login", ph="Admin username", role="admin", u=(request.form.get("u", "").strip()[:120] if request.method == "POST" else ""),
                 admin_avatar=render_fast(ADMIN3D))
 
 @app.route("/admin")
 @need("admin")
-def admin_home(): return redirect("/admin/summary")
+def admin_home(): return redirect("/admin/calendar")
 
 
 def _acct_back():
@@ -9777,7 +9778,7 @@ def page(body, title="Productivity Tracker", **ctx):
     return out.replace("</head>", APPLIED_JS % data + "</head>", 1)
 
 # ---- Admin calendar: team-wide Leave / Permission / Missing productivity entry ----
-def admin_cal_map():
+def admin_cal_map(start, end):
     """{date: {'l': [[name, note, pending]], 'p': [...], 'm': [...]}} for all employees.
     Rejected / cancelled requests are left out. Missed entries follow the same rule as the reminders (missing_dates, up to yesterday)."""
     out = {}
@@ -9785,7 +9786,7 @@ def admin_cal_map():
     def who(k, r):
         return str(emps.get(k, {}).get("Name") or r.get("Employee name") or r.get("Employee ID") or "")
     def put(date, kind, name, note="", pending=False):
-        if date: out.setdefault(date, dict(l=[], p=[], m=[]))[kind].append([name, note, int(pending)])
+        if date and str(start) <= date <= str(end): out.setdefault(date, dict(l=[], p=[], m=[], e=[]))[kind].append([name, note, int(pending)])
     skip = ("reject", "cancel", "declin")
     leaves_by, subs_by = {}, {}
     for l in rows("Leave"):
@@ -9797,70 +9798,82 @@ def admin_cal_map():
         k = _key(r.get("Employee ID", "")); st = str(r.get("Status", "")).strip()
         if not st.lower().startswith(skip):
             put(norm_date(r.get("Date", "")), "p", who(k, r), "%s hr" % r.get("Hours", ""), st != "Approved")
+    seen = set()
     for x in load_subs():
-        subs_by.setdefault(_key(x["emp_id"]), []).append(x)
+        k = _key(x["emp_id"]); subs_by.setdefault(k, []).append(x)
+        d = norm_date(x["date"])
+        if k in emps and (d, k) not in seen: seen.add((d, k)); put(d, "e", who(k, emps[k]))
     t = today_local()
     for k, e in emps.items():
         eid = str(e.get("Employee ID", "")).strip()
-        for d in missing_dates(eid, subs_by.get(k, []), leaves_by.get(k, []), t - dt.timedelta(days=400), t - dt.timedelta(days=1), "%Y-%m-%d"):
+        for d in missing_dates(eid, subs_by.get(k, []), leaves_by.get(k, []), start, min(end, t - dt.timedelta(days=1)), "%Y-%m-%d"):
             put(d, "m", who(k, e))
     return out
 
-@app.route("/admin/calendar-data")
+ADMIN_CAL_PAGE = """<style>
+.dc-wrap{overflow-x:auto}.dc-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dc-bar a{padding:6px 14px;border-radius:999px;background:#3730a3;color:#fff;text-decoration:none}
+.dc-grid{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:6px;min-width:870px}
+.dc-h{text-align:center;font-weight:700;color:#3730a3}
+.dc-day{background:#fff;border:1px solid #c7d2fe;border-radius:10px;padding:6px;min-height:110px;max-height:240px;overflow:auto;color:#1e1b4b;font-size:12px}
+.dc-day.off{background:#e8ecf4}.dc-day.today{border:3px solid #6d28d9}
+.dc-tag{display:block;margin-top:3px;padding:2px 5px;border-radius:5px;line-height:1.35}
+.dc-l{background:#fdba74;color:#431407}.dc-p{background:#67e8f9;color:#083344}.dc-m{background:#be123c;color:#fff}.dc-e{background:#bbf7d0;color:#14532d}
+.dc-w{border:2px dashed #1e1b4b}
+.dc-day summary{cursor:pointer}
+</style>
+<div class="head"><h1>Team Calendar &middot; {{label}}</h1></div>
+<div class="dc-bar"><a href="?month={{prev}}">&lsaquo; Previous</a><a href="/admin/calendar">Today</a><a href="?month={{nxt}}">Next &rsaquo;</a>
+<span class="dc-tag dc-l">Leave: {{n.l}}</span><span class="dc-tag dc-p">Permission: {{n.p}}</span><span class="dc-tag dc-m">Missing entry: {{n.m}}</span><span class="dc-tag dc-e">Entry submitted</span><span class="dc-tag dc-w">Awaiting approval</span></div>
+<div class="dc-wrap"><div class="dc-grid">{% for w in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<div class="dc-h">{{w}}</div>{% endfor %}
+{% for i in range(lead) %}<div></div>{% endfor %}
+{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}"><b>{{c.day}}</b> {{c.hol}}
+{% for k,t in [('l','Leave'),('p','Permission'),('m','Missing')] %}{% for r in c.a.get(k,[]) %}<span class="dc-tag dc-{{k}}{{' dc-w' if r[2]}}"><b>{{t}}:</b> {{r[0]}}{% if r[1] %} ({{r[1]}}){% endif %}</span>{% endfor %}{% endfor %}
+{% if c.a.get('e') %}<details class="dc-tag dc-e"><summary>Entries: {{c.a.e|length}}</summary>{% for r in c.a.e %}<div>{{r[0]}}</div>{% endfor %}</details>{% endif %}</div>{% endfor %}
+</div></div>"""
+
+@app.route("/admin/calendar")
 @need("admin")
-def admin_calendar_data():
-    resp = jsonify(days=admin_cal_map())
-    resp.headers["Cache-Control"] = "no-store"
-    return resp
+@live_data(*LIVE_REPORT_SHEETS)
+def admin_calendar():
+    try: start, end = month_range(request.args.get("month") or today_local().strftime("%Y-%m"))
+    except Exception: start, end = month_range(today_local().strftime("%Y-%m"))
+    end = (start + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)   # full month, incl. upcoming leave
+    data = admin_cal_map(start, end)
+    cells = []
+    for i in range(1, end.day + 1):
+        d = start.replace(day=i)
+        cells.append(dict(day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == today_local(),
+                          hol=holiday_name(d) if is_holiday(d) else ""))
+    return page(ADMIN_CAL_PAGE, title="Calendar", label=start.strftime("%B %Y"), cells=cells, lead=(start.weekday() + 1) % 7,
+                prev=(start - dt.timedelta(days=1)).strftime("%Y-%m"), nxt=(end + dt.timedelta(days=1)).strftime("%Y-%m"),
+                n={k: sum(len(v[k]) for v in data.values()) for k in "lpm"})
 
-ADMIN_CAL = """<style>
-body .app #cal .cal-g span.ac{background:#eef2ff!important;box-shadow:inset 0 0 0 1px #a5b4fc;color:#1e1b4b!important;cursor:pointer}
-body .app #cal .cal-g span.ac.t{box-shadow:0 0 0 3px #6d28d9}
-body .app #cal .cal-g span.ac.sel{outline:2px solid #1e1b4b}
-.ac-row{display:flex;justify-content:center;gap:1px;margin-top:2px}
-body .app #cal .cal-g .ac-row b{min-width:10px;padding:0 1px;border-radius:4px;font:700 9px/13px system-ui,sans-serif;border:1px solid transparent}
-body .app #cal .ac-l{background:#fdba74;color:#431407}
-body .app #cal .ac-p{background:#67e8f9;color:#083344}
-body .app #cal .ac-m{background:#be123c;color:#fff}
-body .app #cal .ac-w{border:1px dashed #1e1b4b!important}
-.ac-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:8px 0 0;font-size:11px;color:#1e1b4b}
-.ac-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-body .app #cal .ac-info{margin-top:8px;padding:8px;border-radius:10px;background:#fff;color:#1e1b4b;font-size:12px;max-height:190px;overflow:auto;text-align:left}
-body .app #cal .ac-info h4{margin:6px 0 2px;padding:2px 6px;border-radius:5px;font-size:11.5px}
-body .app #cal .ac-info div{padding:1px 6px;color:#1e1b4b}
-</style><script>document.addEventListener('DOMContentLoaded',function(){
-var g=document.getElementById('cal_g'),t=document.getElementById('cal_t'),d=document.getElementById('cal');if(!g||!t||!d)return;
-var M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),A=null,busy=false,sel='';
-var T=[['l','Leave'],['p','Permission'],['m','Missing entry']];
-function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-var key=el('div','ac-key');T.forEach(function(x){var s=el('span'),i=el('i','ac-'+x[0]);s.appendChild(i);s.appendChild(document.createTextNode(x[1]));key.appendChild(s)});
-var w=el('span'),wi=el('i','ac-w');w.appendChild(wi);w.appendChild(document.createTextNode('Awaiting approval'));key.appendChild(w);
-var info=el('div','ac-info','Numbers = employees. Click a date to see names.');g.after(key,info);
-function keyOf(c){var p=t.textContent.split(' ');return p[1]+'-'+('0'+(M.indexOf(p[0])+1)).slice(-2)+'-'+('0'+c.getAttribute('data-d')).slice(-2)}
-function show(){info.textContent='';if(!sel){info.textContent='Numbers = employees. Click a date to see names.';return}
-var a=A&&A[sel],p=sel.split('-');info.appendChild(el('b','',(+p[2])+' '+M[+p[1]-1]+' '+p[0]));
-if(!a){info.appendChild(el('div','','No leave, permission or missing entry.'));return}
-T.forEach(function(x){var l=a[x[0]];if(!l.length)return;info.appendChild(el('h4','ac-'+x[0],x[1]+' ('+l.length+')'));
-l.forEach(function(r){info.appendChild(el('div','',r[0]+(r[1]?' - '+r[1]:'')+(r[2]?' (awaiting approval)':'')))})})}
-function mark(){if(!A)return;g.querySelectorAll('span:not(.w):not(.o):not([data-d])').forEach(function(c){
-var n=c.textContent;c.setAttribute('data-d',n);var k=keyOf(c),a=A[k];c.classList.add('ac');c.tabIndex=0;if(k===sel)c.classList.add('sel');if(!a)return;
-var row=el('div','ac-row'),tip=[];T.forEach(function(x){var l=a[x[0]];if(!l.length)return;
-var b=el('b','ac-'+x[0]+(l.some(function(r){return r[2]})?' ac-w':''),l.length);row.appendChild(b);tip.push(x[1]+': '+l.length)});
-if(tip.length){c.appendChild(row);c.title=tip.join(', ')}})}
-function redraw(){g.querySelectorAll('span[data-d]').forEach(function(c){var r=c.querySelector('.ac-row');if(r)r.remove();c.removeAttribute('data-d');c.classList.remove('sel')});mark()}
-function load(){if(busy||!d.open)return;busy=true;if(!A)info.textContent='Loading team calendar...';
-fetch('/admin/calendar-data',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok||r.redirected)throw 0;return r.json()}).then(function(j){A=j.days;busy=false;redraw();show()})
-.catch(function(){busy=false;info.textContent='Could not load the team calendar. Close and reopen it to retry.'})}
-function pick(e){if(e.type==='keydown'&&e.key!=='Enter')return;var c=e.target.closest('span[data-d]');if(!c)return;sel=keyOf(c);redraw();show()}
-g.addEventListener('click',pick);g.addEventListener('keydown',pick);
-d.addEventListener('toggle',load);new MutationObserver(mark).observe(g,{childList:true});load()});</script>"""
+# ---- Employee pages: left-side menu panel (desktop) ----
+LSB_PAGES = ("/employee/daily", "/employee/leave", "/employee/profile", "/employee/productivity", "/employee/team")
+LSB_CSS = """<style>@media(min-width:801px){
+html body .app.app.emp3d{display:block!important;padding:0 0 0 230px!important}
+html body .app.app.emp3d aside.emp.emp{position:fixed!important;inset:0 auto 0 0!important;width:230px!important;max-width:230px!important;height:100vh!important;margin:0!important;padding:14px 10px!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:6px!important;overflow-y:auto!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,#0b3b3c,#0f5a55)!important;z-index:40;transform:none!important}
+html body .app.app.emp3d aside.emp.emp>*{order:0!important;flex:0 0 auto!important}
+html body .app.app.emp3d aside.emp.emp .panel-ttl{font:800 17px Sora,system-ui,sans-serif!important;color:#fff!important;text-align:left!important;padding:2px 8px 12px!important;border:0!important;border-bottom:1px solid #ffffff26!important;display:block!important}
+html body .app.app.emp3d aside.emp.emp>a{display:block!important;width:auto!important;text-align:left!important;padding:12px 16px!important;font-size:13.5px!important;border-radius:12px!important;color:#fff!important}
+html body .app.app.emp3d aside.emp.emp>a.on{background:linear-gradient(100deg,#ff5f6d,#ff8a4c)!important;box-shadow:0 8px 18px -8px #ff6b5b!important}
+html body .app.app.emp3d aside.emp.emp details.cal{order:0!important;background:#ffffff0f!important;border:1px solid #ffffff1f!important;border-radius:12px!important}
+html body .app.app.emp3d aside.emp.emp details.cal>summary{padding:10px 12px!important;color:#c7f9ff!important}
+html body .app.app.emp3d aside.emp.emp details.cal .cal-pop{position:static!important;width:100%!important;max-height:none!important}
+html body .app.app.emp3d aside.emp.emp .prof{margin-top:auto!important}
+html body .app.app.emp3d main{margin:0!important;width:auto!important;max-width:none!important;padding:20px 24px!important;height:100vh!important;box-sizing:border-box}
+html body .app.app.emp3d main>.mbody{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow:auto!important}
+html body .app.app.emp3d main>.mbody>.fitin{width:100%!important;height:auto!important;transform:none!important;zoom:1!important}
+html body .app.app.emp3d main>a.home-btn,html body .app.app.emp3d main>a.home-btn+br{display:none!important}
+}</style>"""
 
-_page_before_admin_cal = page
+_page_before_lsb = page
 def page(body, title="Productivity Tracker", **ctx):
-    """Team-wide Leave / Permission / Missing entry marks on the Admin calendar."""
-    out = _page_before_admin_cal(body, title=title, **ctx)
-    if not isinstance(out, str) or session.get("role") != "admin" or ctx.get("bare"): return out
-    return out.replace("</head>", ADMIN_CAL + "</head>", 1)
+    """Left-side menu panel on the five main Employee pages."""
+    out = _page_before_lsb(body, title=title, **ctx)
+    if not isinstance(out, str) or session.get("role") != "employee" or ctx.get("bare") or request.path not in LSB_PAGES: return out
+    return out.replace("</body>", LSB_CSS + "</body>", 1)
 
 @app.route("/employee")
 @need("employee")
@@ -9924,6 +9937,9 @@ def prod_months(dates=()):
     t = today_local(); cur = t.replace(day=1)
     prev = (cur - dt.timedelta(days=1)).replace(day=1)
     seen = {cur, prev}
+    first_ = PROD_TRACKING_START.replace(day=1)
+    while first_ <= cur:
+        seen.add(first_); first_ = (first_ + dt.timedelta(days=32)).replace(day=1)
     for d in dates:
         try:
             y, m_ = int(str(d)[:4]), int(str(d)[5:7]); first = dt.date(y, m_, 1)
@@ -9939,8 +9955,10 @@ def employee_productivity():
     if hide_entry_pages(): return redirect("/employee/team-logs")
     prefetch("Productivity log", "Processes", "Employees", "Settings", "Permissions", "Holidays")
     today = today_local()
-    all_mine = [s for s in load_subs(session["emp_id"]) if s["emp_id"] == session["emp_id"]]
+    all_mine = [s for s in load_subs(session["emp_id"]) if _key(s["emp_id"]) == _key(session["emp_id"])]
     months = prod_months([s_["date"] for s_ in all_mine])
+    bad = sorted({str(s_["date"]) or "(blank)" for s_ in all_mine
+                  if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(s_["date"])) or str(s_["date"]) > str(today)})
     pick = (request.args.get("month") or "").strip()
     cur_m = today.replace(day=1)
     sel = next((m for m in months if str(m)[:7] == pick), cur_m)
@@ -9952,7 +9970,7 @@ def employee_productivity():
     counted = [s for s in month_subs if not s["off"]]
     m_count = len(counted)
     perms = sorted((r for r in rows("Permissions")
-                    if str(r["Employee ID"]) == session["emp_id"] and str(r["Date"]).startswith(month)),
+                    if _key(r["Employee ID"]) == _key(session["emp_id"]) and str(r["Date"]).startswith(month)),
                    key=lambda r: r["Applied at"], reverse=True)
     m_perm = sum(num(r.get("Hours")) for r in perms if str(r.get("Status", "")).strip() == "Approved")
     m_prod = sum(s["prod"] for s in counted)
@@ -9975,7 +9993,8 @@ def employee_productivity():
         'Total: <b>{{(m_prod + m_non)|g}}</b> hrs<br>'
         'Working hours available: <b>{{m_avail|g}}</b> hrs (after <b>{{m_ded|g}}</b> hrs approved permission / half-day leave) &middot; '
         'Productivity: <b>{{m_pct}}%</b></div>'
-        + LIST.replace("in subs", "in msubs")
+        + '<div style="overflow-x:auto">' + LIST.replace("in subs", "in msubs") + '</div>'
+        + '{% if bad %}<p class="flash err">Some entries have a date that cannot be read or is in the future, so they are not listed under a month: <b>{{bad|join(", ")}}</b>. Please ask the Admin to correct them.</p>{% endif %}'
         + '<h2>Permission requests ({{mlabel}})</h2>'
         + '<table><tr><th>Date</th><th>Hours</th><th>Reason</th><th>Applied at</th><th>Status</th></tr>'
         + '{% for r in perms %}<tr><td>{{r["Date"]}}</td><td>{{r["Hours"]|g}}</td><td>{{r["Reason"]}}</td><td>{{r["Applied at"]|t12}}</td>'
@@ -9983,7 +10002,7 @@ def employee_productivity():
         + '{% else %}<tr><td colspan="5">No permission requests in {{mlabel}}.</td></tr>{% endfor %}</table>')
     return page(body, title="Productivity Info", msubs=month_subs, m_count=m_count, m_prod=m_prod, m_non=m_non,
                 m_perm=m_perm, perms=perms, m_ded=m_ded, m_avail=m_avail, m_pct=m_pct,
-                months=months, sel=sel, is_cur=is_cur, mlabel=mlabel, nxt=nxt,
+                months=months, bad=bad, sel=sel, is_cur=is_cur, mlabel=mlabel, nxt=nxt,
                 empty_msg="No productivity entries for " + mlabel + ".")
 
 _save_locks = {}

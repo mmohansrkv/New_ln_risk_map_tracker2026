@@ -3158,7 +3158,7 @@ function fit(){
  wrap();if(SB)fitSide();fitMain()
 }
 function sched(){clearTimeout(tm);tm=setTimeout(fit,60)}
-mb.addEventListener('scroll',function(){if(!mb.classList.contains('fit-scroll')&&(mb.scrollTop||mb.scrollLeft)){mb.scrollTop=0;mb.scrollLeft=0}});
+mb.addEventListener('scroll',function(){if(mq.matches&&!mb.classList.contains('fit-scroll')&&(mb.scrollTop||mb.scrollLeft)){mb.scrollTop=0;mb.scrollLeft=0}});
 window.addEventListener('resize',sched);
 window.addEventListener('load',sched);
 if(mq.addEventListener)mq.addEventListener('change',sched);
@@ -13445,13 +13445,16 @@ def _mail_logo():
     """Company logo from this site's public /logo.png (works with Brevo and SMTP); a text wordmark if the site address is unknown."""
     try: u = app_url()
     except Exception: u = ""
-    if not u: return '<span style="' + _MF + 'font-size:28px;font-weight:800;color:#363435">m<span style="color:#e24e2f">o</span>bius</span>'
-    return f'<img src="{u}/logo.png" width="132" alt="Mobius Technologies and Services" style="display:block;width:132px;height:auto;border:0">'
+    if not u: return '<span style="' + _MF + 'font-size:24px;font-weight:800;color:#363435">m<span style="color:#e24e2f">o</span>bius</span>'
+    return f'<img src="{u}/logo.png" width="112" alt="Mobius Technologies and Services" style="display:block;width:112px;height:auto;border:0">'
 
 def _mail_shell(tone, title, preheader, inner, logo=None):
     """The one e-mail frame (tables + inline CSS). title and preheader are HTML-ready."""
     dark, bright, tint, label, _h_ = _MAIL_TONES[tone]; F = _MF
-    depth = f"text-shadow:1px 1px 0 {bright},2px 2px 0 {bright},3px 3px 0 {dark},4px 4px 0 {dark},0 12px 18px rgba(0,0,0,.45);"
+    depth = (f"text-shadow:0 1px 0 {bright},0 2px 0 {bright},0 3px 0 {dark},0 4px 0 {dark},0 5px 0 #1e1b4b,"
+             "0 10px 16px rgba(0,0,0,.55),0 0 26px rgba(103,232,249,.55);")
+    badge = "" if tone == "note" else (f'<span style="display:inline-block;padding:6px 16px;border-radius:99px;border:1px solid #67e8f9;{F}font-size:11px;'
+                                       f'font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#a5f3fc">&#10022; {label}</span><br>')
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         '<style>@import url(https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Manrope:wght@500;700&display=swap);</style></head>'
@@ -13461,10 +13464,11 @@ def _mail_shell(tone, title, preheader, inner, logo=None):
         '<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background:#ffffff;border-radius:26px;border-bottom:8px solid #0e7490;box-shadow:0 24px 46px rgba(6,44,58,.25)">'
         '<tr><td style="padding:20px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
         f'<td>{_mail_logo() if logo is None else logo}</td>'
-        f'<td align="right" style="{F}"><span style="font-size:19px;font-weight:800;color:#06303b">Mobius<span style="color:#e24e2f">365</span></span><br><span style="{_MB}font-size:12px;color:#5b7780">Productivity Tracker</span></td></tr></table></td></tr>'
-        '<tr><td align="center" bgcolor="#06303b" style="background:radial-gradient(circle at 12% 0%,#0e7490,transparent 55%),radial-gradient(circle at 92% 100%,#155e75,transparent 55%),#06303b;padding:34px 24px 38px 24px">'
-        f'<span style="display:inline-block;padding:6px 16px;border-radius:99px;border:1px solid #67e8f9;{F}font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#a5f3fc">&#10022; {label}</span>'
-        f'<h1 style="margin:18px 0 0 0;{F}font-size:30px;line-height:1.28;font-weight:800;color:#ffffff;{depth}">{title}</h1></td></tr>'
+        f'<td align="right" style="{F}"><span style="font-size:16px;font-weight:800;color:#06303b">Mobius<span style="color:#e24e2f">365</span></span><br><span style="{_MB}font-size:12px;color:#5b7780">Productivity Tracker</span></td></tr></table></td></tr>'
+        '<tr><td align="center" bgcolor="#0f1233" style="background-color:#0f1233;background-image:radial-gradient(circle at 10% 0%,rgba(34,211,238,.45),transparent 48%),radial-gradient(circle at 92% 100%,rgba(168,85,247,.55),transparent 52%),linear-gradient(135deg,#0f1233,#1e1b4b 55%,#0c4a6e);padding:30px 24px 30px 24px">'
+        f'{badge}'
+        f'<h1 style="margin:14px 0 16px 0;{F}font-size:32px;line-height:1.3;letter-spacing:.6px;font-weight:800;color:#ffffff;{depth}">{title}</h1>'
+        f'<div style="{F}font-size:11px;line-height:11px;letter-spacing:4px;color:#67e8f9">&#9679;&#9473;&#9473;<span style="color:#a78bfa">&#9670;</span>&#9473;&#9473;&#9679;</div></td></tr>'
         f'<tr><td bgcolor="{bright}" height="6" style="height:6px;line-height:6px;font-size:0;background:linear-gradient(90deg,#22d3ee,{bright},#e24e2f)">&nbsp;</td></tr>'
         '<tr><td height="14" style="height:14px;font-size:0;line-height:14px">&nbsp;</td></tr>'
         + inner +

@@ -3033,8 +3033,8 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
 <script>document.addEventListener('click',function(e){var cc=e.target.closest&&e.target.closest('details.cal');document.querySelectorAll('details.cal[open]').forEach(function(x){if(x!==cc)x.open=false});if(e.target.closest&&e.target.closest('.ng'))return;document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.cal[open]').forEach(function(x){x.open=false});if(e.key==='Escape')document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});</script>
-<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></main></div>
-{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></div>{% endif %}
+<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></main></div>
+{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></div>{% endif %}
 {% if att_json %}<script>window.ATT={{att_json|safe}};window.HOL={{hol_json|safe}};window.PRM={{prm_json|safe}};window.SRVTODAY="{{srv_today}}";{% if hol_only %}window.HOLONLY=true;{% endif %}</script>{% endif %}
 {% if session.role and not bare %}<script>
 (function(){var g=document.getElementById('cal_g');if(!g)return;var d=document.getElementById('cal');
@@ -5788,7 +5788,7 @@ def _lt_template(tid):
                  '<div class="sp3 tor" style="--s:110px;--k:#6ee7b7;right:8%;bottom:12%;--d:-3s"></div><div class="sp3" style="--s:54px;--k:#fcd34d;left:15%;bottom:14%;--d:-1s"></div>'
                  + _lt_cube(44, "left:30%", "top:7%", -2, 15, True) + c)
     tpl = ('<style>' + _LT_BASE + _LT_CSS[tid] + '</style><div class="ltw t-' + tid + '{{ \' adm\' if role==\'admin\' else \'\' }}">' + inner
-           + '<div class="ft">@2027_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
+           + '<div class="ft">@2026_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
            + '{% if not preview %}' + _LOGIN_WT + _LOGIN_MAIN + '{% endif %}')
     _LT_TPL[tid] = tpl
     return tpl
@@ -8328,7 +8328,7 @@ box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44
  <div class="wl-card"><h1>Welcome, {{session.name}}</h1>
  <p>{{ 'Syncing live data from the server' if session.role=='admin' else 'Securely connecting to the server' }}&hellip;</p>
  <div class="wl-bar"><i></i></div><div class="wl-st">{{ 'RECEIVING DATA' if session.role=='admin' else 'SENDING DATA' }}</div><div class="wl-st" style="margin-top:6px;font-weight:500"><span id="wl_msg">&nbsp;</span></div></div>
-<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div>
+<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>
 </div>
 <script>
 (function(){
@@ -10181,7 +10181,7 @@ def page(body, title="Productivity Tracker", **ctx):
     at = out.find(">", out.find("<main")) + 1
     home = "" if request.path == "/employee" else '<a href="/employee">&#8962; Home</a>'
     bar = '<div class="hbar">%s<span>%s</span><a href="/logout">Logout</a></div>' % (home, _html309.escape(str(session.get("name", ""))))
-    return (out[:at] + bar + out[at:]).replace("</body>", NOMENU + EMP_UNIFORM + "</body>", 1)
+    return _before_body_end(out[:at] + bar + out[at:], NOMENU + EMP_UNIFORM)
 
 # ---- Employee Home layout: menu on the left, smaller calendar on the right ----
 EMP_HOME_LAYOUT = r"""<style>
@@ -10228,19 +10228,24 @@ html body .app.app.emp3d .ehx .ehx-cal .head h1{font:700 17px 'Space Grotesk',sy
 @media(prefers-reduced-motion:reduce){.ehx,.ehx *{animation:none!important;transition:none!important}}
 </style>"""
 
+def _before_body_end(html, extra):
+    """Insert before the page's real closing tag: the LAST </body>, because scripts may contain the same text."""
+    head, tag, tail = html.rpartition("</body>")
+    return head + extra + tag + tail if tag else html
+
 _page_before_cx = page
 def page(body, title="Productivity Tracker", **ctx):
     """Shared calendar look for both panels; the employee's avatar on every Employee page."""
     out = _page_before_cx(body, title=title, **ctx)
     role = session.get("role")
     if not isinstance(out, str) or role not in ("employee", "admin") or ctx.get("bare"): return out
-    out = out.replace("</body>", CX_CSS + "</body>", 1)
+    out = _before_body_end(out, CX_CSS)
     if role == "employee":
         try:
             av = _avatar(_person(my_emp_row() or {"Name": session.get("name", "")}, session.get("emp_id", ""), False))
             out = out.replace('<div class="hub-top"><div>', '<div class="hub-top"><div>' + av, 1)
             if request.path != "/employee": out = out.replace('<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), av + '<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), 1)
-            out = out.replace("</body>", """<style>html body .app.app.emp3d main{font-size:16px}html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody{max-width:1560px!important}
+            out = _before_body_end(out, """<style>html body .app.app.emp3d main{font-size:16px}html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody{max-width:1560px!important}
 html body .app.app.emp3d main h1{font-size:28px!important}html body .app.app.emp3d main .head:not(.hero),html body .app.app.emp3d main .welcome{background:linear-gradient(115deg,#4f46e5,#9333ea 55%,#db2777)!important}
 html body .app.app.emp3d main .ehx .hub{background:linear-gradient(165deg,#7c3aed,#4f46e5 55%,#0284c7)}
 html body .app.app.emp3d main .ehx{grid-template-columns:310px minmax(0,1fr);gap:22px}
@@ -10274,7 +10279,7 @@ html body .app.app.emp3d main :is(.hbar,.dc-bar) a{color:#fff!important;-webkit-
 html body .app.app.emp3d main .hbar>span{color:#312e81!important}
 html body .app.app.emp3d main .cx.cx.cx.cx.cx.cx .head.head h1{background:linear-gradient(90deg,#6d28d9,#2563eb,#db2777)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 html body .app.app.emp3d main .dayd.dayd.dayd.dayd :is(a,button){font-size:15px!important}
-</style></body>""", 1)
+</style>""")
         except Exception as ex: print("avatar failed:", repr(ex))
     return out
 

@@ -10245,7 +10245,10 @@ def page(body, title="Productivity Tracker", **ctx):
             av = _avatar(_person(my_emp_row() or {"Name": session.get("name", "")}, session.get("emp_id", ""), False))
             out = out.replace('<div class="hub-top"><div>', '<div class="hub-top"><div>' + av, 1)
             if request.path != "/employee": out = out.replace('<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), av + '<span>%s</span><a href="/logout">' % _html309.escape(str(session.get("name", ""))), 1)
-            out = _before_body_end(out, """<style>html body .app.app.emp3d main{font-size:16px}html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody{max-width:1560px!important}
+            out = _before_body_end(out, """<style>@supports (zoom:.9){@media(min-width:801px){html body{zoom:.9}
+html body .app.app.emp3d{min-height:calc(100vh / .9)!important}
+html body .app.app.emp3d main{height:calc(100vh / .9)!important;height:calc(100dvh / .9)!important}}}
+html body .app.app.emp3d main{font-size:16px}html body .app.app.emp3d main>.hbar,html body .app.app.emp3d main>.mbody{max-width:1560px!important}
 html body .app.app.emp3d main h1{font-size:28px!important}html body .app.app.emp3d main .head:not(.hero),html body .app.app.emp3d main .welcome{background:linear-gradient(115deg,#4f46e5,#9333ea 55%,#db2777)!important}
 html body .app.app.emp3d main .ehx .hub{background:linear-gradient(165deg,#7c3aed,#4f46e5 55%,#0284c7)}
 html body .app.app.emp3d main .ehx{grid-template-columns:310px minmax(0,1fr);gap:22px}

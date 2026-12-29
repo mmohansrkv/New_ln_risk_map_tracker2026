@@ -9706,7 +9706,7 @@ HUB_PAGE = r"""<link href="https://fonts.googleapis.com/css2?family=Sora:wght@50
 @media(prefers-reduced-motion:reduce){.hub *{animation:none!important;transition:none!important}}
 </style>
 <section class="hub"><div class="hub-fx" aria-hidden="true"><i></i><i></i><i></i><canvas id="hubc"></canvas></div>
-<div class="hub-top"><div><h1 id="hubhi">Welcome, {{session.name}}</h1><div>{% if not hide_status %}Tap <b>today&rsquo;s date</b> on the calendar to fill your daily entry.{% endif %}</div></div><div class="hub-orb" aria-hidden="true"><b></b><b></b><b></b></div></div>
+<div class="hub-top"><div><h1 id="hubhi">Welcome, {{session.name}}</h1><div>{% if not hide_status %}Tap <b>any date</b> on the Holidays Calendar below to open its daily entry.{% endif %}</div></div><div class="hub-orb" aria-hidden="true"><b></b><b></b><b></b></div></div>
 <div class="hub-grid" style="grid-template-columns:1fr"><nav class="hub-nav" aria-label="Sections">
 {% for href,name,note,a,b,icon in tiles %}<a href="{{href}}" style="--a:{{a}};--b:{{b}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icon}}"/></svg><strong>{{name}}</strong><small>{{note}}</small></a>{% endfor %}
 </nav></div></section>
@@ -9799,30 +9799,61 @@ body .app #cal .cal-g span.go{cursor:pointer}
 DATE_JS = """<script>document.addEventListener('DOMContentLoaded',function(){var g=document.getElementById('cal_g'),t=document.getElementById('cal_t'),T=%s;if(!g||!t)return;
 var M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 function key(c){if(!c||/(^| )(w|o)( |$)/.test(c.className))return'';var p=t.textContent.split(' ');return p[1]+'-'+('0'+(M.indexOf(p[0])+1)).slice(-2)+'-'+('0'+c.textContent).slice(-2)}
-function open(e){if(e.type==='keydown'&&e.key!=='Enter')return;var k=key(e.target.closest('#cal_g span'));if(k&&k<=T)location.href=k===T?'/employee/daily':'/employee/day/'+k}
-function mark(){g.querySelectorAll('span').forEach(function(c){var k=key(c);if(k&&k<=T){c.classList.add('go');c.tabIndex=0;c.setAttribute('role','link')}})}
+function open(e){if(e.type==='keydown'&&e.key!=='Enter')return;var k=key(e.target.closest('#cal_g span'));if(k)location.href='/employee/day/'+k}
+function mark(){g.querySelectorAll('span').forEach(function(c){var k=key(c);if(k){c.classList.add('go');c.tabIndex=0;c.setAttribute('role','link')}})}
 document.addEventListener('click',open);document.addEventListener('keydown',open);new MutationObserver(mark).observe(g,{childList:true});mark()});</script>"""
 
-DAY_PAGE = """<div class="head"><h1>Work on {{nice}}</h1></div>
-{% for s in subs %}<div class="card"><h2>Work details</h2><table><tr><th>Process</th><th>Description</th><th>Hours</th><th>Count</th></tr>
-{% for p in s.procs %}<tr><td>{{p.name}}</td><td>{{p.desc}}</td><td>{{p.hour|g}}</td><td>{{ '-' if p.training else (p.count|g) }}</td></tr>{% endfor %}</table>
-{% if s.notes %}<h3>Notes</h3><table><tr><th>Note</th><th>Hours</th></tr>{% for n in s.notes %}<tr><td>{{n.desc}}</td><td>{{n.hour|g}}</td></tr>{% endfor %}</table>{% endif %}</div>{% endfor %}
-<h2>{{ 'Entry actions' if subs else 'No entry' }}</h2><div style="overflow-x:auto">""" + LIST + """</div>
-{% if not subs %}<p><a href="/employee/daily">Open Daily Entry</a> to add one.</p>{% endif %}"""
+DAY_PAGE = """<style>
+.de-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.de-row form{margin:0;display:flex;flex:1 1 120px}
+html body .app.app.emp3d main .de-row.de-row .de-b.de-b.de-b{flex:1 1 120px;min-width:120px;min-height:46px;height:46px;box-sizing:border-box;margin:0;padding:11px 18px!important;border:0;border-radius:99px;text-align:center;line-height:24px;text-decoration:none;font-size:15px!important;font-weight:700;cursor:pointer;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .app.app.emp3d main .de-row.de-row a.de-b.de-b.de-b{background:#5b21b6!important}
+html body .app.app.emp3d main .de-row.de-row button.de-b.de-b.de-b{background:#be123c!important;width:100%}
+.de-scroll{overflow-x:auto}
+@media(max-width:560px){.de-row{flex-direction:column}html body .app.app.emp3d main .de-row.de-row .de-b.de-b.de-b{flex:none;width:100%}.de-row form{width:100%}}
+</style>
+<div class="head"><h1>Daily entry: {{nice}}</h1></div>
+<p><a href="/employee?month={{month}}#holcal">Back to the Holidays Calendar</a></p>
+{% if hol %}<p class="flash">{{nice}} is a holiday: {{hol}}.</p>{% endif %}
+{% for s in subs %}<div class="card"><h2>Your entry</h2><p>Productive {{s.prod|g}} hrs, non-productive {{s.non|g}} hrs.{% if s.off %} Weekly off / holiday, so it is not counted.{% endif %}</p>
+<div class="de-scroll"><table><tr><th>Process</th><th>Description</th><th>Hours</th><th>Count</th></tr>
+{% for p in s.procs %}<tr><td>{{p.name}}</td><td>{{p.desc}}</td><td>{{p.hour|g}}</td><td>{{ '-' if p.training else (p.count|g) }}</td></tr>{% endfor %}</table></div>
+{% if s.notes %}<h3>Notes</h3><div class="de-scroll"><table><tr><th>Note</th><th>Hours</th></tr>{% for n in s.notes %}<tr><td>{{n.desc}}</td><td>{{n.hour|g}}</td></tr>{% endfor %}</table></div>{% endif %}
+<div class="de-row"><a class="de-b" href="/entry/{{s.id}}/view?next={{nxt|urlencode}}">View</a>
+{% if can_edit %}<a class="de-b" href="/entry/{{s.id}}?next={{nxt|urlencode}}">Edit</a>{% endif %}
+<form method="post" action="/entry/{{s.id}}/delete?next={{nxt|urlencode}}" onsubmit="return confirm('Delete the entry for {{nice}}?')"><button class="danger de-b">Delete</button></form></div></div>{% endfor %}
+{% if not subs and blocked %}<div class="card"><h2>No entry</h2><p>{{blocked}}</p></div>{% endif %}"""
 
 @app.route("/employee/day/<d>")
 @need("employee")
 def employee_day(d):
-    """The work entered on one past date, with View / Edit / Delete."""
+    """Daily entry for any calendar date: View / Edit / Delete when one exists, otherwise the form to create it."""
     if hide_entry_pages(): return redirect("/employee")
     try: day = dt.date.fromisoformat(d)
     except ValueError: return redirect("/employee")
-    if day >= today_local(): return redirect("/employee/daily" if day == today_local() else "/employee")
+    prefetch(*EMP_PAGE_SHEETS)
     eid = session.get("emp_id", "")
-    mine = [x for x in load_subs(eid) if _key(x["emp_id"]) == _key(eid) and norm_date(x["date"]) == str(day)]
+    ds = str(day)
+    mine = [x for x in load_subs(eid) if _key(x["emp_id"]) == _key(eid) and norm_date(x["date"]) == ds]
     nice = day.strftime("%d %B %Y")
-    return page(DAY_PAGE, title=nice, subs=mine, nice=nice, nxt="/employee/day/" + str(day),
-                empty_msg="No work was entered for " + nice + ".")
+    hol = (holiday_name(ds) or "Holiday") if is_holiday(ds) else ""
+    jd = join_date(eid)
+    blocked = ""   # same rules the save route enforces (future dates: same rule as the form)
+    if hol: blocked = "Entries cannot be added or changed on a holiday."
+    elif jd and day < jd: blocked = f"Entries start from your joining date, {jd.strftime('%d %B %Y')}."
+    elif day > today_local(): blocked = f"This date is in the future. You can add the entry on {nice}."
+    body, ctx = DAY_PAGE, {}
+    if not mine and not blocked:
+        session["designation"] = find_designation(eid, session["name"], session["band"])
+        sub = dict(date=ds, band=session["band"], designation=session["designation"],
+                   emp_id=eid, emp_name=session["name"], procs=[{}], notes=[{}])
+        form, ctx = form_page(sub, "/employee/save", "New daily entry")
+        ctx.update(mindate=ds, maxdate=ds)   # the form stays on the chosen date
+        body = (DAY_PAGE
+                + ('<p class="mut">This is a weekly off, so the entry is saved but not counted.</p>' if is_off(ds) else '')
+                + form + '<p><a href="' + "/employee/day/" + ds + '">After saving, view, edit or delete this entry</a></p>')
+    return page(body, title=nice, subs=mine, nice=nice, hol=hol, blocked=blocked,
+                can_edit=not (hol or (jd and day < jd)), month=ds[:7], nxt="/employee/day/" + ds, **ctx)
 
 _page_before_dates = page
 def page(body, title="Productivity Tracker", **ctx):
@@ -9945,8 +9976,8 @@ if(c.dataset.h)el('p','Holiday: '+c.dataset.h,B);
 el('strong',w.name+' ('+w.id+')'+(w.des?', '+w.des:''),t);el('div',r.title,t);r.lines.forEach(function(l){el('small',l,el('div','',t))})});
 if(!D.info[k])el('p','No records for this date.',B);
 go.hidden=!c.dataset.go;if(c.dataset.go)go.href=c.dataset.go;d.showModal()}
-document.querySelectorAll('.cx .dc-day').forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();show(c)});
-c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(c)}})});
+document.querySelectorAll('.cx .dc-day').forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();c.dataset.go?location.assign(c.dataset.go):show(c)});
+c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();c.dataset.go?location.assign(c.dataset.go):show(c)}})});
 document.getElementById('dayd-x').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()})})();</script>"""
 
 ADMIN_CAL_PAGE = """<style>
@@ -9961,14 +9992,15 @@ ADMIN_CAL_PAGE = """<style>
 .dc-w{border:2px dashed #1e1b4b}
 .dc-day summary{cursor:pointer}
 </style>
-<div class="cx"><div class="head"><h1>{{heading}} &middot; {{label}}</h1></div>
-<div class="dc-bar"><a href="?month={{prev}}">&lsaquo; Previous</a><a href="{{base}}">Today</a><a href="?month={{nxt}}">Next &rsaquo;</a>
+<div class="cx" id="holcal"><div class="head"><h1>{{heading}} &middot; {{label}}</h1></div>
+<div class="dc-bar"><a href="?month={{prev}}{{'#holcal' if mine}}">&lsaquo; Previous</a><a href="{{base}}{{'#holcal' if mine}}">Today</a><a href="?month={{nxt}}{{'#holcal' if mine}}">Next &rsaquo;</a>
 <span class="dc-tag dc-l">Leave: {{n.l}}</span><span class="dc-tag dc-p">Permission: {{n.p}}</span><span class="dc-tag dc-m">Missing entry: {{n.m}}</span><span class="dc-tag dc-e">Entry submitted</span><span class="dc-tag dc-w">Awaiting approval</span>{% if mine %}<span class="dc-tag">Present: <b>{{present}}</b> &middot; Absent: <b>{{absent}}</b></span>{% endif %}</div>
 <div class="dc-wrap"><div class="dc-grid">{% for w in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<div class="dc-h">{{w}}</div>{% endfor %}
 {% for i in range(lead) %}<div></div>{% endfor %}
-{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}" data-d="{{c.date}}" data-go="{{c.link}}" data-h="{{c.hol}}" tabindex="0" role="button"><b>{{c.day}}</b> {{c.hol}}
+{% for c in cells %}<div class="dc-day{{' hd' if mine and c.hol}}{{' off' if c.off}}{{' today' if c.today}}" data-d="{{c.date}}" data-go="{{c.link}}" data-h="{{c.hol}}" tabindex="0" role="button"><b>{{c.day}}</b> {{c.hol}}
 {% for k,t in [('l','Leave'),('p','Permission'),('m','Missing'),('e','Entry')] %}{% set L=c.a.get(k,[]) %}{% if L %}<span class="dc-tag dc-{{k}}{{' dc-w' if k in 'lp' and L|selectattr(2)|list}}"><b>{{t}}</b>{% if not mine %}: {{L|length}}{% elif k in 'lp' %} {{L[0][1]}}{% endif %}</span>{% endif %}{% endfor %}</div>{% endfor %}
-</div></div></div>""" + CX_JS
+</div></div>
+{% if mine %}<div class="hol-list"><h3>Holidays in {{label}}</h3><ul>{% for c in cells if c.hol %}<li><a href="{{c.link or '#holcal'}}">{{c.day}} {{label}}: {{c.hol}}</a></li>{% else %}<li>No holidays this month.</li>{% endfor %}</ul></div>{% endif %}</div>""" + CX_JS
 
 # ---- Calendar day details, illustrated avatars and the shared 2027 look ----
 def _face(g):
@@ -10086,13 +10118,13 @@ def calendar_ctx(only=None, base="/admin/calendar"):
     cells = []
     for i in range(1, end.day + 1):
         d = start.replace(day=i); t = today_local()
-        link = "" if not mine or lead or d > t else ("/employee/daily" if d == t else "/employee/day/" + str(d))
+        link = "" if not mine or lead else "/employee/day/" + str(d)
         cells.append(dict(date=str(d), day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == t, link=link,
                           hol=holiday_name(d) if is_holiday(d) else ""))
     month = start.strftime("%Y-%m")
     info, who = ({}, {}) if lead else day_details(start, end, only, data)
     return dict(info=info, who=who, av={k: _avatar(p) for k, p in who.items()}, label=start.strftime("%B %Y"), cells=cells, lead=(start.weekday() + 1) % 7, base=base, mine=mine,
-                heading="My Calendar" if mine else "Team Calendar",
+                heading="Holidays Calendar" if mine else "Team Calendar",
                 present=sum(1 if v == "P" else 0.5 if v == "H" else 0 for k, v in att.items() if k.startswith(month)),
                 absent=sum(v == "A" for k, v in att.items() if k.startswith(month)),
                 prev=(start - dt.timedelta(days=1)).strftime("%Y-%m"), nxt=(end + dt.timedelta(days=1)).strftime("%Y-%m"),
@@ -10226,6 +10258,13 @@ html body .app.app.emp3d .ehx .ehx-cal .head h1{font:700 17px 'Space Grotesk',sy
  .ehx .dc-day{min-height:48px;padding:3px;border-radius:8px;font-size:0}.ehx .dc-day b{font-size:11px}
  .ehx .dc-day .dc-tag{height:5px;padding:0;overflow:hidden;font-size:0}.ehx .dc-day .dc-tag *{display:none}}
 @media(prefers-reduced-motion:reduce){.ehx,.ehx *{animation:none!important;transition:none!important}}
+/* Holidays Calendar sits below the menu sections */
+html body .app.app.emp3d main .ehx.ehx.ehx{grid-template-columns:minmax(0,1fr)}
+html body .app.app.emp3d main .ehx.ehx.ehx .hub .hub-nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+#holcal{scroll-margin-top:12px}
+html body .app .cx.cx.cx.cx.cx.cx .dc-day.hd.hd{background:#fef3c7;color:#78350f;border-color:#f59e0b}
+.hol-list ul{margin:6px 0 0;padding:0;list-style:none}
+.hol-list a{display:block;padding:10px 12px;margin-top:6px;border-radius:10px;background:#fef3c7;color:#78350f!important;-webkit-text-fill-color:#78350f;text-decoration:none}
 </style>"""
 
 def _before_body_end(html, extra):

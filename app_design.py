@@ -17798,8 +17798,8 @@ TEAM_PAGE = r"""<style>
 .tmo-fm{padding:20px 30px 26px;display:grid;gap:10px}.tmo-fm[hidden],.tmo-b[hidden],.tmo-ad[hidden]{display:none}.tmo-fm label{font-size:12px;font-weight:700;color:#4b5563}.tmo-fm textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px;resize:vertical}.tmo-fm .bt{display:flex;gap:10px;justify-content:flex-end}
 @media(max-width:560px){.tmo-h{flex-direction:column;text-align:center;padding:24px 18px}.tmo-b,.tmo-fm{padding-left:16px;padding-right:16px}.tmo-ad{padding:0 16px 18px}}
 </style>
-<div class="head"><div><h1>{{ 'Team' if is_admin else 'Meet The Team' }}</h1><p class="mut">All employees with their profile pictures. Click a picture to see that employee's details.{% if is_admin %} Admin only.{% endif %}</p></div></div>
-<div class="tm">
+<div class="head" id="nx-head"><div><h1>{{ 'Team' if is_admin else 'Meet The Team' }}</h1><p class="mut">All employees with their profile pictures. Click a picture to see that employee's details.{% if is_admin %} Admin only.{% endif %}</p></div></div>
+<div class="tm" id="nx-tm">
 <div class="tm-l" id="tm-l" aria-live="polite"><div class="tm-big" id="tm-i">&#128100;</div><h2 id="tm-n">Select a team member</h2><div class="tm-eid" id="tm-id" hidden></div><div class="tm-ds" id="tm-d"></div>
 <div class="tm-dl" id="tm-x" hidden><div id="tm-rm"><small>Office Email ID</small><span id="tm-m"></span></div><div id="tm-rp"><small>Phone Number</small><span id="tm-ph"></span></div><div id="tm-rs"><small>Status</small><span id="tm-st"></span></div><div id="tm-rd" hidden><small id="tm-rdl">Relieving date</small><span id="tm-rl"></span></div></div>
 <div class="tm-soc" id="tm-soc"></div>
@@ -17879,7 +17879,56 @@ g.addEventListener('click',function(e){var b=e.target.closest('.tm-p');if(b){e.s
 M.addEventListener('contextmenu',function(e){if(e.target.closest('.tmo-ph'))e.preventDefault()});
 var fi=document.getElementById('tm-file');if(fi)fi.addEventListener('change',function(){var f=fi.files[0];if(!f)return;if(f.size>4*1024*1024){alert('The picture is larger than 4 MB.');fi.value='';return}if(!/^image\/(jpeg|png|webp)$/.test(f.type)){alert('Only JPG, PNG or WebP pictures are accepted.');fi.value='';return}document.getElementById('tm-fu').submit()});
 var sel={{sel|tojson}};if(sel){var c=g.querySelectorAll('.tm-p');for(var i=0;i<c.length;i++){if(c[i].getAttribute('data-id')===sel){set(c[i]);if({{opn|tojson}})openM(c[i]);break}}}
-q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();g.querySelectorAll('.tm-p').forEach(function(b){b.style.display=(!v||b.getAttribute('data-s').indexOf(v)>=0)?'':'none'})});})();</script>"""
+q.addEventListener('input',function(){var v=q.value.trim().toLowerCase();g.querySelectorAll('.tm-p').forEach(function(b){b.style.display=(!v||b.getAttribute('data-s').indexOf(v)>=0)?'':'none'})});})();</script>
+<style>
+/* Meet The Team: "neural aurora" theme (looks only) */
+html body .app main:has(#nx-tm){background:radial-gradient(at 0 0,#3b0a45,transparent 45%),radial-gradient(at 100% 100%,#053b30,transparent 50%),#0d0718!important}
+html body .app main #nx-head#nx-head{background:linear-gradient(120deg,#2a0a3d,#6d1b5e 55%,#0f5c46)!important;border:1px solid #f0abfc55;box-shadow:0 0 30px -8px #d946ef88}
+html body .app main #nx-head :is(h1,p){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .app main #nx-tm.tm{position:relative;isolation:isolate;background:#10081d;border:1px solid #f0abfc44;box-shadow:0 0 45px -12px #d946ef99}
+#nx-tm::before{content:"";position:absolute;inset:-30%;z-index:-3;background:radial-gradient(circle at 25% 30%,#c026d377,transparent 32%),radial-gradient(circle at 75% 25%,#05966966,transparent 30%),radial-gradient(circle at 60% 80%,#f59e0b44,transparent 30%);filter:blur(30px);animation:nxAur 14s ease-in-out infinite alternate}
+#nx-tm::after{content:"";position:absolute;left:-40%;right:-40%;bottom:0;height:260px;z-index:-2;background:linear-gradient(#f0abfc55 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#6ee7b755 1px,transparent 1px) 0 0/46px 100%;transform-origin:bottom;transform:perspective(320px) rotateX(58deg);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:nxGrid 2.4s linear infinite}
+#nx-cv{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@keyframes nxAur{to{transform:translate(6%,4%) rotate(8deg) scale(1.1)}}
+@keyframes nxGrid{to{background-position:0 34px,0 0}}
+@keyframes nxSpin{to{transform:rotate(360deg)}}
+#nx-tm .tm-l{background:linear-gradient(165deg,#86198fcc,#3b0764cc 55%,#064e3bcc);border-right:1px solid #f0abfc33}
+#nx-tm .tm-big{border-color:#fff;box-shadow:0 0 0 5px #d946ef88,0 0 38px 8px #34d39966}
+#nx-tm .tm-l :is(h2,#tm-n){color:#fff!important;-webkit-text-fill-color:#fff!important}
+#nx-tm .tm-l :is(div,p,small,span:not(.tm-sc),.tm-hint){color:#fff!important}
+#nx-tm .tm-t b{color:#fff;text-shadow:0 0 14px #e879f9}
+#nx-tm .tm-t i{background:linear-gradient(90deg,#e879f9,#fbbf24,#34d399)}
+#nx-tm .tm-s{background:#ffffff14;border-color:#f0abfc66;color:#fff!important}
+#nx-tm .tm-s::placeholder{color:#e9d5ff}
+#nx-tm .tm-g{perspective:900px}
+#nx-tm .tm-g .tm-p{padding:14px 6px 12px;border-radius:18px;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff26;transition:transform .25s,box-shadow .25s}
+#nx-tm .tm-g .tm-p:is(:hover,:focus-visible,.on){transform:translateY(-6px) rotateX(8deg) scale(1.03);border-color:#f0abfc;box-shadow:0 18px 30px -14px #000,0 0 26px -4px #d946ef}
+#nx-tm .tm-p .rg{position:relative;isolation:isolate;background:none}
+#nx-tm .tm-p .rg::before{content:"";position:absolute;inset:-2px;border-radius:50%;z-index:-1;background:conic-gradient(#e879f9,#fbbf24,#34d399,#e879f9);box-shadow:0 0 18px #d946ef88;animation:nxSpin 5s linear infinite}
+#nx-tm .tm-p .rg img{filter:none}
+#nx-tm .tm-g .tm-p b{color:#fff!important}
+#nx-tm .tm-g .tm-p small,#nx-tm .tm-g .tm-ci,#nx-tm .tm-e{color:#e9d5ff!important}
+html body #tmo#tmo .tmo-h{background:linear-gradient(135deg,#86198f,#3b0764 55%,#064e3b)}
+html body #tmo#tmo .tmo-h :is(h3,div,span:not(.tm-sc)){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .app #nx-tm#nx-tm .tm-g .tm-p{background:linear-gradient(160deg,#4a1259e6,#14332ce6)!important;border:1px solid #f0abfc55!important}
+html body .app #nx-tm#nx-tm .rg>span{color:#3b0764!important;-webkit-text-fill-color:#3b0764!important;background:#f5e9ff}
+html body .app #nx-tm#nx-tm h2::before{display:none}
+html body .app #nx-tm#nx-tm .tm-l .tm-big,html body .app #nx-tm#nx-tm .tm-l .tm-bi{color:#fff!important}
+html body .app.app main:has(#nx-tm) :is(.hbar,.topbar,.mtop) :is(span,b),html body .app.app main:has(#nx-tm) a[href*="personal"]{color:#f5d0fe!important;-webkit-text-fill-color:#f5d0fe!important}
+@media(prefers-reduced-motion:reduce){ #nx-tm::before,#nx-tm::after,#nx-tm .rg::before{animation:none!important}}
+</style>
+<script>(function(){var box=document.getElementById('nx-tm');if(!box)return;
+var c=document.createElement('canvas');c.id='nx-cv';c.setAttribute('aria-hidden','true');box.appendChild(c);
+var x=c.getContext('2d'),P=[],W=0,H=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches,col=['#f0abfc','#6ee7b7','#fcd34d'];
+function size(){W=c.width=box.clientWidth;H=c.height=box.clientHeight;var n=Math.min(90,Math.round(W*H/11000));P=[];
+for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,a:(Math.random()-.5)*.45,b:(Math.random()-.5)*.45,r:1+Math.random()*1.8})}
+function draw(){x.clearRect(0,0,W,H);for(var i=0;i<P.length;i++){var p=P[i];p.x+=p.a;p.y+=p.b;if(p.x<0||p.x>W)p.a*=-1;if(p.y<0||p.y>H)p.b*=-1;
+for(var j=i+1;j<P.length;j++){var q=P[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<120){x.strokeStyle='rgba(232,121,249,'+(.35*(1-d/120))+')';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}}
+x.fillStyle=col[i%3];x.shadowColor=col[i%3];x.shadowBlur=8;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();x.shadowBlur=0}}
+function loop(){if(!document.hidden)draw();requestAnimationFrame(loop)}
+size();if(window.ResizeObserver)new ResizeObserver(function(){if(box.clientWidth!==W||box.clientHeight!==H){size();draw()}}).observe(box);
+if(still)draw();else loop()})();</script>
+"""
 
 def _bf(e, k, n):
     return str(e.get(k, "") or "").strip()[:n]

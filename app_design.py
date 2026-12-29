@@ -13430,50 +13430,72 @@ def employee_login_link():
     u = app_url()
     return (u + "/employee/login") if u else ""
 
-def _html3d(nm, preheader, lead_html, middle_html, link, cta_text):
-    """Update100: the ONE 3D-style e-mail design (table layout + inline CSS = works in Gmail/Outlook). Missed-entry AND approval mails use it."""
+_MAIL_TONES = {  # tone: (dark, bright, tint, label, headline)
+    "info": ("#4338ca", "#7c3aed", "#f3f0ff", "Team summary", "Missed entries overview"),
+    "alert": ("#be123c", "#f43f5e", "#fff1f3", "Action needed", "Productivity Entry missing"),
+    "ok": ("#047857", "#10b981", "#ecfdf5", "Approved", "Your request is approved"),
+    "bad": ("#b91c1c", "#ef4444", "#fef2f2", "Rejected", "Your request was not approved"),
+    "wait": ("#b45309", "#f59e0b", "#fffbeb", "Pending", "We have received your request"),
+    "note": ("#4338ca", "#7c3aed", "#f3f0ff", "Notification", ""),
+}
+_MF = "font-family:'Sora','Trebuchet MS','Segoe UI',Arial,sans-serif;"
+_MB = "font-family:'Manrope','Segoe UI',Arial,sans-serif;"
+
+def _mail_logo():
+    """Company logo from this site's public /logo.png (works with Brevo and SMTP); a text wordmark if the site address is unknown."""
+    try: u = app_url()
+    except Exception: u = ""
+    if not u: return '<span style="' + _MF + 'font-size:28px;font-weight:800;color:#363435">m<span style="color:#e24e2f">o</span>bius</span>'
+    return f'<img src="{u}/logo.png" width="132" alt="Mobius Technologies and Services" style="display:block;width:132px;height:auto;border:0">'
+
+def _mail_shell(tone, title, preheader, inner, logo=None):
+    """The one e-mail frame (tables + inline CSS). title and preheader are HTML-ready."""
+    dark, bright, tint, label, _h_ = _MAIL_TONES[tone]; F = _MF
+    depth = f"text-shadow:1px 1px 0 {bright},2px 2px 0 {bright},3px 3px 0 {dark},4px 4px 0 {dark},0 12px 18px rgba(0,0,0,.45);"
+    return (
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<style>@import url(https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Manrope:wght@500;700&display=swap);</style></head>'
+        '<body style="margin:0;padding:0;background:#e6f4f4">'
+        f'<div style="display:none;max-height:0;overflow:hidden;opacity:0">{preheader}</div>'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#e6f4f4"><tr><td align="center" style="padding:28px 12px">'
+        '<table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background:#ffffff;border-radius:26px;border-bottom:8px solid #0e7490;box-shadow:0 24px 46px rgba(6,44,58,.25)">'
+        '<tr><td style="padding:20px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+        f'<td>{_mail_logo() if logo is None else logo}</td>'
+        f'<td align="right" style="{F}"><span style="font-size:19px;font-weight:800;color:#06303b">Mobius<span style="color:#e24e2f">365</span></span><br><span style="{_MB}font-size:12px;color:#5b7780">Productivity Tracker</span></td></tr></table></td></tr>'
+        '<tr><td align="center" bgcolor="#06303b" style="background:radial-gradient(circle at 12% 0%,#0e7490,transparent 55%),radial-gradient(circle at 92% 100%,#155e75,transparent 55%),#06303b;padding:34px 24px 38px 24px">'
+        f'<span style="display:inline-block;padding:6px 16px;border-radius:99px;border:1px solid #67e8f9;{F}font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#a5f3fc">&#10022; {label}</span>'
+        f'<h1 style="margin:18px 0 0 0;{F}font-size:30px;line-height:1.28;font-weight:800;color:#ffffff;{depth}">{title}</h1></td></tr>'
+        f'<tr><td bgcolor="{bright}" height="6" style="height:6px;line-height:6px;font-size:0;background:linear-gradient(90deg,#22d3ee,{bright},#e24e2f)">&nbsp;</td></tr>'
+        '<tr><td height="14" style="height:14px;font-size:0;line-height:14px">&nbsp;</td></tr>'
+        + inner +
+        f'<tr><td style="padding:24px 30px 24px 30px;{_MB}"><div style="border-top:2px dashed #cfe8ea;padding-top:16px;font-size:15px;line-height:1.55;color:#173b45">Thanks,<br><b style="{F}">Productivity Tracker (LN_Map)</b></div></td></tr></table>'
+        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2026_Mobius365 | LN_Map_AI</p>'
+        '</td></tr></table></body></html>')
+
+def _html3d(nm, preheader, lead_html, middle_html, link, cta_text, tone="info"):
+    """Automatic e-mails: greeting, summary, details, sign-in button."""
     import html as _h
-    F = "font-family:'Segoe UI',Arial,Helvetica,sans-serif;"
+    F = _MF; dark = _MAIL_TONES[tone][0]; button = ""
     if link:
         lk = _h.escape(link)
-        button = ('<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:6px auto 4px auto"><tr>'
-                  '<td align="center" bgcolor="#d4af37" style="background:linear-gradient(180deg,#e8c95a,#c9a227);border-radius:14px;border-bottom:6px solid #8a6d1a;box-shadow:0 12px 22px rgba(201,162,39,.50)">'
-                  f'<a href="{lk}" target="_blank" style="display:inline-block;padding:16px 40px;{F}font-size:17px;font-weight:bold;color:#1a1a1a;text-decoration:none;border-radius:14px">Login to Productivity Tracker &rarr;</a>'
-                  '</td></tr></table>'
-                  f'<p style="{F}margin:12px 0 0 0;font-size:12px;color:#64748b;text-align:center;word-break:break-all">Or copy this link: <a href="{lk}" style="color:#8a6d1a">{lk}</a></p>')
-    else:
-        button = f'<p style="{F}text-align:center;color:#b91c1c;font-size:14px">Please open the Productivity Tracker and log in.</p>'
-    if not cta_text and not link:
-        cta_row = ""
-    else:
-        cta_row = f'<tr><td style="padding:8px 34px 8px 34px;{F}color:#1e293b"><p style="margin:0 0 18px 0;font-size:16px;line-height:1.55">{_h.escape(cta_text)}</p>{button}</td></tr>'
-    return (
-        '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-        '<body style="margin:0;padding:0;background:#efe9d8">'
-        f'<div style="display:none;max-height:0;overflow:hidden;opacity:0">{_h.escape(preheader)}</div>'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#efe9d8" style="background:linear-gradient(160deg,#efe9d8,#faf7f0)"><tr><td align="center" style="padding:32px 12px">'
-        '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:20px;border-bottom:7px solid #e6c76a;box-shadow:0 26px 50px rgba(15,23,42,.28)">'
-        '<tr><td bgcolor="#2b2b2b" style="background:linear-gradient(135deg,#111111,#2b2b2b 60%,#424242);border-radius:20px 20px 0 0;padding:26px 30px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
-        f'<td style="padding-right:16px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="58" height="58" bgcolor="#d4af37" style="width:58px;height:58px;background:linear-gradient(145deg,#f3dc8c,#d4af37);border-radius:16px;border-bottom:5px solid #8a6d1a;box-shadow:0 8px 14px rgba(0,0,0,.35);{F}font-size:22px;font-weight:bold;color:#1a1a1a">PT</td></tr></table></td>'
-        f'<td style="{F}color:#ffffff"><div style="font-size:22px;font-weight:bold;letter-spacing:.3px">Productivity Tracker</div><div style="font-size:13px;color:#e6c76a;letter-spacing:2px;margin-top:3px">LN_MAP</div></td></tr></table></td></tr>'
-        f'<tr><td style="padding:32px 34px 10px 34px;{F}color:#1e293b">'
-        f'<p style="margin:0 0 14px 0;font-size:18px;font-weight:bold">Hello {nm},</p>'
-        f'<p style="margin:0 0 18px 0;font-size:16px;line-height:1.55">{lead_html}</p></td></tr>'
-        f'<tr><td align="center" style="padding:6px 24px 0 24px">{middle_html}</td></tr>'
-        + cta_row +
-        f'<tr><td style="padding:22px 34px 8px 34px;{F}color:#475569;font-size:13px;line-height:1.5"><p style="margin:0;border-top:1px solid #e2e8f0;padding-top:16px">This is an automated email. Please do not reply to this email.</p></td></tr>'
-        f'<tr><td style="padding:6px 34px 30px 34px;{F}color:#1e293b;font-size:15px;line-height:1.5"><p style="margin:0">Thanks,<br><b>Productivity Tracker (LN_Map)</b></p></td></tr>'
-        '</table></td></tr></table></body></html>')
+        button = ('<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#e24e2f" style="background:linear-gradient(180deg,#f4683f,#e24e2f);border-radius:99px;border-bottom:5px solid #9f2f17;box-shadow:0 12px 20px rgba(226,78,47,.35)">'
+                  f'<a href="{lk}" target="_blank" style="display:inline-block;padding:14px 30px;{F}font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">Open Productivity Tracker &rarr;</a></td></tr></table>'
+                  f'<p style="{F}margin:12px 0 0 0;font-size:12px;color:#64748b;word-break:break-all">Or copy this link: <a href="{lk}" style="color:#0e7490">{lk}</a></p>')
+    elif cta_text:
+        button = f'<p style="{F}margin:0;font-size:14px;color:{dark}">Please open the Productivity Tracker and log in.</p>'
+    cta = (f'<tr><td style="padding:18px 30px 0 30px;{F}"><p style="margin:0 0 14px 0;font-size:15px;line-height:1.55;color:#24474f">{_h.escape(cta_text)}</p>{button}</td></tr>' if button else "")
+    inner = (f'<tr><td style="padding:14px 30px 16px 30px;{F}font-size:15px;line-height:1.65;color:#24474f">'
+             f'<p style="margin:0 0 8px 0;color:#06303b"><b>Hello {nm},</b></p><p style="margin:0">{lead_html}</p></td></tr>'
+             f'<tr><td style="padding:0 30px">{middle_html}</td></tr>' + cta)
+    return _mail_shell(tone, _MAIL_TONES[tone][4], _h.escape(preheader), inner)
 
-def _orange_row(cells, F="font-family:'Segoe UI',Arial,Helvetica,sans-serif;"):
-    """Update116: the e-mail data shown as ONE line (single table row) on an orange highlight. cells = [(label, value_html)]."""
-    tds = "".join(
-        f'<td align="center" valign="middle" style="padding:13px 8px;{F}{"border-left:1px solid #fb923c;" if i else ""}">'
-        f'<div style="font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#7c2d12">{k}</div>'
-        f'<div style="font-size:14px;font-weight:bold;color:#431407;margin-top:3px">{v}</div></td>' for i, (k, v) in enumerate(cells))
-    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fdba74" '
-            'style="max-width:532px;background:linear-gradient(180deg,#fed7aa,#fdba74);border-radius:14px;border-bottom:5px solid #ea580c;'
-            f'box-shadow:0 10px 18px rgba(234,88,12,.35)"><tr>{tds}</tr></table>')
+def _orange_row(cells, F=_MF):
+    """Key facts as a two-column panel (label / value), easy to read on a phone. cells = [(label, value_html)]."""
+    trs = "".join(
+        f'<tr><td width="42%" style="padding:11px 16px;{F}font-size:13px;color:#64748b;{"border-top:1px solid #cfe8ea;" if i else ""}">{k}</td>'
+        f'<td style="padding:11px 16px;{F}font-size:15px;font-weight:700;color:#06303b;{"border-top:1px solid #cfe8ea;" if i else ""}">{v}</td></tr>' for i, (k, v) in enumerate(cells))
+    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f2fbfc" '
+            f'style="background:#f2fbfc;border:1px solid #cfe8ea;border-radius:12px;border-collapse:separate;border-spacing:0">{trs}</table>')
 
 def _missed_html(nm, ds, pretty, link):
     """Update190: ALL missed dates (one per row) + the TOTAL count. nm is already HTML-escaped."""
@@ -13481,21 +13503,21 @@ def _missed_html(nm, ds, pretty, link):
     F = "font-family:'Segoe UI',Arial,Helvetica,sans-serif;"
     n = len(ds)
     summary = _orange_row([("Employee", nm), ("Total Missed Entries", str(n))], F)
-    th = f'padding:8px 10px;{F}font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#7c2d12;background:#fed7aa;border-bottom:2px solid #ea580c;'
+    th = f'padding:8px 10px;{F}font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#0e5a6b;background:#e0f7fa;border-bottom:2px solid #0891b2;'
     body = "".join(
-        f'<tr><td align="center" style="padding:8px 10px;{F}font-size:14px;color:#7c2d12;border-bottom:1px solid #fdba74">{i}</td>'
-        f'<td style="padding:8px 10px;{F}font-size:14px;font-weight:bold;color:#431407;border-bottom:1px solid #fdba74">{_h.escape(d.strftime("%d %b %Y"))}</td>'
-        f'<td style="padding:8px 10px;{F}font-size:14px;color:#431407;border-bottom:1px solid #fdba74">{_h.escape(d.strftime("%A"))}</td></tr>'
+        f'<tr><td align="center" style="padding:8px 10px;{F}font-size:14px;color:#0e5a6b;border-bottom:1px solid #cfe8ea">{i}</td>'
+        f'<td style="padding:8px 10px;{F}font-size:14px;font-weight:bold;color:#06303b;border-bottom:1px solid #cfe8ea">{_h.escape(d.strftime("%d %b %Y"))}</td>'
+        f'<td style="padding:8px 10px;{F}font-size:14px;color:#06303b;border-bottom:1px solid #cfe8ea">{_h.escape(d.strftime("%A"))}</td></tr>'
         for i, d in enumerate(ds, 1))
-    table = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff7ed" '
-             'style="max-width:532px;margin-top:14px;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;border-collapse:separate;border-spacing:0">'
+    table = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" '
+             'style="margin-top:14px;background:#ffffff;border:1px solid #cfe8ea;border-radius:12px;border-collapse:separate;border-spacing:0">'
              f'<tr><td align="center" style="{th}">No.</td><td style="{th}">Missed Date</td><td style="{th}">Day</td></tr>{body}</table>')
     label = f"{n} Productivity Entr{'y' if n == 1 else 'ies'}"
     return _html3d(nm, f"You have {label} missing: {', '.join(pretty)}.",
                    f'Your Productivity Entry is missing for <b style="color:#b91c1c">{n}</b> date{"" if n == 1 else "s"}. '
                    f'Total missed entries: <b style="color:#b91c1c">{n}</b>. The missed date{"" if n == 1 else "s"} {"is" if n == 1 else "are"} listed below.',
                    f'{summary}{table}', link,
-                   "Please log in to the Productivity Tracker and complete the required entr" + ("y" if n == 1 else "ies") + ":")
+                   "Please log in to the Productivity Tracker and complete the required entr" + ("y" if n == 1 else "ies") + ":", tone="alert")
 
 def request_message(emp, kind, status, date_txt, duration_txt, reason="", applied_at=""):
     """Update255: ONE 3D e-mail for a Leave / Permission request, sent to the applicant only (no CC).
@@ -13516,7 +13538,7 @@ def request_message(emp, kind, status, date_txt, duration_txt, reason="", applie
     reason = " ".join(str(reason or "").split())
     extra = ""
     if reason or applied_at:
-        extra = (f'<div style="max-width:532px;margin-top:10px;{F}font-size:13px;color:#431407;text-align:left">'
+        extra = (f'<div style="margin-top:10px;{F}font-size:13px;color:#06303b;text-align:left">'
                  + (f'<div><b>Reason:</b> {_h.escape(reason)}</div>' if reason else "")
                  + (f'<div><b>Applied on:</b> {_h.escape(str(applied_at))}</div>' if applied_at else "") + '</div>')
     msg = EmailMessage()
@@ -13529,7 +13551,7 @@ def request_message(emp, kind, status, date_txt, duration_txt, reason="", applie
                     "This is an automated email. Please do not reply to this email.\n\nThanks,\nProductivity Tracker (LN_Map)")
     msg.add_alternative(_html3d(_h.escape(name), f"Your {kind} request has been {word} ({date_txt}).",
                                 f'Your <b>{_h.escape(kind)}</b> request has been <b style="color:{colr}">{word}</b>'
-                                + (" and is waiting for the Admin's approval." if status == "Pending" else "."), card + extra, "", ""), subtype="html")
+                                + (" and is waiting for the Admin's approval." if status == "Pending" else "."), card + extra, "", "", tone={"Pending": "wait", "Approved": "ok", "Rejected": "bad"}[status]), subtype="html")
     return msg
 
 def approval_message(emp, kind, date_txt, duration_txt):
@@ -14618,12 +14640,12 @@ def manager_summary_message(rcp, summary, today):
     msg.set_content(f"Hello {rcp[1]},\n\nThese {n_emp} employee{'' if n_emp == 1 else 's'} have missed Productivity Entries (total missed entries: {total}).\n\n"
                     f"Date | Employee ID · Name | Missed Entries\n{plain}\n\nWeekly offs, holidays, approved leave and dates before the joining date are excluded.\n\n"
                     "This is an automated email. Please do not reply to this email.\n\nThanks,\nProductivity Tracker (LN_Map)")
-    th = f"padding:8px 10px;{F}font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#7c2d12;background:#fed7aa;border-bottom:2px solid #ea580c;"
-    td = f"padding:8px 10px;{F}font-size:13px;color:#431407;border-bottom:1px solid #fdba74;"
+    th = f"padding:8px 10px;{F}font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#0e5a6b;background:#e0f7fa;border-bottom:2px solid #0891b2;"
+    td = f"padding:8px 10px;{F}font-size:13px;color:#06303b;border-bottom:1px solid #cfe8ea;"
     body = "".join(f'<tr><td style="{td}">{_h.escape(", ".join(ds))}</td><td style="{td}font-weight:bold">{_h.escape(eid)} &middot; {_h.escape(name)}</td>'
                    f'<td align="right" style="{td}font-weight:bold">{len(ds)}</td></tr>' for eid, name, ds in summary)
-    table = ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff7ed" '
-             'style="max-width:532px;margin-top:14px;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;border-collapse:separate;border-spacing:0">'
+    table = ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" '
+             'style="margin-top:14px;background:#ffffff;border:1px solid #cfe8ea;border-radius:12px;border-collapse:separate;border-spacing:0">'
              f'<tr><td style="{th}">Date</td><td style="{th}">Employee ID &middot; Name</td><td align="right" style="{th}">Missed Entries</td></tr>{body}</table>')
     msg.add_alternative(_html3d(_h.escape(rcp[1]), f"{n_emp} employee(s) have {total} missed Productivity Entries.",
                                 f'<b style="color:#b91c1c">{n_emp}</b> employee{"" if n_emp == 1 else "s"} ha{"s" if n_emp == 1 else "ve"} missed Productivity Entries - '
@@ -14851,60 +14873,8 @@ MN_LOG = "Mail Notes Log"
 _MN_FMT = "%Y-%m-%d %H:%M"
 _mn_inflight, _mn_inflight_lock = {}, threading.Lock()
 
-MAIL_NOTE_HTML = r'''<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{subject}}</title>
-</head>
-<body style="margin:0;padding:0;background:#efe9d8;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{subject}}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#efe9d8" style="background:#efe9d8;">
-<tr><td align="center" style="padding:32px 12px;">
-  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:20px;border-bottom:7px solid #e6c76a;box-shadow:0 26px 50px rgba(15,23,42,.28);">
-
-    <!-- Header -->
-    <tr><td bgcolor="#2b2b2b" style="background:linear-gradient(135deg,#111111,#2b2b2b 60%,#424242);border-radius:20px 20px 0 0;padding:26px 30px;">
-      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-        <td style="padding-right:16px;">
-          <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-            <td align="center" width="58" height="58" bgcolor="#d4af37" style="width:58px;height:58px;background:linear-gradient(145deg,#f3dc8c,#d4af37);border-radius:16px;border-bottom:5px solid #8a6d1a;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#1a1a1a;">PT</td>
-          </tr></table>
-        </td>
-        <td style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#ffffff;">
-          <div style="font-size:22px;font-weight:bold;letter-spacing:.3px;">Productivity Tracker</div>
-          <div style="font-size:13px;color:#e6c76a;letter-spacing:2px;margin-top:3px;">LN_MAP</div>
-        </td>
-      </tr></table>
-    </td></tr>
-
-    <!-- Subject / title -->
-    <tr><td style="padding:30px 34px 6px 34px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#1e293b;">
-      <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#b45309;font-weight:bold;">Mail Note</div>
-      <div style="font-size:26px;font-weight:bold;line-height:1.25;margin-top:6px;">{{subject}}</div>
-      <div style="height:4px;width:56px;background:#d4af37;border-radius:4px;margin-top:14px;"></div>
-    </td></tr>
-
-    <!-- Message -->
-    <tr><td style="padding:18px 34px 8px 34px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#1e293b;font-size:16px;line-height:1.65;">
-      {{message}}
-    </td></tr>
-
-    <!-- Footer -->
-    <tr><td style="padding:14px 34px 8px 34px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#475569;font-size:13px;line-height:1.5;">
-      <p style="margin:0;border-top:1px solid #e2e8f0;padding-top:16px;">This is an automated email. Please do not reply to this email.</p>
-    </td></tr>
-    <tr><td style="padding:6px 34px 30px 34px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#1e293b;font-size:15px;line-height:1.5;">
-      <p style="margin:0;">Thanks,<br><b>Productivity Tracker (LN_Map)</b></p>
-    </td></tr>
-
-  </table>
-</td></tr>
-</table>
-</body>
-</html>
-'''
+MAIL_NOTE_HTML = _mail_shell("note", "{{subject}}", "{{subject}}", logo="{{logo}}", inner=
+    '<tr><td style="padding:16px 30px 0 30px;' + _MF + 'font-size:15px;line-height:1.7;color:#334155">{{message}}</td></tr>')
 
 def _t12s(t): return t.strftime("%I:%M %p")
 
@@ -15005,7 +14975,7 @@ def _mn_body_html(text):
 
 def mail_note_html(subject, message):
     import html as _h
-    vals = {"subject": _h.escape(str(subject)), "message": _mn_body_html(message)}
+    vals = {"subject": _h.escape(str(subject)), "message": _mn_body_html(message), "logo": _mail_logo()}
     return re.sub(r"\{\{(\w+)\}\}", lambda m: vals.get(m.group(1), m.group(0)), MAIL_NOTE_HTML)
 
 _MN_CC_MAX = 20

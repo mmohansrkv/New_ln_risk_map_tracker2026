@@ -3033,8 +3033,8 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
 <script>document.addEventListener('click',function(e){var cc=e.target.closest&&e.target.closest('details.cal');document.querySelectorAll('details.cal[open]').forEach(function(x){if(x!==cc)x.open=false});if(e.target.closest&&e.target.closest('.ng'))return;document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.cal[open]').forEach(function(x){x.open=false});if(e.key==='Escape')document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});</script>
-<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></main></div>
-{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></div>{% endif %}
+<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></main></div>
+{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></div>{% endif %}
 {% if att_json %}<script>window.ATT={{att_json|safe}};window.HOL={{hol_json|safe}};window.PRM={{prm_json|safe}};window.SRVTODAY="{{srv_today}}";{% if hol_only %}window.HOLONLY=true;{% endif %}</script>{% endif %}
 {% if session.role and not bare %}<script>
 (function(){var g=document.getElementById('cal_g');if(!g)return;var d=document.getElementById('cal');
@@ -5788,7 +5788,7 @@ def _lt_template(tid):
                  '<div class="sp3 tor" style="--s:110px;--k:#6ee7b7;right:8%;bottom:12%;--d:-3s"></div><div class="sp3" style="--s:54px;--k:#fcd34d;left:15%;bottom:14%;--d:-1s"></div>'
                  + _lt_cube(44, "left:30%", "top:7%", -2, 15, True) + c)
     tpl = ('<style>' + _LT_BASE + _LT_CSS[tid] + '</style><div class="ltw t-' + tid + '{{ \' adm\' if role==\'admin\' else \'\' }}">' + inner
-           + '<div class="ft">@2026_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
+           + '<div class="ft">@2027_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
            + '{% if not preview %}' + _LOGIN_WT + _LOGIN_MAIN + '{% endif %}')
     _LT_TPL[tid] = tpl
     return tpl
@@ -6614,8 +6614,8 @@ _TB_PHOTO = ("Your Team Photo", "Use your own team photo (https link) with the s
 @keyframes tbKen{from{transform:scale(1.04) translate3d(-1.5%,0,0)}to{transform:scale(1.16) translate3d(1.5%,-1.5%,0)}}
 .tbg-photo .tb-tn{position:absolute;inset:0;background:linear-gradient(160deg,#1d4ed855,#7c3aed44 55%,#0b103099)}
 .tbg-photo .tb-gl{position:absolute;width:20vmin;height:23vmin;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#ffffff44,#ffffff10);animation:tbBob 6s ease-in-out infinite alternate;transform:translateZ(120px)}""")
-_TB_IDS = list(_TB_SCENES)   # drawn backgrounds only; no photo background on the login page
-_TB_NAMES = {k: (v[0], v[1]) for k, v in _TB_SCENES.items()}
+_TB_IDS = list(_TB_SCENES) + ["photo"]
+_TB_NAMES = {k: (v[0], v[1]) for k, v in _TB_SCENES.items()}; _TB_NAMES["photo"] = (_TB_PHOTO[0], _TB_PHOTO[1])
 _TB_URL_RE = re.compile(r"https://[A-Za-z0-9._~:/?#\[\]@!$&*+,;=%-]{4,480}")
 
 def _tb_url_ok(u): return bool(u) and bool(_TB_URL_RE.fullmatch(u))
@@ -6667,6 +6667,129 @@ def _tb_base_tpl():
     if "classic" not in _LTS_TPL: _LTS_TPL["classic"] = _lts_prep(LOGIN)
     return _LTS_TPL["classic"]
 
+# ---- Six extra login designs for Admin > Login Layout (same form, ids and sign-in rules) ----
+_NL = [  # id, name, note, font, CSS (S = the page)
+ ("nexus3d", "AI Nexus 3D", "Holographic 3D core, live neural network, tilting neon card (new default)", "Space Grotesk",
+  "S{padding:24px 5vw;gap:4vw;align-items:center;justify-content:center;background:radial-gradient(at 15% 20%,#7c3aed99,transparent 50%),radial-gradient(at 85% 80%,#0891b299,transparent 50%),radial-gradient(at 80% 10%,#db277766,transparent 45%),#1e1b5e}"
+  "S canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}"
+  "S .floor{position:fixed;left:-50%;right:-50%;bottom:-8%;height:42%;transform:perspective(420px) rotateX(64deg);background:linear-gradient(#67e8f966 1px,transparent 1px),linear-gradient(90deg,#67e8f966 1px,transparent 1px);background-size:56px 56px;animation:nxf 2.4s linear infinite;pointer-events:none}@keyframes nxf{to{background-position:0 56px}}"
+  "S .art{position:relative;z-index:1;width:min(440px,44vw);text-align:center}"
+  "S .holo{position:relative;height:300px;perspective:900px}"
+  "S .core{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#67e8f9 22%,#7c3aed 62%,#db2777);box-shadow:0 0 70px #a855f7;animation:nxp 3s ease-in-out infinite}@keyframes nxp{50%{transform:scale(1.12);box-shadow:0 0 110px #22d3ee}}"
+  "S .ring{position:absolute;left:50%;top:50%;width:270px;height:270px;margin:-135px;border-radius:50%;border:2px solid #67e8f9aa;box-shadow:0 0 18px #22d3ee88;animation:nxr 9s linear infinite}S .ring::after{content:'';position:absolute;top:-7px;left:50%;width:13px;height:13px;border-radius:50%;background:#f0abfc;box-shadow:0 0 14px #f0abfc}"
+  "@keyframes nxr{from{transform:rotateX(70deg) rotateY(var(--y)) rotateZ(0)}to{transform:rotateX(70deg) rotateY(var(--y)) rotateZ(360deg)}}"
+  "S .cd{margin:0;z-index:2;background:linear-gradient(160deg,#ffffff2e,#ffffff12);border:1px solid #a5f3fc88;backdrop-filter:blur(18px);box-shadow:0 40px 80px -30px #000a,0 0 45px -8px #8b5cf6}"
+  "S .f input:focus{outline:none;border-color:#67e8f9;box-shadow:0 0 0 3px #22d3ee55,0 0 24px #22d3ee88}S .go{background:linear-gradient(90deg,#7c3aed,#db2777,#0891b2,#7c3aed)!important;background-size:300% 100%!important;animation:nxg 5s linear infinite}@keyframes nxg{to{background-position:300% 0}}"),
+ ("glassdusk", "Glass Dusk", "Frosted card on a violet night gradient", "Poppins",
+  "S{background:radial-gradient(at 20% 80%,#c06c9e,transparent 55%),radial-gradient(at 85% 90%,#0e7490,transparent 50%),linear-gradient(160deg,#1e1b4b,#6d5a9e)}S .cd{background:#ffffff1f;border:1px solid #ffffff55;backdrop-filter:blur(18px)}"),
+ ("coralsplit", "Coral Split", "Form on the left, colour story on the right", "Sora",
+  "S{padding:0;background:#fff7f5;color:#4a1d2f}S .art{order:2;flex:1;background:linear-gradient(135deg,#fb7185,#f97316,#fbbf24)}S .cd{width:min(440px,100%);--lt:#4a1d2f;--ib:#fda4af;--ibg:#fff}"),
+ ("emeraldside", "Emerald Side", "Full-height side panel with a scenic background", "Manrope",
+  "S{padding:0;background:radial-gradient(circle at 75% 30%,#a7f3d0,transparent 30%),linear-gradient(135deg,#0f766e,#34d399)}S .cd{margin:0;min-height:100%;border-radius:0 34px 34px 0;background:#064e3bf2;width:min(420px,100%);display:flex;flex-direction:column;justify-content:center}S .art{flex:1}"),
+ ("lavender", "Lavender Light", "Clean white card on soft pastels", "Nunito",
+  "S{background:linear-gradient(125deg,#ede9fe,#dbeafe,#fce7f3);color:#312e81}S .cd{background:#fff;--lt:#312e81;--ib:#c4b5fd;--ibg:#f5f3ff;box-shadow:0 30px 60px -30px #7c3aed}S .cd{text-align:center}"),
+ ("sunsetwide", "Sunset Wide", "Wide two-column card: welcome beside the form", "Outfit",
+  "S{background:linear-gradient(160deg,#312e81,#be185d,#fb923c);flex-wrap:wrap;align-content:center;justify-content:center}S .art{width:min(360px,100%);padding:36px;border-radius:24px 0 0 24px;background:#ffffff26}S .cd{margin:0;border-radius:0 24px 24px 0;background:#fff;color:#4c1d3f;--lt:#4c1d3f;--ib:#f9a8d4;--ibg:#fdf2f8}@media(max-width:780px){S .art{display:none}S .cd{border-radius:24px}}"),
+ ("popblocks", "Pop Blocks", "Bold outlines and flat bright colours", "Space Grotesk",
+  "S{background:#facc15 radial-gradient(#0000 60%,#f59e0b55 61%);background-size:26px 26px;color:#1e3a8a}S .cd{background:#fff;border:3px solid #1e3a8a;border-radius:6px;box-shadow:12px 12px 0 #1e3a8a;--lt:#1e3a8a;--ib:#1e3a8a;--ibg:#eff6ff}S .f input,S .go{border-radius:4px!important}S .go{background:#2563eb!important}"),
+]
+_NL_COMMON = ("S,S input,S button{font-family:'F',system-ui,sans-serif}S h2{margin:18px 0 2px;font-size:24px;color:var(--lt)}S .sub{margin:0 0 16px;opacity:.85}"
+ "S .f{position:relative;margin-bottom:14px}S .f input{width:100%;height:48px;padding:0 62px 0 14px;border-radius:12px;border:1.5px solid var(--ib);background:var(--ibg);color:inherit;font-size:16px}"
+ "S .f input::placeholder{color:inherit;opacity:.65}S .sh{position:absolute;right:8px;top:9px!important;bottom:9px!important;height:30px;margin:0!important;transform:none!important;border:0;background:none;color:inherit;font-weight:700;cursor:pointer}"
+ "S .go{width:100%;height:48px;border:0;border-radius:12px;background:linear-gradient(90deg,#6366f1,#0891b2);color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:transform .2s,filter .2s}"
+ "S .go:hover{transform:translateY(-3px);filter:brightness(1.12)}S .fg{display:block;margin-top:14px;text-align:center;font-size:13px}S .ft{display:none}S .art{animation:ltrise .9s both}S .art h1{font-size:34px;color:#fff;margin:0;line-height:1.2}"
+ "@media(max-width:700px){S .art{display:none}S .cd{margin:auto;border-radius:22px;min-height:0}S{padding:16px}}@media(prefers-reduced-motion:reduce){S *{animation:none!important;transition:none!important}}")
+# ---- Ten AI 3D login designs: one scene, layout, button and entrance each ----
+def _n(count, fmt):
+    return "".join(fmt % ((i,) * fmt.count("%d")) for i in range(count))
+
+def _head(scene, title):
+    return '<div class="art"><div class="d3 %s" aria-hidden="true">%s</div><h1>%s</h1></div>' % (scene[0], scene[1], title)
+
+_NL_ART = {
+ "glassdusk": '<div aria-hidden="true">' + _lt_cube(90, "left:9%", "top:14%", 0, 17) + _lt_cube(56, "right:12%", "top:18%", -2, 12) + _lt_cube(120, "right:9%", "bottom:12%", -4, 22, True) + _lt_cube(44, "left:18%", "bottom:14%", -1, 10) + '</div>',
+ "coralsplit": _head(("gyro", "<i></i><i></i><i></i><b></b>"), "Ideas in motion."),
+ "emeraldside": _head(("dna", _n(14, '<i style="--i:%d"></i>')), "Grow with intelligence."),
+ "lavender": '<div aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>',
+ "sunsetwide": _head(("ring", _n(8, '<i style="--i:%d">AI</i>')), "Welcome to tomorrow."),
+ "popblocks": _head(("stack", "<i></i><i></i><i></i>"), "Stack up wins!"),
+ "cyber": '<div class="grid3" aria-hidden="true"></div><div class="scan" aria-hidden="true"></div>',
+ "holo": '<div class="d3 globe" aria-hidden="true">' + _n(9, '<i style="--i:%d"></i>') + '</div>',
+ "cosmos": '<div aria-hidden="true">' + "".join('<i class="star" style="left:%d%%;top:%d%%;animation-delay:-%.1fs"></i>' % ((i*37) % 100, (i*53) % 100, (i % 17) / 4) for i in range(60)) + '</div>' + _head(("planet", "<b></b><i></i>"), "Explore your day."),
+}
+
+_NL = [  # id, name, note, font, CSS (S = the page)
+ _NL[0],
+ ("glassdusk", "Glass Cubes", "Centred frosted card among turning 3D cubes, pill button", "Poppins",
+  "S{background:linear-gradient(160deg,#1e1b4b,#6d28d9,#0e7490);background-size:200% 200%;animation:n-flow 12s ease infinite}S .cd{background:#ffffff1f;border:1px solid #fff6;backdrop-filter:blur(16px)}S .go,S .f input{border-radius:99px}S .go{background:linear-gradient(90deg,#22d3ee,#a78bfa)}"),
+ ("coralsplit", "Coral Gyroscope", "Form left, 3D gyroscope right, underline fields", "Sora",
+  "S{padding:0;background:#fff7f5;color:#4a1d2f}S .art{order:2;flex:1;align-self:stretch;background:linear-gradient(135deg,#e11d48,#f97316,#f59e0b)}S .cd{width:min(440px,100%);border-radius:0;animation:n-left .8s both;--lt:#4a1d2f;--ib:#fb7185;--ibg:transparent}S .f input{border-width:0 0 2px;border-radius:0}S .go{background:#e11d48;border-radius:0 24px 0 24px}"),
+ ("emeraldside", "Emerald Helix", "Full-height side panel and a rotating 3D helix", "Manrope",
+  "S{padding:0;background:radial-gradient(circle at 70% 30%,#0d9488,#022c22 70%)}S .cd{margin:0;min-height:100%;width:min(420px,100%);border-radius:0 40px 40px 0;background:#064e3be6;display:flex;flex-direction:column;justify-content:center;animation:n-left .9s both;--ib:#34d39988}S .art{flex:1}S .go{background:#34d399;color:#022c22;border-radius:14px 4px}"),
+ ("lavender", "Lavender Orbs", "Soft white card floating between 3D orbs", "Nunito",
+  "S{background:linear-gradient(125deg,#ede9fe,#dbeafe,#fce7f3);color:#312e81}S .cd{background:#ffffffe0;text-align:center;box-shadow:0 30px 60px -28px #7c3aed;animation:n-flip .9s both;--lt:#312e81;--ib:#c4b5fd;--ibg:#f5f3ff}S .f input{text-align:center;padding:0 56px}S .go{background:#ede9fe;color:#4c1d95;box-shadow:0 7px 0 #a78bfa;border-radius:18px}S .go:active{box-shadow:0 2px 0 #a78bfa;transform:translateY(5px)}"
+  "S .orb{position:fixed;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#a78bfa 45%,#6d28d9);box-shadow:0 30px 40px -20px #6d28d9;animation:n-float 6s ease-in-out infinite alternate}S .o1{width:170px;height:170px;left:10%;top:12%}S .o2{width:100px;height:100px;right:14%;top:18%;animation-delay:-2s}S .o3{width:220px;height:220px;right:6%;bottom:6%;animation-delay:-4s}"),
+ ("sunsetwide", "Sunset Carousel", "Wide two-column card with a 3D tile carousel", "Outfit",
+  "S{background:linear-gradient(160deg,#312e81,#be185d,#fb923c);flex-wrap:wrap;align-content:center;justify-content:center}S .art{width:min(400px,100%);height:500px;padding:30px;display:flex;flex-direction:column;justify-content:center;border-radius:28px 0 0 28px;background:#ffffff24}S .cd{margin:0;min-height:500px;border-radius:0 28px 28px 0;background:#fff;color:#4c1d3f;--lt:#4c1d3f;--ib:#f9a8d4;--ibg:#fdf2f8}S .go{background:linear-gradient(90deg,#be185d,#ea580c);border-radius:8px;text-transform:uppercase;letter-spacing:2px}"
+  "@media(max-width:860px){S .art{display:none}S .cd{border-radius:24px;min-height:0}}"),
+ ("popblocks", "Pop Blocks 3D", "Form first, stacked 3D blocks, chunky outlines", "Space Grotesk",
+  "S{gap:8vw;align-items:center;justify-content:center;background:#facc15 radial-gradient(#0000 60%,#f59e0b66 61%) 0 0/26px 26px;color:#1e3a8a}S .art{order:2;width:320px}S .art h1{color:#1e3a8a}S .cd{margin:0;background:#fff;border:3px solid #1e3a8a;border-radius:8px;box-shadow:14px 14px 0 #1e3a8a;animation:n-drop .9s cubic-bezier(.3,1.6,.5,1) both;--lt:#1e3a8a;--ib:#1e3a8a;--ibg:#eff6ff}S .f input,S .go{border-radius:4px}S .go{background:#ef4444;border:3px solid #1e3a8a;box-shadow:5px 5px 0 #1e3a8a}S .go:hover{box-shadow:9px 9px 0 #1e3a8a}"),
+ ("cyber", "Cyber Terminal", "Left-aligned neon console over a moving 3D grid", "JetBrains Mono",
+  "S{background:#03140f;color:#a7f3d0;padding:24px 8vw}S .cd{margin:auto auto auto 0;border-radius:0;background:#052e23ee;border:1px solid #34d399;box-shadow:0 0 40px -6px #10b981;animation:n-glitch .8s steps(8) both;--lt:#d1fae5;--ib:#34d39999;--ibg:#02120d}S .cd h2::before{content:'> '}S .f input{border-radius:0}S .go{border-radius:0;background:#34d399;color:#022c22;clip-path:polygon(14px 0,100% 0,100% 65%,calc(100% - 14px) 100%,0 100%,0 35%)}"
+  "S .grid3{position:fixed;left:-50%;right:-50%;bottom:-10%;height:60%;transform:perspective(380px) rotateX(62deg);background:linear-gradient(#34d39988 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#34d39988 1px,transparent 1px) 0 0/48px 48px;animation:n-grid 2s linear infinite}S .scan{position:fixed;left:0;right:0;height:90px;background:linear-gradient(transparent,#34d39933,transparent);animation:n-scan 4s linear infinite;pointer-events:none}"),
+ ("holo", "Hologram Globe", "Card inside a spinning 3D wireframe globe, outline button", "Orbitron",
+  "S{background:radial-gradient(circle,#1d4ed8,#0c1a52 55%,#1e1b4b)}S .cd{background:#0b1a4ec4;border:1px solid #67e8f9;border-radius:40px 8px;backdrop-filter:blur(8px);animation:n-zoom .9s both;--ib:#67e8f999}S h2{font-size:19px!important}S .go{background:transparent;border:2px solid #67e8f9;border-radius:99px;box-shadow:inset 0 0 18px #22d3ee88,0 0 18px #22d3ee88}S .go:hover{background:#22d3ee;color:#082f49}"
+  "S .globe{position:fixed;left:50%;top:50%;width:min(720px,110vw);aspect-ratio:1;margin:0;translate:-50% -50%;transform-style:preserve-3d;animation:n-spin 24s linear infinite}S .globe i{position:absolute;inset:0;border-radius:50%;border:1px solid #67e8f977;transform:rotateY(calc(var(--i)*20deg))}"),
+ ("cosmos", "Cosmos Bar", "Planet on top, horizontal sign-in bar below", "Exo 2",
+  "S{flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(at 50% 0,#86198f,#2e1065 55%,#172554)}S .art{width:100%}S .d3.planet{height:220px}S .cd{margin:20px 0 0;width:min(940px,100%);display:grid;grid-template-columns:auto 1fr;gap:4px 24px;align-items:center;background:#ffffff18;border:1px solid #f0abfc88;backdrop-filter:blur(12px);animation:n-drop 1s both;--ib:#f0abfc88}S .cd form{display:grid;grid-template-columns:1fr 1fr 130px;gap:10px;grid-column:2;grid-row:1/span 3}S .f{margin:0}S .go{background:radial-gradient(circle at 30% 20%,#f0abfc,#c026d3 60%,#7e22ce);border-radius:99px}S h2,S .sub{margin:4px 0}S .fg{grid-column:2}"
+  "S .star{position:fixed;width:3px;height:3px;border-radius:50%;background:#fff;animation:n-star 4s linear infinite}"
+  "@media(max-width:860px){S .cd{display:block;max-width:400px}S .cd form{display:block}S .f{margin-bottom:12px}S .art{display:block}S .d3.planet{height:150px}S .art h1{font-size:24px}}"),
+]
+
+_NL_3D = (
+ "S .d3{position:relative;height:280px;width:100%;perspective:900px;margin-bottom:12px}S .art{text-align:center;z-index:1}S .cd{z-index:2}"
+ "S .gyro i{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px;border:12px solid #fff;border-radius:50%;opacity:.85;animation:n-gy 7s linear infinite}S .gyro i:nth-child(2){scale:.74;animation-duration:5s;animation-direction:reverse}S .gyro i:nth-child(3){scale:.48;animation-duration:3.5s}S .gyro b,S .planet b{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#fbbf24 60%,#be123c)}"
+ "S .dna{height:360px}S .dna i{position:absolute;left:50%;top:calc(var(--i)*25px);width:180px;height:4px;margin-left:-90px;background:#6ee7b7aa;animation:n-dna 4s linear infinite;animation-delay:calc(var(--i)*-.28s)}S .dna i::before,S .dna i::after{content:'';position:absolute;top:-7px;left:-9px;width:18px;height:18px;border-radius:50%;background:#a7f3d0;box-shadow:0 0 16px #34d399}S .dna i::after{left:auto;right:-9px;background:#22d3ee}"
+ "S .d3.ring{transform-style:preserve-3d}S .ring i{position:absolute;left:50%;top:50%;width:76px;height:100px;margin:-50px -38px;display:grid;place-items:center;font-style:normal;font-weight:700;border:1px solid #fff;border-radius:14px;background:#ffffff33;animation:n-car 14s linear infinite;animation-delay:calc(var(--i)*-1.75s)}"
+ "S .stack i{position:absolute;left:50%;top:calc(50% + 50px);width:130px;height:130px;margin:-65px;border:3px solid #1e3a8a;background:#3b82f6;transform:rotateX(60deg) rotateZ(45deg);box-shadow:12px 12px 0 #1e3a8a;animation:n-float 2.4s ease-in-out infinite alternate}S .stack i:nth-child(2){margin-top:-125px;background:#ef4444;animation-delay:-.5s}S .stack i:nth-child(3){margin-top:-185px;background:#fff;animation-delay:-1s}"
+ "S .planet b{width:120px;height:120px;margin:-60px;background:radial-gradient(circle at 30% 30%,#fff,#f0abfc 30%,#7e22ce 75%);box-shadow:0 0 60px #d946ef}S .planet i{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px;border-radius:50%;border:8px double #f0abfc;animation:n-orbit 8s linear infinite}"
+ "@keyframes n-gy{to{transform:rotateX(360deg) rotateY(360deg)}}@keyframes n-dna{to{transform:rotateY(360deg)}}@keyframes n-car{from{transform:rotateY(0) translateZ(150px)}to{transform:rotateY(360deg) translateZ(150px)}}@keyframes n-orbit{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}"
+ "@keyframes n-spin{from{transform:rotateX(-15deg) rotateY(0)}to{transform:rotateX(-15deg) rotateY(360deg)}}@keyframes n-float{to{translate:0 -22px}}@keyframes n-flow{50%{background-position:100% 100%}}@keyframes n-grid{to{background-position:0 48px,0 48px}}@keyframes n-scan{from{top:-100px}to{top:100%}}@keyframes n-star{from{opacity:0;transform:scale(.3)}50%{opacity:1}to{opacity:0;transform:scale(1.8) translateY(30px)}}"
+ "@keyframes n-left{from{opacity:0;transform:translateX(-70px)}}@keyframes n-flip{from{opacity:0;transform:perspective(900px) rotateX(-35deg)}}@keyframes n-drop{from{opacity:0;transform:translateY(-60px)}}@keyframes n-zoom{from{opacity:0;transform:scale(.6)}}@keyframes n-glitch{from{opacity:0;transform:translateX(-30px) skewX(20deg)}}"
+)
+
+_NX_JS = r"""<script>(function(){var c=document.getElementById('nx-net');if(!c)return;var x=c.getContext('2d'),W,H,P=[],m={x:-999,y:-999},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();addEventListener('resize',size);addEventListener('pointermove',function(e){m.x=e.clientX;m.y=e.clientY});
+for(var i=0,n=innerWidth<700?35:75;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()-.5,b:Math.random()-.5});
+function line(p,q,max){var d=Math.hypot(p.x-q.x,p.y-q.y);if(d<max){x.strokeStyle='rgba(165,243,252,'+(1-d/max)*.55+')';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}}
+function draw(){x.clearRect(0,0,W,H);x.fillStyle='#a5f3fc';P.forEach(function(p,i){p.x=(p.x+p.a*.6+W)%W;p.y=(p.y+p.b*.6+H)%H;x.fillRect(p.x-1.5,p.y-1.5,3,3);for(var j=i+1;j<P.length;j++)line(p,P[j],120);line(p,m,190)});if(!still)requestAnimationFrame(draw)}draw()})();</script>"""
+_NL_IDS = {d[0]: d for d in _NL}
+LT_THEMES[:0] = [dict(id=_d[0], name=_d[1], note=_d[2]) for _d in _NL]
+_LT_IDS[:] = [t["id"] for t in LT_THEMES]
+_lt_template_before_nl = _lt_template
+_lt_choice_before_nl = lt_choice
+
+def lt_choice(role):
+    """A login page whose design was never chosen shows AI Nexus 3D; any design the Admin applied (or Classic) is kept."""
+    tid = _lt_choice_before_nl(role)
+    return "nexus3d" if tid == "mobius" and _LT_CACHE["v"].get(role, "") == "" and "nexus3d" not in _lt_removed() else tid
+
+def _lt_template(tid):
+    if tid not in _NL_IDS: return _lt_template_before_nl(tid)
+    _, _, _, font, css = _NL_IDS[tid]
+    sel = ".ltw.t-" + tid
+    art = _NL_ART.get(tid, "")
+    if tid == "nexus3d":
+        art = ('<canvas id="nx-net" aria-hidden="true"></canvas><div class="floor"></div><div class="art"><div class="holo" aria-hidden="true">'
+               + "".join('<div class="ring" style="--y:%sdeg;animation-duration:%ss"></div>' % r for r in ((0, 9), (55, 13), (-55, 17)))
+               + '<div class="core"></div></div><h1>Intelligent work,<br>beautifully tracked.</h1></div>' + _NX_JS)
+    if tid == "emeraldside": card = _LT_CARD + art
+    else: card = art + _LT_CARD
+    style = ("@import url('https://fonts.googleapis.com/css2?family=%s:wght@400;600;700&display=swap');" % font.replace(" ", "+")
+             + _LT_BASE + (_NL_COMMON.replace("'F'", "'%s'" % font) + ("" if tid == "nexus3d" else _NL_3D) + css).replace("S{", sel + "{").replace("S ", sel + " ").replace("S,", sel + ","))
+    return ('<style>' + style + '</style><div class="ltw t-' + tid + '">' + card + '</div>' + _LT_TILT
+            + '{% if not preview %}' + _LOGIN_WT + _LOGIN_MAIN + '{% endif %}')
+
 @app.route("/admin/loginbg/preview")
 @need("admin")
 def admin_loginbg_preview():
@@ -6699,6 +6822,9 @@ TB_PAGE = r"""<style>
 </style>
 <div class="head"><div><h1>Employee Login Background</h1><p class="mut">Add an animated <b>3D team group</b> behind the <b>Employee login</b> window. Pick a background, watch it live, then apply. The login form, sign-in checks and messages are not touched - the picture is a decorative layer behind the existing window. <a href="/admin/studio">Theme Studio</a> &middot; <a href="/admin/layoutlogin">Login Layout</a></p></div></div>
 {% if unsupported %}<div class="tb-warn">The Employee login currently uses <b>{{cur_login}}</b>, a full-screen theme with its own scene, so a team background cannot show behind it. Choose <b>Classic</b> or one of the new themes (Glacier, Emerald, Lavender, Coral) in <a href="/admin/studio">Theme Studio</a> to use a team background. The preview below shows it on the Classic login.</div>{% endif %}
+<form method="post" action="/admin/loginbg/photos" class="card"><h2 style="margin:0">Employee photos in the background</h2>
+<p class="mut">{% if photos_on %}<b>Shown</b>: employee photos appear one at a time behind the login window.{% else %}<b>Removed</b>: no employee photos appear on the login page.{% endif %}</p>
+<button class="{{'back' if photos_on else 'primary'}}" type="submit" name="photos" value="{{'off' if photos_on else 'on'}}">{{'Remove employee photos' if photos_on else 'Show employee photos'}}</button></form>
 <form method="post" action="/admin/loginbg/apply" id="tbf" class="card">
 <p class="mut" style="margin:0 0 6px">Applied now: <b>{{cur_name}}</b></p>
 <h2 style="margin:6px 0 0">1. Pick a team background</h2>
@@ -8202,7 +8328,7 @@ box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44
  <div class="wl-card"><h1>Welcome, {{session.name}}</h1>
  <p>{{ 'Syncing live data from the server' if session.role=='admin' else 'Securely connecting to the server' }}&hellip;</p>
  <div class="wl-bar"><i></i></div><div class="wl-st">{{ 'RECEIVING DATA' if session.role=='admin' else 'SENDING DATA' }}</div><div class="wl-st" style="margin-top:6px;font-weight:500"><span id="wl_msg">&nbsp;</span></div></div>
-<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>
+<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div>
 </div>
 <script>
 (function(){
@@ -10125,124 +10251,32 @@ html body .app.app.emp3d main .ehx .hub .hub-nav small{font-size:13px}
 html body .app.app.emp3d main .card{padding:24px 26px!important}
 html body .app.app.emp3d main :is(p,li,td){font-size:15px!important}
 @media(min-width:561px){html body .app.app.emp3d main .cx .dc-grid .dc-day{min-height:110px!important;font-size:14px}html body .app.app.emp3d main .cx .dc-grid .dc-day .dc-tag{font-size:12.5px}}
-@media(max-width:820px){html body .app.app.emp3d main .ehx{grid-template-columns:minmax(0,1fr)}}</style></body>""", 1)
+@media(max-width:820px){html body .app.app.emp3d main .ehx{grid-template-columns:minmax(0,1fr)}}
+/* one font, one type scale, one colour set on every Employee page */
+M,html body .app.app.emp3d main *:not(svg):not(path){font-family:Manrope,system-ui,sans-serif!important;letter-spacing:normal}
+html body .app.app.emp3d main{color:#312e81}
+html body .app.app.emp3d main h1{font-size:26px!important;font-weight:700}
+html body .app.app.emp3d main h2{font-size:19px!important;font-weight:700;color:#5b21b6!important}
+html body .app.app.emp3d main h3{font-size:16px!important;font-weight:700;color:#5b21b6!important}
+html body .app.app.emp3d main :is(p,li,td,a,input,select,textarea,button,.btnl){font-size:15px!important}
+html body .app.app.emp3d main :is(label,th,small,.mut){font-size:13px!important}
+html body .app.app.emp3d main :is(p,li,td,label){color:#312e81}
+html body .app.app.emp3d main .mut{color:#5b5f97}
+html body .app.app.emp3d main a:not([class]){color:#6d28d9!important;-webkit-text-fill-color:#6d28d9;font-weight:700}
+html body .app.app.emp3d main :is(.head,.welcome,.hub):not(.cx .head) :is(h1,h2,h3,p,li,a,small,strong,div,span.seg){color:#fff!important;-webkit-text-fill-color:#fff!important;background-clip:border-box!important;-webkit-background-clip:border-box!important}
+html body .app.app.emp3d main .head h1{background:none!important}
+html body .app.app.emp3d main :is(button:not(.danger),.btnl,a.home-btn),html body .app.app.emp3d main .dayd a{background:linear-gradient(100deg,#6d28d9,#2563eb)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:700}
+html body .app.app.emp3d main .danger{color:#fff!important;font-weight:700}
+html body .app.app.emp3d main .dayd :is(a,button){display:inline-block;min-width:130px;min-height:42px;box-sizing:border-box;padding:9px 20px!important;margin:14px 8px 0 0;border:0;border-radius:99px;text-align:center;line-height:24px;vertical-align:middle}
+html body .app.app.emp3d main .dayd [hidden]{display:none}
+html body .app.app.emp3d main ::selection{background:#ddd6fe;color:#312e81}
+html body .app.app.emp3d main :is(.hbar,.dc-bar) a{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .app.app.emp3d main .hbar>span{color:#312e81!important}
+html body .app.app.emp3d main .cx.cx.cx.cx.cx.cx .head.head h1{background:linear-gradient(90deg,#6d28d9,#2563eb,#db2777)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html body .app.app.emp3d main .dayd.dayd.dayd.dayd :is(a,button){font-size:15px!important}
+</style></body>""", 1)
         except Exception as ex: print("avatar failed:", repr(ex))
     return out
-
-# ---- One font and one colour theme for all Employee text (loaded last; typography and colour only) ----
-EMP_TEXT_THEME = r"""<style id="emp-text-theme">
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--tx:#1e1b4b;--tx-head:#4c1d95;--tx-soft:#4b5078;--tx-link:#4338ca;--tx-font:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
-/* one font everywhere */
-html body .app.app.app.emp3d,html body .app.app.app.emp3d :is(h1,h2,h3,h4,p,li,td,th,a,b,strong,span,small,div,label,summary,button,input,select,textarea),
-html body dialog#dayd,html body dialog#dayd *{font-family:var(--tx-font)!important}
-/* one type scale */
-html body .app.app.app.emp3d main h1{font-size:24px!important;font-weight:800!important;letter-spacing:-.01em!important}
-html body .app.app.app.emp3d main h2{font-size:18px!important;font-weight:700!important;letter-spacing:0!important}
-html body .app.app.app.emp3d main h3{font-size:15px!important;font-weight:700!important;letter-spacing:0!important}
-html body .app.app.app.emp3d main :is(p,li,td){font-size:14px!important}
-html body .app.app.app.emp3d main :is(th,label,.kpi span){font-size:12.5px!important;font-weight:700!important;letter-spacing:.02em!important;text-transform:none!important}
-html body .app.app.app.emp3d main :is(input,select,textarea){font-size:14px!important;color:var(--tx)!important}
-html body .app.app.app.emp3d main :is(button,.btnl){font-size:13.5px!important;font-weight:700!important;letter-spacing:0!important}
-/* colours on light surfaces */
-html body .app.app.app.emp3d main :is(h1,h2,h3){color:var(--tx-head)!important;-webkit-text-fill-color:var(--tx-head)!important;background-image:none}
-html body .app.app.app.emp3d main :is(p,li,td,.kpi b){color:var(--tx)!important}
-html body .app.app.app.emp3d main :is(label,.mut,.kpi span){color:var(--tx-soft)!important}
-html body .app.app.app.emp3d main :is(.card,table) a:not([class]){color:var(--tx-link)!important}
-/* white text on the dark banners, menu and table headings */
-html body .app.app.app.emp3d main .head:not(.hero):not(.cx .head) :is(h1,h2,p,a,b,span,.mut),
-html body .app.app.app.emp3d main>.mbody .welcome :is(h1,.wt,.wt *,.wsub,.seg,p),
-html body .app.app.app.emp3d main .welcome :is(h1,.wt,.wt *,.wsub,.seg,p),
-html body .app.app.app.emp3d main .hub :is(h1,h2,p,a,b,strong,small,h1+div),
-html body .app.app.app.emp3d main table th{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .app.app.app.emp3d main table th{background:#3730a3!important}
-/* calendar day pop-up and its "Open day page" button */
-html body dialog#dayd{color:var(--tx)!important;font-size:14px!important}
-html body dialog#dayd h2#dayd-t{font-size:18px!important;font-weight:700!important;color:var(--tx-head)!important}
-html body dialog#dayd :is(p,div,strong,small){color:var(--tx)!important}
-html body dialog#dayd a#dayd-go,html body dialog#dayd button#dayd-x{font-size:13.5px!important;font-weight:700!important;line-height:1.5!important;padding:8px 18px!important;background:linear-gradient(100deg,#6d28d9,#4338ca)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-</style>"""
-
-_page_before_text_theme = page
-def page(body, title="Productivity Tracker", **ctx):
-    """Final text layer for the Employee Panel."""
-    out = _page_before_text_theme(body, title=title, **ctx)
-    if not isinstance(out, str) or session.get("role") != "employee" or ctx.get("bare"): return out
-    head, sep, tail = out.rpartition("</body>")
-    return head + EMP_TEXT_THEME + sep + tail if sep else out
-
-# ---- Employee and Admin pages shown at 90% size on desktop screens ----
-PAGE_90 = r"""<style id="page-90">
-@media screen and (min-width:801px){
-html{zoom:.9}
-/* full-height areas are enlarged so they still reach the bottom of the window at 90% */
-html body .app.app.app{min-height:calc(100vh / .9)!important}
-html body .app.app.app aside{height:calc(100vh / .9)!important}
-html body .app.app.app.emp3d main{height:calc(100vh / .9)!important}
-html.fit188 body .app.app.app.emp3d{height:calc(100vh / .9)!important}
-html.fit188 body .app.app.app:not(.emp3d) main{height:calc(100vh / .9)!important}
-}
-</style>"""
-
-_page_before_90 = page
-def page(body, title="Productivity Tracker", **ctx):
-    """90% display size for the Employee and Admin Panels."""
-    out = _page_before_90(body, title=title, **ctx)
-    if not isinstance(out, str) or session.get("role") not in ("employee", "admin") or ctx.get("bare"): return out
-    head, sep, tail = out.rpartition("</body>")
-    return head + PAGE_90 + sep + tail if sep else out
-
-# ---- Speed: read a page's Google Sheets together (not one after another) and load web fonts early ----
-# The sheets each page uses are remembered; next time they are read at the same time. Cache times are unchanged.
-_PAGE_SHEETS = {}
-_EMP_EXTRA_SHEETS = ("Lead Productivity Access", "Attendance", "Audit Access", "Note Attachment Index",
-                     "Admin Notes", "Admin Note Reads", "Agent Consent", "Employee Photo Index")
-
-_rows_untracked = rows
-def rows(name):
-    data = _rows_untracked(name)
-    if has_request_context():
-        from flask import g as _g
-        used = getattr(_g, "_sheets_used", None)
-        if used is not None: used.add(name)
-    return data
-
-@app.before_request
-def _load_page_sheets_together():
-    from flask import g as _g
-    _g._sheets_used = None
-    if request.method != "GET" or session.get("role") not in ("employee", "admin"): return
-    _g._sheets_used = set()
-    try:
-        names = set(_PAGE_SHEETS.get(request.endpoint, ()))
-        if not names: return   # not a page seen before (also covers small background requests)
-        if session.get("role") == "employee": names |= set(_EMP_EXTRA_SHEETS)
-        now, sf = time.time(), session.get("fresh") or {}
-        fresh = [n for n in names if session.get("fresh_all", 0) > now or sf.get(n, 0) > now]
-        prefetch(*[n for n in names if n not in fresh])
-        _live_parallel(fresh)   # just after a save: still read live, but all at once
-    except Exception as ex: print("page prefetch skipped:", repr(ex))
-
-_FONT_IMPORT = re.compile(r"(<style\b[^>]*>)((?:\s*@import url\('https://fonts\.googleapis\.com/[^']+'\);)+)")
-
-@app.after_request
-def _speed_up_page(resp):
-    try:
-        from flask import g as _g
-        used = getattr(_g, "_sheets_used", None)
-        if (used is None or resp.status_code != 200 or resp.mimetype != "text/html"
-                or resp.direct_passthrough): return resp
-        if used and request.endpoint: _PAGE_SHEETS[request.endpoint] = set(_PAGE_SHEETS.get(request.endpoint, ())) | used
-        html, fonts = resp.get_data(as_text=True), {}
-        def take(m):
-            for u in re.findall(r"url\('([^']+)'\)", m.group(2)): fonts[u] = 1
-            return m.group(1)
-        out = _FONT_IMPORT.sub(take, html)
-        if fonts and "</head>" in out:
-            links = "".join('<link rel="stylesheet" href="%s">' % u.replace("&", "&amp;") for u in fonts)
-            resp.set_data(out.replace("</head>", '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' + links + "</head>", 1))
-    except Exception as ex: print("page speed-up skipped:", repr(ex))
-    return resp
 
 @app.route("/employee")
 @need("employee")
@@ -17964,7 +17998,7 @@ def employee_team_photo(eid): return _ph_send(eid)
 
 
 import hmac as _hmac, hashlib as _hl309, html as _html309
-LOGIN_TEAM_WALL = False   # employee photos are never shown on the login page
+LOGIN_TEAM_WALL = os.getenv("LOGIN_TEAM_WALL", "1") == "1"
 _tw_cache = {"t": 0.0, "people": [], "tok": {}}
 def _tw_token(eid):
     return _hmac.new(str(app.secret_key).encode(), ("tw:" + str(eid).lower()).encode(), _hl309.sha256).hexdigest()[:20]
@@ -18137,6 +18171,47 @@ def _tw_inject(resp):
     return resp
 
 threading.Thread(target=_ph_sync_boot, daemon=True).start()
+
+# ---- Admin-only Remove / Restore for the ten login designs ----
+def _lt_removed():
+    try: return {x for x in str(_setting("ui_login_removed") or "").split(",") if x in _NL_IDS}
+    except Exception: return set()
+
+@app.route("/admin/layoutlogin/remove", methods=["POST"])
+@need("admin")
+def admin_layoutlogin_remove():
+    tid, gone = request.form.get("theme", ""), _lt_removed()
+    if tid not in _NL_IDS: abort(404)
+    _LT_CACHE["t"] = 0.0
+    if request.form.get("act") == "restore":
+        gone.discard(tid); msg = "Design restored."
+    elif tid in [lt_choice(r) for r in _LT_KEYS]:
+        flash("That design is in use. Apply another design first, then remove it.", "error"); return redirect("/admin/layoutlogin")
+    else:
+        gone.add(tid); msg = "Design removed. You can restore it at any time."
+    _set_setting("ui_login_removed", ",".join(sorted(gone))); flash(msg)
+    return redirect("/admin/layoutlogin")
+
+@app.before_request
+def _lt_block_removed():
+    """A removed design cannot be applied from any Admin form until it is restored."""
+    if request.method == "POST" and session.get("role") == "admin" and request.path.startswith("/admin/") and request.path != "/admin/layoutlogin/remove":
+        if set(request.form.values()) & _lt_removed():
+            flash("That login design was removed. Restore it first.", "error"); return redirect("/admin/layoutlogin")
+
+LT_PAGE += r"""<div class="card"><h2>Remove or restore designs</h2><p class="mut">Admin only. A removed design is hidden from the gallery above and cannot be applied.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px">{% for d in mine %}<form method="post" action="/admin/layoutlogin/remove"><input type="hidden" name="theme" value="{{d.id}}"><input type="hidden" name="act" value="{{'restore' if d.id in removed else 'remove'}}">
+<button class="lt-apply" style="background:{{'#047857' if d.id in removed else '#6b7280'}}">{{'Restore' if d.id in removed else 'Remove'}} {{d.name}}</button></form>{% endfor %}</div></div>"""
+
+def _admin_layoutlogin_view():
+    prefetch("Settings"); _LT_CACHE["t"] = 0.0
+    cur, gone = {r: lt_choice(r) for r in _LT_KEYS}, _lt_removed()
+    nm = {t["id"]: t["name"] for t in LT_THEMES}
+    return page(LT_PAGE, title="Login Layout", themes=[t for t in LT_THEMES if t["id"] not in gone], removed=gone,
+                mine=[dict(id=d[0], name=d[1]) for d in _NL], cur=cur, cur_name={r: nm.get(v, "Classic") for r, v in cur.items()})
+
+app.view_functions["admin_layoutlogin"] = need("admin")(_admin_layoutlogin_view)
+
 
 if __name__ == "__main__":
     debug = os.getenv("FLASK_DEBUG", "0") == "1"

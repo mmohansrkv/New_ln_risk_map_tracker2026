@@ -1,5 +1,5 @@
-import os, io, csv, uuid, hmac, time, random, threading, queue as queue_mod, datetime as dt
-from functools import wraps
+import hashlib, os, io, csv, uuid, hmac, time, random, threading, queue as queue_mod, datetime as dt
+from functools import wraps, lru_cache
 import urllib.parse, re
 import gspread
 import requests
@@ -216,6 +216,57 @@ def _compress(resp):
     resp.headers["Vary"] = "Accept-Encoding"
     resp.headers["Content-Length"] = resp.content_length
     return resp
+# ---- Unchanging inline CSS / JS is served as files the browser downloads once ----
+_ASSET_RE = re.compile(r"<(style|script)((?:\s+id=\"[\w-]+\")?)>(.*?)</\1>", re.S)
+_REL_URL_RE = re.compile(r"url\(\s*[\"']?(?!data:|https?:|/|[\"'])")
+_PAL_ARG_RE = re.compile(r"(?:#?[0-9a-zA-Z]+|[a-z]+\([\d.,% ]+\))")
+_assets = {}      # file name -> source text
+_asset_maps = {}  # palette -> {text as it appears in a page: url}
+def _asset_map(pal):
+    m = _asset_maps.get(pal)
+    if m is None:
+        if not _assets:
+            found = {}
+            for v in list(globals().values()):
+                if not isinstance(v, str) or len(v) < 1500: continue
+                for tag, _a, txt in _ASSET_RE.findall(v):
+                    if len(txt) < 1500 or "{{" in txt or "{%" in txt or "{#" in txt: continue
+                    if tag == "style" and _REL_URL_RE.search(txt): continue
+                    found[hashlib.sha1(txt.encode()).hexdigest()[:16] + (".css" if tag == "style" else ".js")] = txt
+            _assets.update(found)
+        m = {}
+        for name, txt in _assets.items():
+            m[(name[-3:], txt)] = "/_a/" + name
+            if pal and name.endswith("css"):
+                new = _PAL_RE.sub(_pal_fn(pal), txt)
+                if new != txt: m[("css", new)] = "/_a/" + name + "?" + urllib.parse.urlencode([("p", c) for c in pal])
+        if len(_asset_maps) > 32: _asset_maps.clear()
+        _asset_maps[pal] = m
+    return m
+@app.route("/_a/<name>")
+def asset(name):
+    _asset_map(None)
+    txt = _assets.get(name)
+    if txt is None: abort(404)
+    pal = tuple(request.args.getlist("p"))
+    if len(pal) == 8 and all(_PAL_ARG_RE.fullmatch(c) for c in pal): txt = _PAL_RE.sub(_pal_fn(pal), txt)
+    r = Response(txt, mimetype="text/css" if name.endswith(".css") else "text/javascript")
+    r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return r
+@app.after_request
+def _externalize(resp):
+    try:
+        if os.getenv("ASSET_CACHE", "1") != "1" or resp.direct_passthrough or resp.status_code != 200 or resp.mimetype != "text/html": return resp
+        m = _asset_map(_pal_now())
+        def f(x):
+            tag, attr = x.group(1), x.group(2)
+            url = m.get(("css" if tag == "style" else ".js", x.group(3)))
+            if not url: return x.group(0)
+            url = url.replace("&", "&amp;")
+            return '<link rel="stylesheet" href="%s"%s>' % (url, attr) if tag == "style" else '<script src="%s"%s></script>' % (url, attr)
+        resp.set_data(_ASSET_RE.sub(f, resp.get_data(as_text=True)))
+    except Exception as ex: print("asset step skipped:", repr(ex))
+    return resp
 @app.errorhandler(405)
 def _method_not_allowed(e):
     if session.get("role") == "employee":
@@ -308,7 +359,7 @@ EMP_REDESIGN = True
 app.jinja_env.globals["EMP_REDESIGN"] = EMP_REDESIGN
 @app.before_request
 def _idle_auto_logout():
-    if request.endpoint in (None, "static", "logout", "app_version"):
+    if request.endpoint in (None, "static", "asset", "logout", "app_version"):
         return
     if session.get("role"):
         now_ts = time.time()
@@ -349,7 +400,7 @@ def _role_wall():
     return _wrong_area(area)
 @app.after_request
 def _no_store_private(resp):
-    if session.get("role") and request.endpoint not in ("static", "photo"):
+    if session.get("role") and request.endpoint not in ("static", "photo", "asset"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 _RETRYABLE_CODES = {429, 500, 502, 503, 504}
@@ -438,7 +489,28 @@ _rows_cache = {}
 LIVE_TTL = 10.0
 _rows_cache_lock = threading.Lock()
 _tl = threading.local()
+# ---- Speed: page views reuse sheet data; form posts and background jobs keep the short, strict limits ----
+_PAGE_TTL = float(os.getenv("PAGE_CACHE_TTL", "60"))     # page views: data this young is used as it is
+_PAGE_STALE = float(os.getenv("PAGE_STALE_TTL", "300"))  # older, up to this: shown at once and refreshed behind the page
+_written = {}       # sheet name (None = all) -> time of the last save made through this server
+_page_sheets = {}   # page -> the sheets it read last time, so that they can be fetched together
+
+def _is_page_view():
+    return has_request_context() and request.method in ("GET", "HEAD")
+
+def _cache_limits():
+    if _is_page_view(): return _PAGE_TTL, _PAGE_STALE
+    return _ROWS_CACHE_TTL, (_ROWS_CACHE_TTL if has_request_context() else _ROWS_STALE_TTL)
+
+def _needs_live(name):
+    """True when this user saved something and the cached copy was read before that save."""
+    until = max(session.get("fresh_all", 0), (session.get("fresh") or {}).get(name, 0))
+    if until <= time.time(): return False
+    c = _rows_cache.get(name)
+    return not c or time.time() - (time.monotonic() - c[0]) < until - 10
+
 def invalidate_cache(name=None):
+    _written[name] = time.monotonic()
     try:
         if has_request_context():
             from flask import g as _g
@@ -464,6 +536,7 @@ def invalidate_cache(name=None):
 _ROWS_STALE_TTL = float(os.getenv("ROWS_STALE_TTL", "90"))
 _refreshing = set()
 def _fetch_rows(name):
+    started = time.monotonic()
     recs = _with_retry(ws_of(name).get_all_records, numericise_ignore=["all"])
     for i, r in enumerate(recs, start=2):
         r["_row"] = i
@@ -473,7 +546,11 @@ def _fetch_rows(name):
         for r in recs:
             if r.get("Date") not in (None, ""): r["Date"] = norm_date(r["Date"])
     with _rows_cache_lock:
-        _rows_cache[name] = (time.monotonic(), recs)
+        # a read that began before a save must not replace newer data
+        if started >= max(_written.get(name, 0), _written.get(None, 0)):
+            old = _rows_cache.get(name)
+            if old and old[1] == recs: recs = old[1]
+            _rows_cache[name] = (started, recs)
         _refreshing.discard(name)
     return recs
 def _refresh_bg(name):
@@ -487,8 +564,13 @@ def _refresh_bg(name):
             with _rows_cache_lock: _refreshing.discard(name)
     threading.Thread(target=run, daemon=True).start()
 def rows(name):
+    return [dict(r) for r in _raw_rows(name)]
+def _raw_rows(name):
+    """The cached list itself - read only."""
     now = time.monotonic()
-    try: bypass = has_request_context() and (session.get("fresh_all", 0) > time.time() or (session.get("fresh") or {}).get(name, 0) > time.time())
+    if _is_page_view() and request.endpoint: _page_sheets.setdefault(request.endpoint, set()).add(name)
+    try: bypass = has_request_context() and _needs_live(name)
+    except Exception: bypass = False
     except Exception: bypass = False
     if getattr(_tl, "fresh", False): bypass = True
     if name in (getattr(_tl, "live", None) or ()): bypass = True
@@ -498,20 +580,21 @@ def rows(name):
         if memo is None: memo = _g._rows_live = {}
         if name not in memo:
             c = _rows_cache.get(name)
-            if c and not getattr(_tl, "fresh", False) and not (has_request_context() and (session.get("fresh_all", 0) > time.time() or (session.get("fresh") or {}).get(name, 0) > time.time())) and time.monotonic() - c[0] < LIVE_TTL:
+            if c and not getattr(_tl, "fresh", False) and not _needs_live(name) and time.monotonic() - c[0] < LIVE_TTL:
                 memo[name] = c[1]
             else: memo[name] = _fetch_rows(name)
-        return [dict(r) for r in memo[name]]
+        return memo[name]
     with _rows_cache_lock:
         cached = _rows_cache.get(name)
     if cached and not bypass:
         age = now - cached[0]
-        if age < _ROWS_CACHE_TTL:
-            return [dict(r) for r in cached[1]]
-        if age < _ROWS_STALE_TTL:
+        ttl, stale = _cache_limits()
+        if age < ttl:
+            return cached[1]
+        if age < stale:
             _refresh_bg(name)
-            return [dict(r) for r in cached[1]]
-    return [dict(r) for r in _fetch_rows(name)]
+            return cached[1]
+    return _fetch_rows(name)
 class live_sheets:
     def __init__(self, *names): self.n = set(names)
     def __enter__(self):
@@ -581,8 +664,9 @@ def warm_employee_cache():
     for t in ths: t.join(timeout=25)
 def prefetch(*names):
     now = time.monotonic()
+    limit = _cache_limits()[1]
     with _rows_cache_lock:
-        cold = [n for n in names if n not in _rows_cache or now - _rows_cache[n][0] >= _ROWS_STALE_TTL]
+        cold = [n for n in names if n not in _rows_cache or now - _rows_cache[n][0] >= limit]
     if len(cold) < 2:
         return
     ths = [threading.Thread(target=lambda n=n: _safe_fetch(n), daemon=True) for n in cold]
@@ -679,7 +763,12 @@ def delete_rows(idx):
         ws.delete_rows(idx[0], idx[-1])
     else:
         for r in reversed(idx): ws.delete_rows(r)
-def _key(x): return re.sub(r"[\s\u200b\u200c\u200d\ufeff]+", "", str(x if x is not None else "")).upper()
+_KEY_RE = re.compile(r"[\s\u200b\u200c\u200d\ufeff]+")
+@lru_cache(maxsize=65536)
+def _key_of(t): return _KEY_RE.sub("", t).upper()
+def _key(x): return _key_of("" if x is None else str(x))
+@lru_cache(maxsize=1024)
+def _head_key(k): return re.sub(r"[^a-z0-9]", "", str(k).lower())
 def desig_map():
     return {_key(e["Employee ID"]): str(e.get("Designation", "")).strip() for e in rows("Employees")}
 def find_designation(emp_id, name="", band=""):
@@ -753,13 +842,27 @@ def entry_metrics(date, emp_id, procs):
     prod = sum(i["hour"] for i in items)
     avail = max(target_hours() - deduction_map(emp_id).get((_key(emp_id), str(date)), 0.0), 0.0)
     return targets, ("" if is_off(date) else _day_pct(prod, avail, tph, items))
+_SUBS_SHEETS = ("Productivity log", "Employees", "Processes", "Permissions", "Leave", "Settings", "Holidays")
+_subs_cache = None
+_subs_lock = threading.Lock()
 def load_subs(emp_id=None, weekend=False):
+    """All entries are parsed once and reused until any sheet they depend on is re-read. Callers get their own copies."""
+    global _subs_cache
+    src = [_raw_rows(n) for n in _SUBS_SHEETS]
+    with _subs_lock:
+        c = _subs_cache
+        if c is None or any(a is not b for a, b in zip(c[0], src)):
+            c = _subs_cache = (src, _build_subs())
+    want = _key(emp_id) if emp_id is not None else None
+    return [dict(s, procs=[dict(p) for p in s["procs"]], notes=[dict(n) for n in s["notes"]], rows=list(s["rows"]),
+                 tgt_miss=list(s["tgt_miss"]))
+            for s in c[1] if (want is None or _key(s["emp_id"]) == want) and (weekend or not s["weekend"])]
+def _build_subs():
     T = target_hours()
     dm = desig_map()
     tph = process_rates()
-    ded = deduction_map(emp_id)
+    ded = deduction_map()
     subs = {}
-    want = _key(emp_id) if emp_id is not None else None
     emps_ = rows("Employees")
     known = {_key(e.get("Employee ID", "")): str(e.get("Employee ID", "")).strip() for e in emps_}
     nm_ = {_key(e.get("Employee ID", "")): str(e.get("Name", "")).strip() for e in emps_}
@@ -767,15 +870,14 @@ def load_subs(emp_id=None, weekend=False):
     for e in emps_: by_name.setdefault((_key(e.get("Name", "")), _key(e.get("Band", ""))), []).append(str(e.get("Employee ID", "")).strip())
     by_name1 = {}
     for e in emps_: by_name1.setdefault(_key(e.get("Name", "")), []).append(str(e.get("Employee ID", "")).strip())
-    for r0 in rows("Productivity log"):
-        n_ = {re.sub(r"[^a-z0-9]", "", str(k).lower()): v for k, v in r0.items() if k != "_row"}
+    for r0 in _raw_rows("Productivity log"):
+        n_ = {_head_key(k): v for k, v in r0.items() if k != "_row"}
         g_ = lambda *ks: next((n_[k] for k in ks if k in n_), "")
         raw_id = str(g_("employeeid")).strip()
         eid_ = known.get(_key(raw_id))
         if eid_ is None:
             c_ = by_name.get((_key(g_("employeename")), _key(g_("band")))) or by_name1.get(_key(g_("employeename"))) or []
             eid_ = c_[0] if len(c_) == 1 else raw_id
-        if want is not None and _key(eid_) != want: continue
         date_ = norm_date(g_("date"))
         sid_ = str(g_("submissionid")).strip() or ("%s|%s" % (_key(eid_), date_))
         s = subs.setdefault((sid_, _key(eid_)), dict(
@@ -816,7 +918,8 @@ def load_subs(emp_id=None, weekend=False):
                          if tph.get(p["name"], 0) > 0 and p["count"] + 1e-9 < p["hour"] * tph[p["name"]]]
         s["tgt_state"] = ("off" if s["off"] else "none" if s["tgt_total"] <= 0
                           else "miss" if s["tgt_miss"] else "met")
-    return sorted((s for s in subs.values() if weekend or not is_weekend(s["date"])), key=lambda s: s["date"], reverse=True)
+    for s in subs.values(): s["weekend"] = is_weekend(s["date"])
+    return sorted(subs.values(), key=lambda s: s["date"], reverse=True)
 def get_sub(sid):
     s = next((s for s in load_subs(weekend=True) if s["id"] == sid), None)
     if not s: abort(404)
@@ -915,13 +1018,19 @@ def live_rows_of(sid):
     except Exception as ex:
         print("narrow row lookup failed, reading the full sheet:", repr(ex))
         return [r["_row"] for r in _fetch_rows("Productivity log") if str(r["Submission ID"]) == str(sid)]
-def norm_date(v):
-    t = str(v if v is not None else "").strip()
-    if not t: return ""
-    m = re.match(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[ T])", t)
+_YMD_RE = re.compile(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[ T])")
+@lru_cache(maxsize=16384)
+def _ymd(t):
+    m = _YMD_RE.match(t)
     if m:
         try: return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
         except ValueError: pass
+    return None
+def norm_date(v):
+    t = str(v if v is not None else "").strip()
+    if not t: return ""
+    z = _ymd(t)
+    if z: return z
     return _iso_date(re.sub(r"[ T]\d{1,2}:\d{2}.*$", "", t))
 def _sid_rows_live(sid):
     col = _with_retry(ws_of("Productivity log").col_values, 1)
@@ -6663,6 +6772,10 @@ def admin_edit(kind, row):
 def admin_delete(kind, row):
     ws_of(KINDS.get(kind) or abort(404)).delete_rows(row); invalidate_cache(KINDS.get(kind))
     flash("Deleted."); return redirect(f"/admin/{kind}")
+LOG_PER_PAGE = 100
+LOG_PAGER = """{% if pages > 1 %}<p class="no-print" style="display:flex;gap:14px;align-items:center;justify-content:center">
+{% if pg > 1 %}<a class="btnl" href="{{prev}}">&#8592; Newer</a>{% endif %}<span>Page {{pg}} of {{pages}}</span>
+{% if pg < pages %}<a class="btnl" href="{{next}}">Older &#8594;</a>{% endif %}</p>{% endif %}"""
 LOG_MANAGE = """<div class="card no-print"><h2>Manage employee entries</h2>
 <p class="mut">Pick an employee to see their entries (then <b>View / Edit / Delete</b> in the list below), or add a new entry for any date.</p>
 <form method="get" class="grid"><label>Employee<select name="emp" required><option value="">- select employee -</option>
@@ -6775,7 +6888,13 @@ def admin_log():
     subs = [s for s in load_subs() if (not d or s["date"] == d) and (not rep_month or str(s["date"]).startswith(rep_month)) and
             (not e or e in (str(s["emp_id"]).lower(), str(s["emp_name"]).lower())) and not is_view_only(s["emp_id"])]
     emp_list = sorted((x for x in rows("Employees") if not desig_vo_eff(x)), key=lambda x: str(x.get("Name", "")).lower())
-    return page(LOG_MANAGE + LOG_TOP + LIST + LOG_MISSED, title="Productivity log", subs=subs, emp=request.args.get("emp", "").strip(), **log_missed_section(),
+    pages = max(1, -(-len(subs) // LOG_PER_PAGE))
+    pg = min(max(request.args.get("page", 1, type=int), 1), pages)
+    q = {k: v for k, v in request.args.items() if k != "page"}
+    link = lambda n: "/admin/log?" + urllib.parse.urlencode(dict(q, page=n))
+    pager = dict(pg=pg, pages=pages, prev=link(pg - 1), next=link(pg + 1))
+    return page(LOG_MANAGE + LOG_TOP + LIST.replace("for s in subs", "for s in page_subs") + LOG_PAGER + LOG_MISSED, title="Productivity log", subs=subs,
+                page_subs=subs[(pg - 1) * LOG_PER_PAGE:pg * LOG_PER_PAGE], **pager, emp=request.args.get("emp", "").strip(), **log_missed_section(),
                 emp_list=emp_list, sel_emp=request.args.get("emp", "").strip(), today_str=str(today_local()),
                 nxt=request.full_path.rstrip("?"),
                 tg_met=sum(1 for s in subs if s["tgt_state"] == "met"), tg_miss=sum(1 for s in subs if s["tgt_state"] == "miss"),
@@ -8608,7 +8727,9 @@ def _wt_admin_pages_removed():
 @app.route("/admin/work-time")
 @need("admin")
 def admin_work_time():
-    _wt_fresh(); _agent_map(fresh=True)
+    _wt_fresh(); _live_parallel((WT_SHEET, "Lock Events", ACT_SHEET, "Attendance", "Employees", AGENT_SHEET))
+    try: _agent_c.update(t=time.time(), m={_key(r.get("Employee ID", "")): _fl(r.get("Last contact epoch")) for r in _raw_rows(AGENT_SHEET)})
+    except Exception as ex: print("agent list read error:", repr(ex))
     d = _wt_date_arg(); data = _wt_report(d)
     _emps_ = rows("Employees"); _shr_ = wts_ids()
     dc = _wt_day_counts(d)
@@ -8799,10 +8920,10 @@ def _wt_sync_loop():
         except Exception as ex: print("work-time sheet sync error:", repr(ex))
         finally: _tl.fresh = False
         time.sleep(120)
-def _wt_fresh(secs=45):
+def _wt_fresh(secs=10):
     try:
         now_ = time.time(); fs = {k: v for k, v in (session.get("fresh") or {}).items() if v > now_}
-        for n_ in (WT_SHEET, "Lock Events", ACT_SHEET, "Attendance", "Employees"): fs[n_] = now_ + secs
+        for n_ in (WT_SHEET, "Lock Events", ACT_SHEET, "Attendance", "Employees", AGENT_SHEET): fs[n_] = now_ + secs
         session["fresh"] = fs
     except Exception: pass
 threading.Thread(target=_wt_sync_loop, daemon=True).start()
@@ -9785,27 +9906,32 @@ def month_range(m):
         s = today_local().replace(day=1)
     e = (s.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
     return s, min(e, today_local())
+def _by_emp(items, field):
+    out = {}
+    for x in items: out.setdefault(_key(x[field]), []).append(x)
+    return out
 def report(employees, subs, leaves, start, end):
     wd, a, b, out = workdays(start, end), str(start), str(end), []
     T = target_hours()
     perms = rows("Permissions")
     dmap = deduction_map()
     leaves = live_leaves(leaves)
+    subs_of, lv_of, pm_of = _by_emp(subs, "emp_id"), _by_emp(leaves, "Employee ID"), _by_emp(perms, "Employee ID")
     for e in employees:
         eid = str(e["Employee ID"]).strip(); ek = _key(eid)
         jd_ = join_date(eid)
         ea = str(jd_) if (jd_ and str(jd_) > a) else a
         wd_i = 0 if ea > b else (workdays(dt.date.fromisoformat(ea), end) if ea != a else wd)
-        mine = [s for s in subs if _key(s["emp_id"]) == ek and ea <= s["date"] <= b and not s["off"]]
+        mine = [s for s in subs_of.get(ek, ()) if ea <= s["date"] <= b and not s["off"]]
         days = {s["date"] for s in mine}
-        mylv = [l for l in leaves if _key(l["Employee ID"]) == ek and ea <= l["Date"] <= b and not is_off(l["Date"])]
+        mylv = [l for l in lv_of.get(ek, ()) if ea <= l["Date"] <= b and not is_off(l["Date"])]
         lv = {l["Date"] for l in mylv if not leave_is_half(l)} - days
         half = {l["Date"] for l in mylv if leave_is_half(l)}
-        perm_hrs = sum(num(r.get("Hours")) for r in perms
-                       if _key(r["Employee ID"]) == ek and ea <= norm_date(r["Date"]) <= b
+        perm_hrs = sum(num(r.get("Hours")) for r in pm_of.get(ek, ())
+                       if ea <= norm_date(r["Date"]) <= b
                        and str(r.get("Status", "")).strip() == "Approved")
-        perm_n = sum(1 for r in perms
-                     if _key(r["Employee ID"]) == ek and ea <= norm_date(r["Date"]) <= b and str(r.get("Status", "")).strip() == "Approved")
+        perm_n = sum(1 for r in pm_of.get(ek, ())
+                     if ea <= norm_date(r["Date"]) <= b and str(r.get("Status", "")).strip() == "Approved")
         tph_ = process_rates(); by_day = {}
         for s_ in mine:
             d_ = by_day.setdefault(s_["date"], dict(prod=0.0, non=0.0, procs=[]))
@@ -10305,7 +10431,7 @@ def mobile_ok(eid):
 @app.before_request
 def _mobile_wall():
     if session.get("role") != "employee": return
-    if request.endpoint in (None, "static", "logout", "app_version", "employee_login", "photo"): return
+    if request.endpoint in (None, "static", "logout", "app_version", "employee_login", "photo", "asset"): return
     if not is_mobile_request() or mobile_ok(session.get("emp_id", "")): return
     try: track_logout(auto=True, reason="Mobile access not enabled")
     except Exception: pass
@@ -10531,11 +10657,12 @@ def admin_missed():
     if month != "all":
         end = min(month_range(month)[1], end)
     data = []
+    subs_of, lv_of = _by_emp(subs, "emp_id"), _by_emp(leaves, "Employee ID")
     for e in emps:
         if q and q not in (str(e["Employee ID"]).lower(), str(e["Name"]).lower()) \
                 and q not in str(e["Name"]).lower():
             continue
-        for d in missing_dates(e["Employee ID"], subs, leaves, start, end, fmt="%Y-%m-%d"):
+        for d in missing_dates(e["Employee ID"], subs_of.get(_key(e["Employee ID"]), []), lv_of.get(_key(e["Employee ID"]), []), start, end, fmt="%Y-%m-%d"):
             data.append(dict(date=d, day=dt.date.fromisoformat(d).strftime("%a"),
                              id=e["Employee ID"], name=e["Name"], band=e["Band"],
                              designation=e.get("Designation", "")))
@@ -14418,10 +14545,11 @@ def log_missed_section():
     start, end, label = missed_scope(month, subs, leaves)
     _l, notified = missed_mail_history()
     data = []
+    subs_of, lv_of = _by_emp(subs, "emp_id"), _by_emp(leaves, "Employee ID")
     for e in rows("Employees"):
         if q and q not in str(e["Employee ID"]).lower() and q not in str(e["Name"]).lower(): continue
         k = _key(e["Employee ID"])
-        for d in missing_dates(e["Employee ID"], [x for x in subs if _key(x["emp_id"]) == k], [l for l in leaves if _key(l["Employee ID"]) == k], start, end, fmt="%Y-%m-%d"):
+        for d in missing_dates(e["Employee ID"], subs_of.get(k, []), lv_of.get(k, []), start, end, fmt="%Y-%m-%d"):
             data.append(dict(date=d, day=dt.date.fromisoformat(d).strftime("%a"), id=e["Employee ID"], name=e["Name"],
                              designation=e.get("Designation", ""), sent=d in notified.get(k, set())))
     data.sort(key=lambda r: (r["date"], str(r["name"])), reverse=True)
@@ -16250,6 +16378,7 @@ def admin_celebrations_status(cid):
 def _boot_warm():
     try:
         time.sleep(0.5); book(); _fetch_rows("Employees")
+        prefetch("Settings", "Holidays", "Leave", "Permissions", "Processes", *EMP_PAGE_SHEETS)
     except Exception as ex: print("boot warm-up skipped:", repr(ex))
 threading.Thread(target=_boot_warm, daemon=True).start()
 PHOTO_DIR = os.environ.get("PHOTO_DIR", "").strip() or os.path.join(os.path.dirname(os.path.abspath(__file__)), "employee_photos")
@@ -16865,6 +16994,16 @@ def _admin_layoutlogin_view():
     return page(LT_PAGE, title="Login Layout", themes=[t for t in LT_THEMES if t["id"] not in gone], removed=gone,
                 mine=[dict(id=d[0], name=d[1]) for d in _NL], cur=cur, cur_name={r: nm.get(v, "Classic") for r, v in cur.items()})
 app.view_functions["admin_layoutlogin"] = need("admin")(_admin_layoutlogin_view)
+def _prefetch_page():
+    """Before a page is built, read all the sheets it used last time in parallel."""
+    if not _is_page_view() or not session.get("role") or not request.endpoint or request.endpoint == "asset": return
+    names = _page_sheets.get(request.endpoint) or set().union(*list(_page_sheets.values()), set())
+    try: prefetch(*sorted(names))
+    except Exception as ex: print("page prefetch failed:", repr(ex))
+
+app.before_request_funcs.setdefault(None, []).insert(0, _prefetch_page)
+
+
 if __name__ == "__main__":
     debug = os.getenv("FLASK_DEBUG", "0") == "1"
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=debug, threaded=True)

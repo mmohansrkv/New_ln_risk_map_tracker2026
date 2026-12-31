@@ -2824,8 +2824,8 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
 <script>document.addEventListener('click',function(e){var cc=e.target.closest&&e.target.closest('details.cal');document.querySelectorAll('details.cal[open]').forEach(function(x){if(x!==cc)x.open=false});if(e.target.closest&&e.target.closest('.ng'))return;document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.cal[open]').forEach(function(x){x.open=false});if(e.key==='Escape')document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});</script>
-<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></main></div>
-{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></div>{% endif %}
+<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></main></div>
+{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></div>{% endif %}
 {% if att_json %}<script>window.ATT={{att_json|safe}};window.HOL={{hol_json|safe}};window.PRM={{prm_json|safe}};window.SRVTODAY="{{srv_today}}";{% if hol_only %}window.HOLONLY=true;{% endif %}</script>{% endif %}
 {% if session.role and not bare %}<script>
 (function(){var g=document.getElementById('cal_g');if(!g)return;var d=document.getElementById('cal');
@@ -4590,8 +4590,7 @@ def page(body, title="Productivity Tracker", **ctx):
         view = request.args.get("view", "")
         kids = [("/admin/employee-info", "Employees", p.startswith("/admin/employee-info") and view != "notifications"),
                 ("/admin/employee-info?view=notifications", "Notifications", p == "/admin/employee-info" and view == "notifications"),
-                ("/admin/mahizhchi", "Mahizhchi", p.startswith("/admin/mahizhchi")),
-                ("/admin/pictures", PC_TITLE, p.startswith("/admin/pictures")),
+                ("/admin/mahizhchi", "Mahizhchi", p.startswith(("/admin/mahizhchi", "/admin/pictures"))),
                 ("/admin/mobile_access", "Mobile Access", p.startswith("/admin/mobile_access") or p.startswith("/admin/mobile-access"))]
         nav = [(h, l, on or any(k[2] for k in kids), kids) if h == "/admin/employee-info" else (h, l, on, [])
                for h, l, on, _k in nav]
@@ -5430,7 +5429,7 @@ def _lt_template(tid):
                  '<div class="sp3 tor" style="--s:110px;--k:#6ee7b7;right:8%;bottom:12%;--d:-3s"></div><div class="sp3" style="--s:54px;--k:#fcd34d;left:15%;bottom:14%;--d:-1s"></div>'
                  + _lt_cube(44, "left:30%", "top:7%", -2, 15, True) + c)
     tpl = ('<style>' + _LT_BASE + _LT_CSS[tid] + '</style><div class="ltw t-' + tid + '{{ \' adm\' if role==\'admin\' else \'\' }}">' + inner
-           + '<div class="ft">@2026_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
+           + '<div class="ft">@2027_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
            + '{% if not preview %}' + _LOGIN_WT + _LOGIN_MAIN + '{% endif %}')
     _LT_TPL[tid] = tpl
     return tpl
@@ -7810,7 +7809,7 @@ box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44
  <div class="wl-card"><h1>Welcome, {{session.name}}</h1>
  <p>{{ 'Syncing live data from the server' if session.role=='admin' else 'Securely connecting to the server' }}&hellip;</p>
  <div class="wl-bar"><i></i></div><div class="wl-st">{{ 'RECEIVING DATA' if session.role=='admin' else 'SENDING DATA' }}</div><div class="wl-st" style="margin-top:6px;font-weight:500"><span id="wl_msg">&nbsp;</span></div></div>
-<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>
+<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div>
 </div>
 <script>
 (function(){
@@ -11924,7 +11923,9 @@ background:linear-gradient(120deg,#eef0ff,#fdf2f8,#fff7e6);border:1px solid #d6d
 MZ_TABS = """<div class="tabs no-print"><a href="/admin/mahizhchi" class="{{'on' if tab=='questions' else ''}}">Questions</a>
 <a href="/admin/mahizhchi?tab=access" class="{{'on' if tab=='access' else ''}}">Share / Access</a>
 <a href="/admin/mahizhchi?tab=add" class="{{'on' if tab=='add' else ''}}">Paste questions</a>
-<a href="/admin/mahizhchi?tab=results" class="{{'on' if tab=='results' else ''}}">Results</a></div>"""
+<a href="/admin/mahizhchi?tab=results" class="{{'on' if tab=='results' else ''}}">Results</a>
+<a href="/admin/pictures" class="{{'on' if tab=='pictures' else ''}}">Picture Connection</a>
+<a href="/admin/mahizhchi/pictures-log" class="{{'on' if tab=='pclog' else ''}}">Picture Connection Log</a></div>"""
 MZ_HEAD = """<div class="head"><div><h1>{{MZ_TITLE}}</h1>
 <p class="mut">Admin sets the questions and the ✓ correct answer. Employees tick their own answer; they never see the correct one.</p></div></div>""" + MZ_TABS
 MZ_ADMIN_Q = MZ_CSS + MZ_HEAD + """
@@ -12511,7 +12512,7 @@ def _mail_shell(tone, title, preheader, inner, logo=None):
         '<tr><td height="14" style="height:14px;font-size:0;line-height:14px">&nbsp;</td></tr>'
         + inner +
         f'<tr><td style="padding:24px 30px 24px 30px;{_MB}"><div style="border-top:2px dashed #cfe8ea;padding-top:16px;font-size:15px;line-height:1.55;color:#173b45">Thanks,<br><b style="{F}">Productivity Tracker (LN_Map)</b></div></td></tr></table>'
-        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2026_Mobius365 | LN_Map_AI</p>'
+        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2027_Mobius365 | LN_Map_AI</p>'
         '</td></tr></table></body></html>')
 def _html3d(nm, preheader, lead_html, middle_html, link, cta_text, tone="info"):
     import html as _h
@@ -17070,7 +17071,7 @@ PC_EMP = PC_CSS + """<div class="head"><div><h1>Picture Connection</h1><p class=
 {% if p.winners %}<p class="mut">Solved first by: {{p.winners|join(', ')}}</p>{% endif %}</div>
 {% else %}<div class="card"><p>No puzzles yet. Please check again later.</p></div>{% endfor %}"""
 
-PC_ADMIN = PC_CSS + """<div class="head"><div><h1>Picture Connection</h1><p class="mut">Upload 2 to 4 pictures that share one connection. Active puzzles are visible to all employees.</p></div></div>
+PC_ADMIN = PC_CSS + """<div class="head"><div><h1>Picture Connection</h1><p class="mut">Upload 2 to 4 pictures that share one connection. Active puzzles are visible to all employees.</p></div></div>""" + MZ_TABS + """
 <div class="card"><h2>New puzzle</h2><form method="post" action="/admin/pictures/add" enctype="multipart/form-data" class="grid">
 <label>Pictures (select 2 to 4 together)<input type="file" name="pics" id="pc-files" accept="image/jpeg,image/png,image/webp" multiple required></label>
 <label>Answer (the connection)<input name="answer" maxlength="80" required></label>
@@ -17082,7 +17083,6 @@ PC_ADMIN = PC_CSS + """<div class="head"><div><h1>Picture Connection</h1><p clas
 {% for p in items %}<div class="card"><h2>{{p.answer}} <span class="pill">{{p.status}}</span></h2>
 <div class="pc-pics">{% for n in range(p.n) %}<img src="/pictures/img/{{p.id}}/{{n}}" alt="Picture {{n+1}}" loading="lazy">{% endfor %}</div>
 <p class="mut">Also accepted: {{p.also or '-'}} &middot; Hint: {{p.hint or '-'}}</p>
-{% if p.plays %}<table><tr><th>Employee</th><th>Tries</th><th>Result</th><th>Last answer</th><th>Time</th></tr>{% for x in p.plays %}<tr><td>{{x['Employee name']}} ({{x['Employee ID']}})</td><td>{{x['Tries']}}</td><td>{{'Solved' if x['Solved']=='Yes' else 'Not yet'}}</td><td>{{x['Last guess']}}</td><td>{{x['Updated at']}}</td></tr>{% endfor %}</table>{% else %}<p class="mut">No one has answered yet.</p>{% endif %}
 <div class="pc-row">{% for act, label in [('Hidden' if p.status=='Active' else 'Active', 'Hide' if p.status=='Active' else 'Show'), ('Deleted','Delete')] %}<form method="post" action="/admin/pictures/{{p.id}}/status" {% if act=='Deleted' %}onsubmit="return confirm('Delete this puzzle?')"{% endif %}><input type="hidden" name="status" value="{{act}}"><button class="{{'danger' if act=='Deleted' else 'primary'}}">{{label}}</button></form>{% endfor %}</div></div>{% endfor %}
 <script>(function(){var f=document.getElementById('pc-files'),b=document.getElementById('pc-go'),m=document.getElementById('pc-msg');if(!f||!window.DataTransfer||!window.createImageBitmap)return;
 f.addEventListener('change',function(){b.disabled=true;m.textContent='Preparing pictures...';
@@ -17140,7 +17140,30 @@ def admin_pictures():
     items = [dict(id=p["Puzzle ID"], answer=p["Answer"], also=p["Also accept"], hint=p["Hint"], status=p["Status"], n=_pc_count(p),
                   plays=sorted(by_puzzle.get(str(p["Puzzle ID"]), []), key=lambda x: (x["Solved"] != "Yes", str(x["Updated at"]))))
              for p in _pc_puzzles()]
-    return page(PC_ADMIN, title=PC_TITLE, items=items[::-1])
+    return page(PC_ADMIN, title=MZ_TITLE, tab="pictures", items=items[::-1])
+
+PC_LOG = PC_CSS + """<div class="head"><div><h1>Picture Connection Log</h1><p class="mut">Employees who played the Picture Connection game.</p></div></div>""" + MZ_TABS + """
+<form class="grid no-print" method="get"><input name="q" value="{{q}}" placeholder="Search employee ID or name"><button class="primary">Search</button><a href="/admin/mahizhchi/pictures-log">Clear</a></form>
+<div class="card"><h2>Players ({{people|length}})</h2>{% if people %}<div style="overflow-x:auto"><table><tr><th>Employee</th><th>Played</th><th>Solved</th><th>Total tries</th><th>Last played</th></tr>
+{% for e in people %}<tr><td>{{e.name}} ({{e.id}})</td><td>{{e.played}}</td><td>{{e.solved}}</td><td>{{e.tries}}</td><td>{{e.last}}</td></tr>{% endfor %}</table></div>{% else %}<p class="mut">No one has played yet.</p>{% endif %}</div>
+{% if plays %}<div class="card"><h2>Play details</h2><div style="overflow-x:auto"><table><tr><th>Time</th><th>Employee</th><th>Puzzle</th><th>Tries</th><th>Result</th><th>Last answer</th></tr>
+{% for x in plays %}<tr><td>{{x['Updated at']}}</td><td>{{x['Employee name']}} ({{x['Employee ID']}})</td><td>{{names.get(x['Puzzle ID']|string, x['Puzzle ID'])}}</td><td>{{x['Tries']}}</td><td>{{'Solved' if x['Solved']=='Yes' else 'Not yet'}}</td><td>{{x['Last guess']}}</td></tr>{% endfor %}</table></div></div>{% endif %}"""
+
+@app.route("/admin/mahizhchi/pictures-log")
+@need("admin")
+def admin_pictures_log():
+    q = request.args.get("q", "").strip()
+    plays = [r for r in rows(PC_PLAYS) if str(r.get("Employee ID", ""))]
+    if q:
+        plays = [r for r in plays if q.casefold() in f"{r['Employee ID']} {r['Employee name']}".casefold()]
+    plays.sort(key=lambda r: str(r["Updated at"]), reverse=True)
+    people = {}
+    for r in plays:    # newest first, so the first row seen gives "Last played"
+        e = people.setdefault(_key(r["Employee ID"]), dict(id=r["Employee ID"], name=r["Employee name"], played=0, solved=0, tries=0, last=r["Updated at"]))
+        e["played"] += 1; e["solved"] += r["Solved"] == "Yes"; e["tries"] += int(r["Tries"] or 0)
+    names = {str(p["Puzzle ID"]): p["Answer"] for p in rows(PC_SHEET)}    # deleted puzzles keep their name in the log
+    return page(PC_LOG, title=MZ_TITLE, tab="pclog", q=q, plays=plays, names=names,
+                people=sorted(people.values(), key=lambda e: str(e["name"]).casefold()))
 
 @app.route("/admin/pictures/add", methods=["POST"])
 @need("admin")

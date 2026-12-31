@@ -1040,6 +1040,8 @@ def parse_form(emp_id):
     tot = sum(p[1] for p in procs) + sum(n[1] for n in notes)
     half = any(num(h) <= 0 and t.strip() for t, h in zip(g("nd"), g("nh")))
     if d is None: err = "Please choose a valid date."
+    elif session.get("role") == "employee" and d > today_local():
+        err = "Daily Entry is not allowed for future dates. Please apply Leave or Permission instead."
     elif session.get("role") == "employee" and is_holiday(date):
         err = f"{date} is a holiday{(' (' + holiday_name(date) + ')') if holiday_name(date) else ''}. Productivity entries cannot be submitted or updated for a holiday."
     elif session.get("role") == "employee" and join_date(emp_id) and d < join_date(emp_id):
@@ -3033,8 +3035,8 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
 <script>document.addEventListener('click',function(e){var cc=e.target.closest&&e.target.closest('details.cal');document.querySelectorAll('details.cal[open]').forEach(function(x){if(x!==cc)x.open=false});if(e.target.closest&&e.target.closest('.ng'))return;document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.cal[open]').forEach(function(x){x.open=false});if(e.key==='Escape')document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});</script>
-<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></main></div>
-{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></div>{% endif %}
+<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></main></div>
+{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></div>{% endif %}
 {% if att_json %}<script>window.ATT={{att_json|safe}};window.HOL={{hol_json|safe}};window.PRM={{prm_json|safe}};window.SRVTODAY="{{srv_today}}";{% if hol_only %}window.HOLONLY=true;{% endif %}</script>{% endif %}
 {% if session.role and not bare %}<script>
 (function(){var g=document.getElementById('cal_g');if(!g)return;var d=document.getElementById('cal');
@@ -5788,7 +5790,7 @@ def _lt_template(tid):
                  '<div class="sp3 tor" style="--s:110px;--k:#6ee7b7;right:8%;bottom:12%;--d:-3s"></div><div class="sp3" style="--s:54px;--k:#fcd34d;left:15%;bottom:14%;--d:-1s"></div>'
                  + _lt_cube(44, "left:30%", "top:7%", -2, 15, True) + c)
     tpl = ('<style>' + _LT_BASE + _LT_CSS[tid] + '</style><div class="ltw t-' + tid + '{{ \' adm\' if role==\'admin\' else \'\' }}">' + inner
-           + '<div class="ft">@2027_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
+           + '<div class="ft">@2026_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
            + '{% if not preview %}' + _LOGIN_WT + _LOGIN_MAIN + '{% endif %}')
     _LT_TPL[tid] = tpl
     return tpl
@@ -8276,7 +8278,7 @@ def form_page(sub, action, heading):
     if not any(is_training(n) for n in names): names.insert(max(len(names) - 1, 0), TRAINING_PROCESS)
     tph = process_rates()
     perm = {d: h for (_k, d), h in deduction_map(sub.get("emp_id"), pending=True).items()}
-    maxdate = ""
+    maxdate = str(today_local()) if session.get("role") == "employee" else ""
     jd_ = join_date(sub.get("emp_id")) if session.get("role") == "employee" else None
     mindate = str(jd_) if jd_ else ""
     return FORM, dict(sub=sub, action=action, heading=heading, names=names, tph=tph, day=day_limit(), target=target_hours(),
@@ -8328,7 +8330,7 @@ box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44
  <div class="wl-card"><h1>Welcome, {{session.name}}</h1>
  <p>{{ 'Syncing live data from the server' if session.role=='admin' else 'Securely connecting to the server' }}&hellip;</p>
  <div class="wl-bar"><i></i></div><div class="wl-st">{{ 'RECEIVING DATA' if session.role=='admin' else 'SENDING DATA' }}</div><div class="wl-st" style="margin-top:6px;font-weight:500"><span id="wl_msg">&nbsp;</span></div></div>
-<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div>
+<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>
 </div>
 <script>
 (function(){
@@ -9706,7 +9708,7 @@ HUB_PAGE = r"""<link href="https://fonts.googleapis.com/css2?family=Sora:wght@50
 @media(prefers-reduced-motion:reduce){.hub *{animation:none!important;transition:none!important}}
 </style>
 <section class="hub"><div class="hub-fx" aria-hidden="true"><i></i><i></i><i></i><canvas id="hubc"></canvas></div>
-<div class="hub-top"><div><h1 id="hubhi">Welcome, {{session.name}}</h1><div>{% if not hide_status %}Tap <b>today&rsquo;s date</b> on the calendar to fill your daily entry.{% endif %}</div></div><div class="hub-orb" aria-hidden="true"><b></b><b></b><b></b></div></div>
+<div class="hub-top"><div><h1 id="hubhi">Welcome, {{session.name}}</h1><div>Tap <b>any date</b> on the calendar {% if hide_status %}to apply Leave &amp; Permission.{% else %}for Daily Entry or Leave &amp; Permission.{% endif %}</div></div><div class="hub-orb" aria-hidden="true"><b></b><b></b><b></b></div></div>
 <div class="hub-grid" style="grid-template-columns:1fr"><nav class="hub-nav" aria-label="Sections">
 {% for href,name,note,a,b,icon in tiles %}<a href="{{href}}" style="--a:{{a}};--b:{{b}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icon}}"/></svg><strong>{{name}}</strong><small>{{note}}</small></a>{% endfor %}
 </nav></div></section>
@@ -9808,7 +9810,7 @@ DAY_PAGE = """<div class="head"><h1>Work on {{nice}}</h1></div>
 {% for p in s.procs %}<tr><td>{{p.name}}</td><td>{{p.desc}}</td><td>{{p.hour|g}}</td><td>{{ '-' if p.training else (p.count|g) }}</td></tr>{% endfor %}</table>
 {% if s.notes %}<h3>Notes</h3><table><tr><th>Note</th><th>Hours</th></tr>{% for n in s.notes %}<tr><td>{{n.desc}}</td><td>{{n.hour|g}}</td></tr>{% endfor %}</table>{% endif %}</div>{% endfor %}
 <h2>{{ 'Entry actions' if subs else 'No entry' }}</h2><div style="overflow-x:auto">""" + LIST + """</div>
-{% if not subs %}<p><a href="/employee/daily">Open Daily Entry</a> to add one.</p>{% endif %}"""
+{% if not subs %}<p><a href="/employee/daily?date={{day}}">Open Daily Entry</a> or <a href="/employee/leave?date={{day}}">apply Leave &amp; Permission</a>.</p>{% endif %}"""
 
 @app.route("/employee/day/<d>")
 @need("employee")
@@ -9821,7 +9823,7 @@ def employee_day(d):
     eid = session.get("emp_id", "")
     mine = [x for x in load_subs(eid) if _key(x["emp_id"]) == _key(eid) and norm_date(x["date"]) == str(day)]
     nice = day.strftime("%d %B %Y")
-    return page(DAY_PAGE, title=nice, subs=mine, nice=nice, nxt="/employee/day/" + str(day),
+    return page(DAY_PAGE, title=nice, day=str(day), subs=mine, nice=nice, nxt="/employee/day/" + str(day),
                 empty_msg="No work was entered for " + nice + ".")
 
 _page_before_dates = page
@@ -9934,17 +9936,23 @@ def admin_cal_map(start, end, only=None):
             put(d, "m", who(k, e), k_=k)
     return out
 
-CX_JS = r"""<dialog class="dayd" id="dayd" aria-labelledby="dayd-t"><h2 id="dayd-t"></h2><div id="dayd-b"></div><a id="dayd-go">Open day page</a><button type="button" id="dayd-x">Close</button></dialog>
+CX_JS = r"""<dialog class="dayd" id="dayd" aria-labelledby="dayd-t"><h2 id="dayd-t"></h2><div id="dayd-act" hidden><a id="dayd-go">Daily Entry</a><a id="dayd-lv">Leave &amp; Permission</a><p id="dayd-n" role="note"></p></div><div id="dayd-b"></div><button type="button" id="dayd-x">Close</button></dialog>
 <script type="application/json" id="cx-data">{{ {'info':info,'who':who,'av':av}|tojson }}</script>
 <script>(function(){var D=JSON.parse(document.getElementById('cx-data').textContent),d=document.getElementById('dayd'),B=document.getElementById('dayd-b');
 function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e}
-function show(c){var k=c.dataset.d,go=document.getElementById('dayd-go');B.textContent='';
+function $(i){return document.getElementById(i)}
+function opt(a,url,why){a.hidden=!url&&!why;if(url){a.href=url;a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}}
+function show(c){var k=c.dataset.d,s=c.dataset;B.textContent='';
+$('dayd-act').hidden=!s.mine;
+if(s.mine){opt($('dayd-go'),s.go,s.nd);opt($('dayd-lv'),s.lv,s.nl);$('dayd-go').textContent=s.gl||'Daily Entry';
+$('dayd-n').textContent=[s.nd,s.nl].filter(Boolean).join(' ')}
 document.getElementById('dayd-t').textContent=new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 if(c.dataset.h)el('p','Holiday: '+c.dataset.h,B);
 (D.info[k]||[]).forEach(function(r){var w=D.who[r.who],box=el('div','',B);box.className='rec '+r.kind;box.insertAdjacentHTML('afterbegin',D.av[r.who]);var t=el('div','',box);
 el('strong',w.name+' ('+w.id+')'+(w.des?', '+w.des:''),t);el('div',r.title,t);r.lines.forEach(function(l){el('small',l,el('div','',t))})});
 if(!D.info[k])el('p','No records for this date.',B);
-go.hidden=!c.dataset.go;if(c.dataset.go)go.href=c.dataset.go;d.showModal()}
+d.showModal();d.scrollTop=0}
+window.addEventListener('pageshow',function(){if(d.open)d.close()});
 document.querySelectorAll('.cx .dc-day').forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();show(c)});
 c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show(c)}})});
 document.getElementById('dayd-x').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()})})();</script>"""
@@ -9966,7 +9974,7 @@ ADMIN_CAL_PAGE = """<style>
 <span class="dc-tag dc-l">Leave: {{n.l}}</span><span class="dc-tag dc-p">Permission: {{n.p}}</span><span class="dc-tag dc-m">Missing entry: {{n.m}}</span><span class="dc-tag dc-e">Entry submitted</span><span class="dc-tag dc-w">Awaiting approval</span>{% if mine %}<span class="dc-tag">Present: <b>{{present}}</b> &middot; Absent: <b>{{absent}}</b></span>{% endif %}</div>
 <div class="dc-wrap"><div class="dc-grid">{% for w in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<div class="dc-h">{{w}}</div>{% endfor %}
 {% for i in range(lead) %}<div></div>{% endfor %}
-{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}" data-d="{{c.date}}" data-go="{{c.link}}" data-h="{{c.hol}}" tabindex="0" role="button"><b>{{c.day}}</b> {{c.hol}}
+{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}" data-d="{{c.date}}" data-go="{{c.link}}" data-h="{{c.hol}}"{% if mine %} data-mine="1" data-gl="{{c.label}}" data-lv="{{c.leave}}" data-nd="{{c.no_daily}}" data-nl="{{c.no_leave}}"{% endif %} tabindex="0" role="button"><b>{{c.day}}</b> {{c.hol}}
 {% for k,t in [('l','Leave'),('p','Permission'),('m','Missing'),('e','Entry')] %}{% set L=c.a.get(k,[]) %}{% if L %}<span class="dc-tag dc-{{k}}{{' dc-w' if k in 'lp' and L|selectattr(2)|list}}"><b>{{t}}</b>{% if not mine %}: {{L|length}}{% elif k in 'lp' %} {{L[0][1]}}{% endif %}</span>{% endif %}{% endfor %}</div>{% endfor %}
 </div></div></div>""" + CX_JS
 
@@ -10029,6 +10037,10 @@ CX_CSS = r"""<style id="cx-css">
 .ava svg,.ava img{width:100%;height:100%;object-fit:cover;display:block}
 .ava .eyes{transform-origin:50px 46px;animation:avaBlink 4s infinite}
 .dayd [hidden]{display:none}
+html body .dayd.dayd a[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+#dayd-n{margin:8px 0 0}#dayd-n:empty{display:none}
+.cx .dc-day{touch-action:manipulation}
+@media(max-width:560px){#dayd-act a{display:block!important;width:100%;box-sizing:border-box;text-align:center;margin-right:0!important}}
 html body .app.app.emp3d main .ehx .ehx-cal{background:none;border:0;padding:0;box-shadow:none}
 html body .app main .cx.cx.cx.cx.cx.cx .head.head.head{background:none!important;width:auto}
 .hub-top .ava{width:92px;height:92px;margin-bottom:8px}.hub-top .hub-orb{display:none}
@@ -10075,6 +10087,28 @@ html body .cx.cx.cx.cx.cx.cx .dc-bar span{color:#312e81}html body .cx.cx.cx.cx.c
 @media(prefers-reduced-motion:reduce){C,html body .cx.cx.cx.cx.cx.cx .dc-day.today{animation:none!important}}
 </style>"""
 
+def daily_block(eid, d):
+    """Why a NEW Daily Entry is not allowed on date d ('' = allowed). Used by the calendar and the Daily Entry page."""
+    if d > today_local(): return "Daily Entry is not allowed for future dates."
+    if is_holiday(str(d)): return "Daily Entry is not needed on a holiday."
+    jd = join_date(eid)
+    if jd and d < jd: return "Daily Entry starts from your joining date (%s)." % jd.strftime("%d %b %Y")
+    return ""
+
+def day_options(eid, d, has_entry, lead):
+    """The two choices offered when an employee clicks a calendar date."""
+    link, label, no_daily, leave, no_leave = "", "Daily Entry", "", "/employee/leave?date=" + str(d), ""
+    if is_holiday(str(d)): leave, no_leave = "", "Leave and permission cannot be applied for a holiday."
+    if not lead:   # leads have no Daily Entry page
+        t = today_local()
+        if has_entry and d <= t:
+            link = "/employee/daily" if d == t else "/employee/day/" + str(d)
+            label = "Daily Entry (view / edit)"
+        else:
+            no_daily = daily_block(eid, d)
+            if not no_daily: link = "/employee/daily?date=" + str(d)
+    return dict(link=link, label=label, no_daily=no_daily, leave=leave, no_leave=no_leave)
+
 def calendar_ctx(only=None, base="/admin/calendar"):
     """The one calendar used by both panels: only=None shows the whole team, otherwise just that employee."""
     start, end = month_range(request.args.get("month") or today_local().strftime("%Y-%m"))
@@ -10086,9 +10120,9 @@ def calendar_ctx(only=None, base="/admin/calendar"):
     cells = []
     for i in range(1, end.day + 1):
         d = start.replace(day=i); t = today_local()
-        link = "" if not mine or lead or d > t else ("/employee/daily" if d == t else "/employee/day/" + str(d))
-        cells.append(dict(date=str(d), day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == t, link=link,
-                          hol=holiday_name(d) if is_holiday(d) else ""))
+        opts = day_options(only, d, bool(data.get(str(d), {}).get("e")), lead) if mine else dict(link="")
+        cells.append(dict(date=str(d), day=i, a=data.get(str(d), {}), off=is_off(d) or is_holiday(d), today=d == t,
+                          hol=holiday_name(d) if is_holiday(d) else "", **opts))
     month = start.strftime("%Y-%m")
     info, who = ({}, {}) if lead else day_details(start, end, only, data)
     return dict(info=info, who=who, av={k: _avatar(p) for k, p in who.items()}, label=start.strftime("%B %Y"), cells=cells, lead=(start.weekday() + 1) % 7, base=base, mine=mine,
@@ -10302,19 +10336,38 @@ def employee_hub():
     if hide_entry_pages(): tiles = []   # leads: their own menu entries are added as tiles
     return page(HOME_LOOK + EMP_HOME_LAYOUT + '<div class="ehx">' + HUB_PAGE + '<div class="ehx-cal">' + ADMIN_CAL_PAGE + '</div></div>', title="Home", tiles=tiles, **calendar_ctx(eid, "/employee"))
 
+PICKED_NOTE = """{% if picked != today %}<p class="flash" role="status">Filling the Daily Entry for <b>{{picked}}</b> (selected on the calendar).
+<a href="/employee/leave?date={{picked}}">Apply Leave &amp; Permission instead</a></p>{% endif %}"""
+
 @app.route("/employee/daily")
 @need("employee")
 def employee_home():
     if hide_entry_pages(): return redirect("/employee/team-logs")
     prefetch(*EMP_PAGE_SHEETS)
     today = str(today_local())
+    picked = today
+    want = request.args.get("date", "").strip()
+    if want:
+        try: day = dt.date.fromisoformat(want)
+        except ValueError: return redirect("/employee")
+        picked = str(day)
+        if day > today_local():
+            flash("Daily Entry is not allowed for future dates. You can apply Leave or Permission.", "error")
+            return redirect("/employee/leave?date=" + picked)
+        if picked != today:
+            eid_ = session["emp_id"]
+            if any(_key(s_["emp_id"]) == _key(eid_) and norm_date(s_["date"]) == picked for s_ in load_subs(eid_)):
+                return redirect("/employee/day/" + picked)
+            why = daily_block(eid_, day)
+            if why:
+                flash(why, "error"); return redirect("/employee")
     session["designation"] = find_designation(session["emp_id"], session["name"], session["band"])
     if is_view_only(session["emp_id"]):
         first_ = today_local().replace(day=1)
         today_perm_ = next((r for r in rows("Permissions") if str(r["Employee ID"]) == session["emp_id"] and r["Date"] == today), None)
         return page(EMP_TOP + VIEW_ONLY_CARD, title="Daily productivity", today=today, month_label=first_.strftime("%B %Y"),
                     lab1="Attendance", lab2="Productivity", a1=None, a2=None, extra=[], today_perm=today_perm_)
-    sub = dict(date=today, band=session["band"], designation=session["designation"],
+    sub = dict(date=picked, band=session["band"], designation=session["designation"],
                emp_id=session["emp_id"], emp_name=session["name"],
                procs=[{}], notes=[{}])
     body, ctx = form_page(sub, "/employee/save", "Daily productivity entry")
@@ -10334,10 +10387,10 @@ def employee_home():
     perm_taken = permission_hours_taken(session["emp_id"], today[:7])
     cut = str(t0 - dt.timedelta(days=6))
     tgt_miss = [m for s_ in all_mine if s_["date"] >= cut for m in sub_misses(s_)][:12]
-    return page(EMP_MARQUEE + EMP_TOP + EMP_MSUM + EMP_ALERT + EMP_TARGET + body + '<h2>Submitted today</h2>' + LIST + BLOOM + SAVED_ANIM,
+    return page(EMP_MARQUEE + EMP_TOP + EMP_MSUM + EMP_ALERT + EMP_TARGET + PICKED_NOTE + body + '<h2>Submitted today</h2>' + LIST + BLOOM + SAVED_ANIM,
                 title="Daily productivity", missed=missed, subs=mine, tgt_miss=tgt_miss, bloom=bool(session.pop("bloom", False)),
                 saved_anim=bool(session.pop("saved_anim", False)),
-                today=today, month_label=first.strftime("%B %Y"), lab1="Attendance", lab2="Productivity",
+                today=today, picked=picked, month_label=first.strftime("%B %Y"), lab1="Attendance", lab2="Productivity",
                 a1=k["att"], a2=k["pct"], extra=extra, msum_hrs=round(k["prod"] + k["non"], 2), msum_prod=k["prod"], msum_non=k["non"], profile_incomplete=profile_incomplete, missing_fields=missing_fields,
                 today_perm=today_perm, perm_limit=PERMISSION_MONTHLY_LIMIT, perm_used=perm_used,
                 perm_remaining=round(PERMISSION_MONTHLY_LIMIT - perm_used, 2), perm_taken=perm_taken, **ctx)
@@ -10474,7 +10527,9 @@ def _employee_save_impl():
     try:
         date, procs, notes, err = parse_form(session["emp_id"])
         if err:
-            flash(err, "error"); return redirect("/employee/daily")
+            flash(err, "error")
+            back_ = date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) and date < str(today_local()) else ""
+            return redirect("/employee/daily" + ("?date=" + back_ if back_ else ""))
         sid_new = uuid.uuid4().hex[:10]
         with _save_lock((session["emp_id"], date)):
             if duplicate_entry(session["emp_id"], date, fresh=True):
@@ -11025,8 +11080,8 @@ LEAVE_EMP = """<style>
 <div class="card"><h2>Apply leave</h2><p class="mut">You may apply for any number of leave days (weekly-offs and holidays are not counted). More than {{leave_limit|g}} working day(s) in a month is highlighted for your Team Lead / Manager. A <b>half-day leave</b> counts as 0.5 day, is for one date only, and leaves you 4 working hours that day.</p>
 <ul class="lpsum"><li>Leave This Month: <b>{{leave_used|g}} day(s)</b></li></ul>
 <form method="post" action="/employee/leave" class="grid">
-<label>From date<input type="date" name="d1" value="{{today}}" required></label>
-<label>To date<input type="date" name="d2" value="{{today}}" required></label>
+<label>From date<input type="date" name="d1" value="{{picked}}" required></label>
+<label>To date<input type="date" name="d2" value="{{picked}}" required></label>
 <label>Day type<select name="daytype"><option value="Full day">Full day</option><option value="Half day">Half day (4 hrs)</option></select></label>
 <label>Reason<input name="reason" size="30" placeholder="Reason"></label>
 <button class="primary">Submit leave</button></form></div>
@@ -11037,10 +11092,10 @@ LEAVE_EMP = """<style>
 <td>{% if st=='Pending' %}<form method="post" action="/employee/leave/{{r['_row']}}/delete" onsubmit="return confirm('Cancel this leave?')"><button class="danger">Cancel</button></form>{% else %}-{% endif %}</td></tr>
 {% else %}<tr><td colspan="{{ 4 if hide_status else 5 }}">No leave yet.</td></tr>{% endfor %}</table>
 
-<div class="card"><h2>Apply permission</h2><p class="mut">Pick the date for your permission (it opens on today, {{today}}) - use it if you need to arrive late, leave early, or step out during work hours. One request per date, up to {{perm_limit|g}} hrs total per calendar month.</p>
+<div class="card"><h2>Apply permission</h2><p class="mut">Pick the date for your permission (selected: {{picked}}) - use it if you need to arrive late, leave early, or step out during work hours. One request per date, up to {{perm_limit|g}} hrs total per calendar month.</p>
 <ul class="lpsum"><li>Monthly Limit: <b>{{perm_limit|g}} hrs</b></li><li>Used This Month: <b>{{perm_used|g}} hrs</b></li><li>Remaining: <b>{{perm_remaining|g}} hrs</b></li></ul>
 <form method="post" action="/employee/permission" class="grid">
-<label>Date<input type="date" name="date" value="{{today}}" required></label>
+<label>Date<input type="date" name="date" value="{{picked}}" required></label>
 <label>Hours<input type="number" name="hours" step="0.25" min="0.25" max="{{perm_limit}}" placeholder="e.g. 1" required></label>
 <label>Reason<input name="reason" size="30" placeholder="Reason for permission" required></label>
 <button class="primary">Submit request</button></form></div>
@@ -11627,11 +11682,13 @@ def employee_leave():
                   key=lambda r: r["Date"], reverse=True)
     perm_data = sorted((r for r in rows("Permissions") if str(r["Employee ID"]) == session["emp_id"]),
                        key=lambda r: r["Applied at"], reverse=True)
+    try: picked = str(dt.date.fromisoformat(request.args.get("date", "").strip()))
+    except ValueError: picked = str(today_local())
     month = str(today_local())[:7]
     used = permission_hours_used(session["emp_id"], month)
     lv_used = leave_days_used(session["emp_id"], month)
     hols = sorted((d, n) for d, n in holiday_map().items() if d >= str(today_local()))[:10]
-    return page(LEAVE_EMP, title="Leave & Permission", hols=hols, data=data, perm_data=perm_data, today=str(today_local()),
+    return page(LEAVE_EMP, title="Leave & Permission", picked=picked, hols=hols, data=data, perm_data=perm_data, today=str(today_local()),
                 perm_limit=PERMISSION_MONTHLY_LIMIT, perm_used=used,
                 perm_remaining=round(PERMISSION_MONTHLY_LIMIT - used, 2),
                 leave_limit=LEAVE_MONTHLY_LIMIT, leave_used=lv_used,
@@ -13473,7 +13530,7 @@ def _mail_shell(tone, title, preheader, inner, logo=None):
         '<tr><td height="14" style="height:14px;font-size:0;line-height:14px">&nbsp;</td></tr>'
         + inner +
         f'<tr><td style="padding:24px 30px 24px 30px;{_MB}"><div style="border-top:2px dashed #cfe8ea;padding-top:16px;font-size:15px;line-height:1.55;color:#173b45">Thanks,<br><b style="{F}">Productivity Tracker (LN_Map)</b></div></td></tr></table>'
-        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2027_Mobius365 | LN_Map_AI</p>'
+        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2026_Mobius365 | LN_Map_AI</p>'
         '</td></tr></table></body></html>')
 
 def _html3d(nm, preheader, lead_html, middle_html, link, cta_text, tone="info"):

@@ -176,6 +176,9 @@ HEADERS = {
                    "Created by", "Created at", "Completed at", "Claimed by", "Detail", "CC", "Attachments"],
     "Mail Notes Log": ["Notice ID", "Employee ID", "Employee Name", "Employee Email", "Subject", "Email Sent At", "Email Status", "Detail", "CC", "Attachments"],
     "Mail Note Files": ["Notice ID", "File ID", "File Name", "Mime", "Size", "Chunk", "Data"],
+    "Picture Puzzles": ["Puzzle ID", "Answer", "Also accept", "Hint", "Pictures", "Status", "Created at"],
+    "Picture Puzzle Data": ["Puzzle ID", "Picture", "Part", "Data"],
+    "Picture Puzzle Plays": ["Puzzle ID", "Employee ID", "Employee name", "Tries", "Solved", "Last guess", "Updated at"],
     "Mahizhchi Connection Attempts": ["Employee ID", "Employee name", "Game", "Started at", "Closed at", "Solved", "Mistakes", "Result", "Extra seconds"],
 }
 PERSONAL_FIELDS = ["Gender", "Address Line_1", "Address Line_2", "City", "PIN", "Phone Number",
@@ -400,7 +403,7 @@ def _role_wall():
     return _wrong_area(area)
 @app.after_request
 def _no_store_private(resp):
-    if session.get("role") and request.endpoint not in ("static", "photo", "asset"):
+    if session.get("role") and request.endpoint not in ("static", "photo", "asset", "pc_image"):
         resp.headers["Cache-Control"] = "no-store"
     return resp
 _RETRYABLE_CODES = {429, 500, 502, 503, 504}
@@ -2821,8 +2824,8 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
 <script>document.addEventListener('click',function(e){var cc=e.target.closest&&e.target.closest('details.cal');document.querySelectorAll('details.cal[open]').forEach(function(x){if(x!==cc)x.open=false});if(e.target.closest&&e.target.closest('.ng'))return;document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.cal[open]').forEach(function(x){x.open=false});if(e.key==='Escape')document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});</script>
-<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></main></div>
-{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></div>{% endif %}
+<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></main></div>
+{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></div>{% endif %}
 {% if att_json %}<script>window.ATT={{att_json|safe}};window.HOL={{hol_json|safe}};window.PRM={{prm_json|safe}};window.SRVTODAY="{{srv_today}}";{% if hol_only %}window.HOLONLY=true;{% endif %}</script>{% endif %}
 {% if session.role and not bare %}<script>
 (function(){var g=document.getElementById('cal_g');if(!g)return;var d=document.getElementById('cal');
@@ -4581,12 +4584,14 @@ def page(body, title="Productivity Tracker", **ctx):
         except Exception as e:
             print("Multiplayer Game menu check failed:", repr(e))
     if session.get("role") == "employee" and not any(h == "/employee/team" for h, _l in items): items.append(("/employee/team", "Meet The Team"))
+    if session.get("role") == "employee": items.append(("/employee/pictures", PC_TITLE))
     nav = [(h, l, p == h or (h != "/employee" and p.startswith(h + "/")), []) for h, l in items]
     if session.get("role") == "admin":
         view = request.args.get("view", "")
         kids = [("/admin/employee-info", "Employees", p.startswith("/admin/employee-info") and view != "notifications"),
                 ("/admin/employee-info?view=notifications", "Notifications", p == "/admin/employee-info" and view == "notifications"),
                 ("/admin/mahizhchi", "Mahizhchi", p.startswith("/admin/mahizhchi")),
+                ("/admin/pictures", PC_TITLE, p.startswith("/admin/pictures")),
                 ("/admin/mobile_access", "Mobile Access", p.startswith("/admin/mobile_access") or p.startswith("/admin/mobile-access"))]
         nav = [(h, l, on or any(k[2] for k in kids), kids) if h == "/admin/employee-info" else (h, l, on, [])
                for h, l, on, _k in nav]
@@ -5425,7 +5430,7 @@ def _lt_template(tid):
                  '<div class="sp3 tor" style="--s:110px;--k:#6ee7b7;right:8%;bottom:12%;--d:-3s"></div><div class="sp3" style="--s:54px;--k:#fcd34d;left:15%;bottom:14%;--d:-1s"></div>'
                  + _lt_cube(44, "left:30%", "top:7%", -2, 15, True) + c)
     tpl = ('<style>' + _LT_BASE + _LT_CSS[tid] + '</style><div class="ltw t-' + tid + '{{ \' adm\' if role==\'admin\' else \'\' }}">' + inner
-           + '<div class="ft">@2027_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
+           + '<div class="ft">@2026_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
            + '{% if not preview %}' + _LOGIN_WT + _LOGIN_MAIN + '{% endif %}')
     _LT_TPL[tid] = tpl
     return tpl
@@ -7805,7 +7810,7 @@ box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44
  <div class="wl-card"><h1>Welcome, {{session.name}}</h1>
  <p>{{ 'Syncing live data from the server' if session.role=='admin' else 'Securely connecting to the server' }}&hellip;</p>
  <div class="wl-bar"><i></i></div><div class="wl-st">{{ 'RECEIVING DATA' if session.role=='admin' else 'SENDING DATA' }}</div><div class="wl-st" style="margin-top:6px;font-weight:500"><span id="wl_msg">&nbsp;</span></div></div>
-<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div>
+<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>
 </div>
 <script>
 (function(){
@@ -12506,7 +12511,7 @@ def _mail_shell(tone, title, preheader, inner, logo=None):
         '<tr><td height="14" style="height:14px;font-size:0;line-height:14px">&nbsp;</td></tr>'
         + inner +
         f'<tr><td style="padding:24px 30px 24px 30px;{_MB}"><div style="border-top:2px dashed #cfe8ea;padding-top:16px;font-size:15px;line-height:1.55;color:#173b45">Thanks,<br><b style="{F}">Productivity Tracker (LN_Map)</b></div></td></tr></table>'
-        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2027_Mobius365 | LN_Map_AI</p>'
+        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2026_Mobius365 | LN_Map_AI</p>'
         '</td></tr></table></body></html>')
 def _html3d(nm, preheader, lead_html, middle_html, link, cta_text, tone="info"):
     import html as _h
@@ -17002,6 +17007,174 @@ def _prefetch_page():
     except Exception as ex: print("page prefetch failed:", repr(ex))
 
 app.before_request_funcs.setdefault(None, []).insert(0, _prefetch_page)
+
+
+# ---------------- Picture Connection game ----------------
+import base64 as _pc_b64, unicodedata as _pc_ud
+PC_TITLE = "Picture Connection"
+PC_SHEET, PC_DATA, PC_PLAYS = "Picture Puzzles", "Picture Puzzle Data", "Picture Puzzle Plays"
+PC_MAX_TRIES = 3
+PC_MAX_BYTES = 300 * 1024      # per picture, after the browser has shrunk it
+PC_CHUNK = 45000               # a Google Sheets cell holds at most 50,000 characters
+_pc_lock = threading.Lock()
+_pc_images = {}
+
+def _pc_norm(t):
+    """Ignore case, spaces and punctuation (Tamil vowel signs are kept)."""
+    return "".join(c for c in str(t or "").casefold() if _pc_ud.category(c)[0] in "LNM")
+
+def _pc_puzzles(live=False):
+    src = _fetch_rows(PC_SHEET) if live else rows(PC_SHEET)
+    return [r for r in src if str(r.get("Puzzle ID", "")) and r.get("Status") != "Deleted"]
+
+def _pc_one(pid):
+    return next((r for r in _pc_puzzles() if str(r["Puzzle ID"]) == pid), None) \
+        or next((r for r in _pc_puzzles(live=True) if str(r["Puzzle ID"]) == pid), None)
+
+def _pc_count(r):
+    try: return min(max(int(r.get("Pictures") or 0), 0), 4)
+    except ValueError: return 0
+
+@app.route("/pictures/img/<pid>/<int:n>")
+def pc_image(pid, n):
+    role = session.get("role")
+    if role not in ("admin", "employee"): abort(403)
+    pz = _pc_one(pid)
+    if not pz or (role == "employee" and pz.get("Status") != "Active"): abort(404)
+    data = _pc_images.get((pid, n))
+    if data is None:
+        # read the big data sheet directly, so that other pages never prefetch it; keep every picture it holds
+        found = {}
+        for r in _fetch_rows(PC_DATA):
+            found.setdefault((str(r["Puzzle ID"]), int(r["Picture"])), {})[int(r["Part"])] = str(r["Data"])
+        for k, parts in found.items():
+            _pc_images[k] = _pc_b64.b64decode("".join(parts[i] for i in sorted(parts)))
+        data = _pc_images.get((pid, n))
+    if data is None: abort(404)
+    kind = _ph_sniff(data)
+    resp = Response(data, mimetype="image/" + ("jpeg" if kind == "jpg" else kind))
+    resp.headers["Cache-Control"] = "private, max-age=86400"
+    return resp
+
+PC_CSS = """<style>.pc-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.pc-pics img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f3f4fb;border:1px solid #d6d9ff;border-radius:12px}
+.pc-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}</style>"""
+
+PC_EMP = PC_CSS + """<div class="head"><div><h1>Picture Connection</h1><p class="mut">Look at the pictures and type what connects them. You get {{max}} tries for each puzzle.</p></div></div>
+{% for p in items %}<div class="card" id="pc{{p.id}}"><h2>Puzzle {{p.no}}</h2>
+<div class="pc-pics">{% for n in range(p.n) %}<img src="/pictures/img/{{p.id}}/{{n}}" alt="Picture {{n+1}}" loading="lazy">{% endfor %}</div>
+{% if p.hint %}<details><summary>Show hint</summary><p>{{p.hint}}</p></details>{% endif %}
+{% if p.solved %}<p><b>&#9989; Correct!</b> The connection is <b>{{p.answer}}</b>.</p>
+{% elif p.left <= 0 %}<p><b>No tries left.</b> The connection was <b>{{p.answer}}</b>.</p>
+{% else %}<form method="post" action="/employee/pictures/{{p.id}}" class="pc-row"><input name="guess" required maxlength="80" placeholder="What is the connection?" autocomplete="off"><button class="primary">Submit</button><span class="mut">Tries left: {{p.left}}</span></form>{% endif %}
+{% if p.winners %}<p class="mut">Solved first by: {{p.winners|join(', ')}}</p>{% endif %}</div>
+{% else %}<div class="card"><p>No puzzles yet. Please check again later.</p></div>{% endfor %}"""
+
+PC_ADMIN = PC_CSS + """<div class="head"><div><h1>Picture Connection</h1><p class="mut">Upload 2 to 4 pictures that share one connection. Active puzzles are visible to all employees.</p></div></div>
+<div class="card"><h2>New puzzle</h2><form method="post" action="/admin/pictures/add" enctype="multipart/form-data" class="grid">
+<label>Pictures (select 2 to 4 together)<input type="file" name="pics" id="pc-files" accept="image/jpeg,image/png,image/webp" multiple required></label>
+<label>Answer (the connection)<input name="answer" maxlength="80" required></label>
+<label>Also accept (comma separated)<input name="also" maxlength="300"></label>
+<label>Hint (optional)<input name="hint" maxlength="200"></label>
+<div><button class="primary" id="pc-go">Add puzzle</button> <span class="mut" id="pc-msg"></span></div></form></div>
+{% for p in items %}<div class="card"><h2>{{p.answer}} <span class="pill">{{p.status}}</span></h2>
+<div class="pc-pics">{% for n in range(p.n) %}<img src="/pictures/img/{{p.id}}/{{n}}" alt="Picture {{n+1}}" loading="lazy">{% endfor %}</div>
+<p class="mut">Also accepted: {{p.also or '-'}} &middot; Hint: {{p.hint or '-'}}</p>
+{% if p.plays %}<table><tr><th>Employee</th><th>Tries</th><th>Result</th><th>Last answer</th><th>Time</th></tr>{% for x in p.plays %}<tr><td>{{x['Employee name']}} ({{x['Employee ID']}})</td><td>{{x['Tries']}}</td><td>{{'Solved' if x['Solved']=='Yes' else 'Not yet'}}</td><td>{{x['Last guess']}}</td><td>{{x['Updated at']}}</td></tr>{% endfor %}</table>{% else %}<p class="mut">No one has answered yet.</p>{% endif %}
+<div class="pc-row">{% for act, label in [('Hidden' if p.status=='Active' else 'Active', 'Hide' if p.status=='Active' else 'Show'), ('Deleted','Delete')] %}<form method="post" action="/admin/pictures/{{p.id}}/status" {% if act=='Deleted' %}onsubmit="return confirm('Delete this puzzle?')"{% endif %}><input type="hidden" name="status" value="{{act}}"><button class="{{'danger' if act=='Deleted' else 'primary'}}">{{label}}</button></form>{% endfor %}</div></div>{% endfor %}
+<script>(function(){var f=document.getElementById('pc-files'),b=document.getElementById('pc-go'),m=document.getElementById('pc-msg');if(!f||!window.DataTransfer||!window.createImageBitmap)return;
+f.addEventListener('change',function(){b.disabled=true;m.textContent='Preparing pictures...';
+Promise.all([].map.call(f.files,function(file,i){return createImageBitmap(file).then(function(img){var k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return new Promise(function(ok){c.toBlob(function(bl){ok(new File([bl],'picture'+i+'.jpg',{type:'image/jpeg'}))},'image/jpeg',0.8)})})}))
+.then(function(list){var d=new DataTransfer();list.forEach(function(x){d.items.add(x)});f.files=d.files;m.textContent=list.length+' picture(s) ready';b.disabled=false}).catch(function(){m.textContent='Could not read one of the pictures. Use JPG, PNG or WEBP.';f.value='';b.disabled=false})})})();</script>"""
+
+@app.route("/employee/pictures")
+@need("employee")
+def employee_pictures():
+    eid = _key(session.get("emp_id", ""))
+    by_puzzle = {}
+    for r in rows(PC_PLAYS): by_puzzle.setdefault(str(r["Puzzle ID"]), []).append(r)
+    items = []
+    for no, pz in enumerate(_pc_puzzles(), 1):
+        if pz.get("Status") != "Active": continue
+        plays = by_puzzle.get(str(pz["Puzzle ID"]), [])
+        mine = next((x for x in plays if _key(x["Employee ID"]) == eid), None)
+        solved = bool(mine and mine["Solved"] == "Yes")
+        left = PC_MAX_TRIES - int(mine["Tries"] or 0) if mine else PC_MAX_TRIES
+        first = sorted((x for x in plays if x["Solved"] == "Yes"), key=lambda x: str(x["Updated at"]))[:3]
+        items.append(dict(id=pz["Puzzle ID"], no=no, n=_pc_count(pz), hint=pz["Hint"], solved=solved, left=left,
+                          answer=pz["Answer"] if solved or left <= 0 else "",    # never sent before the employee has finished
+                          winners=[x["Employee name"] for x in first]))
+    return page(PC_EMP, title=PC_TITLE, items=items[::-1], max=PC_MAX_TRIES)
+
+@app.route("/employee/pictures/<pid>", methods=["POST"])
+@need("employee")
+def employee_pictures_guess(pid):
+    if not _same_origin(): abort(403)
+    guess = request.form.get("guess", "").strip()[:80]
+    pz = _pc_one(pid)
+    if not pz or pz.get("Status") != "Active": abort(404)
+    back = redirect("/employee/pictures#pc" + urllib.parse.quote(pid))
+    if not _pc_norm(guess):
+        flash("Type your answer first.", "error"); return back
+    eid = str(session.get("emp_id", ""))
+    with _pc_lock:
+        mine = next((x for x in _fetch_rows(PC_PLAYS) if str(x["Puzzle ID"]) == pid and _key(x["Employee ID"]) == _key(eid)), None)
+        tries = int(mine["Tries"] or 0) if mine else 0
+        if (mine and mine["Solved"] == "Yes") or tries >= PC_MAX_TRIES: return back
+        right = _pc_norm(guess) in {_pc_norm(a) for a in [pz["Answer"]] + str(pz["Also accept"]).split(",")} - {""}
+        vals = [pid, eid, str(session.get("name", "")), str(tries + 1), "Yes" if right else "No", guess, now_local().strftime("%Y-%m-%d %H:%M:%S")]
+        ws = ws_of(PC_PLAYS)
+        if mine: ws.update(range_name="A%d:G%d" % (mine["_row"], mine["_row"]), values=[vals], value_input_option="RAW")
+        else: ws.append_rows([vals], value_input_option="RAW")
+        invalidate_cache(PC_PLAYS)
+    flash("Correct answer! Well done." if right else "Not quite. Look at the pictures again.", "message" if right else "error")
+    return back
+
+@app.route("/admin/pictures")
+@need("admin")
+def admin_pictures():
+    by_puzzle = {}
+    for r in rows(PC_PLAYS): by_puzzle.setdefault(str(r["Puzzle ID"]), []).append(r)
+    items = [dict(id=p["Puzzle ID"], answer=p["Answer"], also=p["Also accept"], hint=p["Hint"], status=p["Status"], n=_pc_count(p),
+                  plays=sorted(by_puzzle.get(str(p["Puzzle ID"]), []), key=lambda x: (x["Solved"] != "Yes", str(x["Updated at"]))))
+             for p in _pc_puzzles()]
+    return page(PC_ADMIN, title=PC_TITLE, items=items[::-1])
+
+@app.route("/admin/pictures/add", methods=["POST"])
+@need("admin")
+def admin_pictures_add():
+    if not _same_origin(): abort(403)
+    back = redirect("/admin/pictures")
+    answer = request.form.get("answer", "").strip()[:80]
+    files = [f for f in request.files.getlist("pics") if f and f.filename]
+    if not _pc_norm(answer) or not 2 <= len(files) <= 4:
+        flash("Enter the answer and select 2 to 4 pictures.", "error"); return back
+    blobs = [f.read(PC_MAX_BYTES + 1) for f in files]
+    if any(len(b) > PC_MAX_BYTES or not _ph_sniff(b) for b in blobs):
+        flash("Each picture must be a JPG, PNG or WEBP under 300 KB (your browser normally shrinks them automatically).", "error"); return back
+    pid = "PC" + uuid.uuid4().hex[:10]
+    parts = []
+    for n, blob in enumerate(blobs):
+        text = _pc_b64.b64encode(blob).decode()
+        parts += [[pid, str(n), str(i), text[at:at + PC_CHUNK]] for i, at in enumerate(range(0, len(text), PC_CHUNK))]
+    # pictures first: a puzzle is only listed once all of its pictures are saved
+    ws_of(PC_DATA).append_rows(parts, value_input_option="RAW")
+    ws_of(PC_SHEET).append_rows([[pid, answer, request.form.get("also", "").strip()[:300], request.form.get("hint", "").strip()[:200],
+                                  str(len(blobs)), "Active", now_local().strftime("%Y-%m-%d %H:%M:%S")]], value_input_option="RAW")
+    invalidate_cache(PC_SHEET)
+    flash("Puzzle added.")
+    return back
+
+@app.route("/admin/pictures/<pid>/status", methods=["POST"])
+@need("admin")
+def admin_pictures_status(pid):
+    if not _same_origin(): abort(403)
+    status = request.form.get("status", "")
+    pz = next((r for r in _pc_puzzles(live=True) if str(r["Puzzle ID"]) == pid), None)
+    if not pz or status not in ("Active", "Hidden", "Deleted"): abort(404)
+    ws_of(PC_SHEET).update(range_name="F%d" % pz["_row"], values=[[status]], value_input_option="RAW")
+    invalidate_cache(PC_SHEET)
+    return redirect("/admin/pictures")
 
 
 if __name__ == "__main__":

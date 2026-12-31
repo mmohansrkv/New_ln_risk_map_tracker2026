@@ -17077,6 +17077,8 @@ PC_ADMIN = PC_CSS + """<div class="head"><div><h1>Picture Connection</h1><p clas
 <label>Also accept (comma separated)<input name="also" maxlength="300"></label>
 <label>Hint (optional)<input name="hint" maxlength="200"></label>
 <div><button class="primary" id="pc-go">Add puzzle</button> <span class="mut" id="pc-msg"></span></div></form></div>
+<div class="card"><h2>Bulk upload (ZIP)</h2><p class="mut">ZIP with answers.xlsx and the picture folders. Puzzles whose answer already exists are skipped.</p>
+<form method="post" action="/admin/pictures/zip" enctype="multipart/form-data" class="pc-row"><input type="file" name="zip" accept=".zip" required><button class="primary">Upload all puzzles</button></form></div>
 {% for p in items %}<div class="card"><h2>{{p.answer}} <span class="pill">{{p.status}}</span></h2>
 <div class="pc-pics">{% for n in range(p.n) %}<img src="/pictures/img/{{p.id}}/{{n}}" alt="Picture {{n+1}}" loading="lazy">{% endfor %}</div>
 <p class="mut">Also accepted: {{p.also or '-'}} &middot; Hint: {{p.hint or '-'}}</p>
@@ -17164,6 +17166,57 @@ def admin_pictures_add():
     invalidate_cache(PC_SHEET)
     flash("Puzzle added.")
     return back
+
+@app.route("/admin/pictures/zip", methods=["POST"])
+@need("admin")
+def admin_pictures_zip():
+    if not _same_origin(): abort(403)
+    import zipfile, openpyxl
+    back = redirect("/admin/pictures")
+    up = request.files.get("zip")
+    raw = up.read(10 * 1024 * 1024 + 1) if up else b""
+    if not raw or len(raw) > 10 * 1024 * 1024:
+        flash("Choose a ZIP file under 10 MB.", "error"); return back
+    try:
+        z = zipfile.ZipFile(io.BytesIO(raw))
+        names = {i.filename.replace("\\", "/"): i for i in z.infolist() if not i.is_dir()}
+        sheet = next(n for n in names if n.rsplit("/", 1)[-1].lower() == "answers.xlsx")
+        if names[sheet].file_size > 2 * 1024 * 1024: raise ValueError("answers.xlsx too large")
+        table = list(openpyxl.load_workbook(io.BytesIO(z.read(names[sheet])), data_only=True, read_only=True).active.iter_rows(values_only=True))
+        head = [str(h or "").strip().lower() for h in table[0]]
+    except Exception as ex:
+        print("puzzle zip failed:", repr(ex))
+        flash("Could not read the ZIP. It must contain answers.xlsx and the pictures.", "error"); return back
+    base = sheet[:-len("answers.xlsx")]
+    seen = {_pc_norm(p["Answer"]) for p in _pc_puzzles(live=True)}
+    parts, puzzles, skipped = [], [], []
+    for line, row in enumerate(table[1:], 2):
+        rec = dict(zip(head, ["" if v is None else str(v).strip() for v in row]))
+        def col(prefix): return next((v for k, v in rec.items() if k.startswith(prefix)), "")
+        answer = col("answer")[:80]
+        if not _pc_norm(answer): continue
+        if _pc_norm(answer) in seen:
+            skipped.append(f"row {line} (already added)"); continue
+        paths = [base + p for p in (col("picture %d" % n) for n in range(1, 5)) if p]
+        blobs = [z.read(names[p]) for p in paths if p in names and names[p].file_size <= PC_MAX_BYTES]
+        if not 2 <= len(paths) <= 4 or len(blobs) != len(paths) or not all(_ph_sniff(b) for b in blobs):
+            skipped.append(f"row {line} (needs 2 to 4 pictures, each under 300 KB)"); continue
+        pid = "PC" + uuid.uuid4().hex[:10]
+        for n, blob in enumerate(blobs):
+            text = _pc_b64.b64encode(blob).decode()
+            parts += [[pid, str(n), str(i), text[at:at + PC_CHUNK]] for i, at in enumerate(range(0, len(text), PC_CHUNK))]
+        puzzles.append([pid, answer, col("also")[:300], col("hint")[:200], str(len(blobs)), "Active", now_local().strftime("%Y-%m-%d %H:%M:%S")])
+        seen.add(_pc_norm(answer))
+    if puzzles:
+        # small batches keep each Google Sheets request light; pictures are saved first
+        for at in range(0, len(parts), 50):
+            ws_of(PC_DATA).append_rows(parts[at:at + 50], value_input_option="RAW")
+        ws_of(PC_SHEET).append_rows(puzzles, value_input_option="RAW")
+        invalidate_cache(PC_SHEET)
+    flash(f"{len(puzzles)} puzzle(s) added.")
+    if skipped: flash("Skipped: " + ", ".join(skipped), "error")
+    return back
+
 
 @app.route("/admin/pictures/<pid>/status", methods=["POST"])
 @need("admin")

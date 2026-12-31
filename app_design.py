@@ -3961,7 +3961,7 @@ NAVS = {
               ("/admin/email-controls", "Email Controls"), ("/admin/mail-notes", "Mail Notes"),
               ("/admin/notes", "Notes & Messages"), ("/admin/theme", "Theme & Layout")],
     "employee": [("/employee", "Home"), ("/employee/daily", "Daily entry"), ("/employee/leave", "Leave & Permission"),
-                 ("/employee/profile", "Personal details"), ("/employee/productivity", "Productivity Info"), ("/employee/messages", "Mailbox")],
+                 ("/employee/profile", "Personal details"), ("/employee/productivity", "Productivity Info")],
 }
 from functools import lru_cache
 @lru_cache(maxsize=128)
@@ -4444,7 +4444,7 @@ def page(body, title="Productivity Tracker", **ctx):
     try: lead_menu = session.get("role") == "employee" and team_log_access()
     except Exception: lead_menu = False
     if lead_menu:
-        items = [("/employee/team-logs", "Team Logs"), ("/employee/team-audit", "Audit Log"), ("/employee/people", "Employee Details"), ("/employee/profile", "Personal Details"), ("/employee/leave", "Leave & Permission"), ("/employee/messages", "Mailbox")]
+        items = [("/employee/team-logs", "Team Logs"), ("/employee/team-audit", "Audit Log"), ("/employee/people", "Employee Details"), ("/employee/profile", "Personal Details"), ("/employee/leave", "Leave & Permission")]
         if _rep_level(): items.insert(2, ("/employee/emp-report", "Employee Report")); items.insert(3, ("/employee/reports-log", "Reports Log"))
     elif session.get("role") == "employee":
         try:
@@ -9514,8 +9514,6 @@ def employee_hub():
              ("/employee/productivity", "Productivity Info", "Hours and score", "#1d4ed8", "#6d28d9", "M5 20v-7M12 20V4M19 20v-11"),
              ("/employee/team", "Meet The Team", "See your colleagues", "#047857", "#0369a1", "M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2 20c1-6 13-6 14 0M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6")]
     if hide_entry_pages(): tiles = []
-    new_ = nt_unread_count(eid)
-    tiles.append(("/employee/messages", "Mailbox", "%d new" % new_ if new_ else "Admin messages", "#4338ca", "#7c3aed", "M3 6h18v12H3zM3 7l9 7 9-7"))
     return page(HOME_LOOK + EMP_HOME_LAYOUT + '<div class="ehx">' + HUB_PAGE + '<div class="ehx-cal">' + ADMIN_CAL_PAGE + '</div></div>', title="Home", tiles=tiles, **calendar_ctx(eid, "/employee"))
 PICKED_NOTE = """{% if picked != today %}<p class="flash" role="status">Filling the Daily Entry for <b>{{picked}}</b> (selected on the calendar).
 <a href="/employee/leave?date={{picked}}">Apply Leave &amp; Permission instead</a></p>{% endif %}"""
@@ -13949,7 +13947,30 @@ def _mn_loop():
             print("mail notes loop error:", ex)
         time.sleep(30)
 threading.Thread(target=_mn_loop, daemon=True).start()
-MN_PAGE = r"""<div class="head"><div><h1>Mail Notes</h1>
+PASTE_JS = r"""<script>
+/* Paste or drop pictures / GIFs. A GIF keeps its animation only if the GIF file itself is kept, never the still frame some browsers put on the clipboard. */
+window.mediaBind=function(el,add,warn,insertText){
+ function gifUrl(dt){var h=dt.getData('text/html'),t=(dt.getData('text/plain')||'').trim(),u='';
+  if(h){var d=new DOMParser().parseFromString(h,'text/html'),im=d.querySelectorAll('img');if(im.length===1)u=im[0].getAttribute('src')||''}
+  if(!u&&/^https:\/\/\S+$/.test(t))u=t;
+  return /^data:image\/gif|^https:\/\/\S+\.gif([?#]\S*)?$/i.test(u)?u:''}
+ function take(e,dt){if(!dt)return false;
+  var files=Array.prototype.slice.call(dt.files||[]),gif=files.filter(function(f){return f.type==='image/gif'});
+  var url=gif.length?'':gifUrl(dt);
+  if(url){e.preventDefault();warn('Fetching the GIF...');
+   fetch(url,{credentials:'omit'}).then(function(r){return r.blob()}).then(function(b){if(b.type!=='image/gif')throw 0;warn('');add([new File([b],'pasted-'+Date.now()+'.gif',{type:'image/gif'})])})
+   .catch(function(){warn('That website does not allow the GIF to be copied. Save the GIF to your computer, then drag it here or use Attach files.')});return true}
+  if(!files.length)return false;
+  e.preventDefault();warn('');
+  add(files.map(function(f,i){return f.name&&f.name!=='image.png'?f:new File([f],'pasted-'+Date.now()+'-'+i+'.'+(f.type.split('/')[1]||'png').replace('jpeg','jpg'),{type:f.type})}));
+  var t=dt.getData('text/plain');if(t&&insertText&&!/^(https?|file):\S+$/.test(t.trim()))insertText(t);return true}
+ el.addEventListener('paste',function(e){if(!take(e,e.clipboardData)&&insertText){e.preventDefault();insertText(e.clipboardData.getData('text/plain'))}});
+ el.addEventListener('dragover',function(e){if(Array.prototype.indexOf.call(e.dataTransfer.types,'Files')>-1)e.preventDefault()});
+ el.addEventListener('drop',function(e){if(e.dataTransfer.files.length)take(e,e.dataTransfer)});
+};
+</script>"""
+
+MN_PAGE = PASTE_JS + r"""<div class="head"><div><h1>Mail Notes</h1>
 <p class="mut">Write an e-mail, choose who receives it and when it is sent. Format the message with the toolbar (colour, size, bold, italic, underline, alignment, lists); your subject and message are placed in one professional e-mail design (see the live preview). Scheduled mails are sent automatically. All times are {{tz}} time. Only Admin can open this page.</p></div></div>
 {% if not mail_ok %}<div class="warn"><b>&#9888; E-mail service is not set up on the server.</b> Add <code>BREVO_API_KEY</code> (or <code>SMTP_HOST</code>) in the Render Environment settings and redeploy. Nothing can be scheduled until then.</div>{% endif %}
 <form method="post" action="/admin/mail-notes/schedule" id="mn-form" enctype="multipart/form-data" onsubmit="return mnCheck()">
@@ -14022,6 +14043,8 @@ MN_PAGE = r"""<div class="head"><div><h1>Mail Notes</h1>
 <div style="border:1px solid #d0d5dd;border-radius:10px;padding:10px 14px">
 {% for a in form.atts %}<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" name="keep_att" value="{{a.id}}" checked> &#128206; {{a.name}} <span class="mut">({{a.size}}) &mdash; untick to remove</span></label>{% endfor %}
 <input type="file" name="attach" id="mn-att" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.gif,.webp">
+<p id="mn-warn" role="status" style="margin:6px 0 0;color:#b91c1c"></p><div id="mn-thumbs" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"></div>
+<p class="mut" style="margin:6px 0 0"><b>Tip:</b> paste (Ctrl+V) or drag pictures and GIFs straight into the message box. They are shown below the text.</p>
 <p class="mut" style="margin:6px 0 0">PDF, Word, Excel, PowerPoint, CSV, TXT or images. Up to 5 files, 2 MB each, 2.5 MB in total. Sent with the e-mail to every recipient.{% if form.mid %} Files you choose again are added to the ones kept above.{% endif %}</p></div>
 
 <h3 style="margin:18px 0 6px">CC &mdash; copy this e-mail to <span class="mut" style="font-weight:400">(optional, Admin only)</span></h3>
@@ -14145,8 +14168,7 @@ MN_PAGE = r"""<div class="head"><div><h1>Mail Notes</h1>
   sync();});
  ed.addEventListener('input',function(){fixFonts();sync();});
  ed.addEventListener('keyup',saveSel);ed.addEventListener('mouseup',saveSel);document.addEventListener('selectionchange',function(){if(document.activeElement===ed)saveSel();});
- ed.addEventListener('paste',function(e){e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t);});   /* paste as plain text: no foreign fonts / colours */
- function init(){ed.innerHTML=msg.value;rich.value='1';sync();}
+  function init(){ed.innerHTML=msg.value;rich.value='1';sync();}
  function cbs(){return document.querySelectorAll('.mn-cb:not(:disabled)');}
  function shown(){return Array.prototype.filter.call(cbs(),function(c){return c.closest('.mn-emp').style.display!=='none';});}
  function count(){var n=0;cbs().forEach(function(c){if(c.checked)n++;});cnt.textContent=n+' selected';}
@@ -14163,12 +14185,32 @@ MN_PAGE = r"""<div class="head"><div><h1>Mail Notes</h1>
  document.querySelectorAll('.mn-cb').forEach(function(c){c.addEventListener('change',count);});
  window.mnCheck=function(){
   fixFonts();msg.value=ed.innerHTML;rich.value='1';
-  if(!hasText()){alert('Enter the email message.');ed.focus();return false;}
+  if(!hasText()&&!(window.mnHasFiles&&mnHasFiles())){alert('Enter the email message, or add a picture.');ed.focus();return false;}
   if(msg.value.length>20000){alert('The message is too long. Shorten it or remove some formatting.');return false;}
   var sel=document.querySelector('input[name=rmode]:checked').value==='selected',n=0;cbs().forEach(function(c){if(c.checked)n++;});
   if(sel&&!n){alert('Tick at least one employee, or choose All employees.');return false;}
   return confirm(sel?('Schedule this e-mail for '+n+' selected employee(s)?'):'Schedule this e-mail for ALL employees?');};
  modes();count();init();
+})();
+</script>
+<script>
+(function(){var ed=document.getElementById('mn-ed'),inp=document.getElementById('mn-att'),box=document.getElementById('mn-thumbs'),msg=document.getElementById('mn-warn'),kept=[],urls=[];
+ function warn(t){msg.textContent=t||''}
+ function sync(){var d=new DataTransfer();kept.forEach(function(f){d.items.add(f)});inp.files=d.files;draw()}
+ function draw(){urls.forEach(URL.revokeObjectURL);urls=[];box.textContent='';
+  kept.forEach(function(f,i){var c=document.createElement('div');c.style.cssText='position:relative;border:1px solid #d0d5dd;border-radius:10px;padding:6px;max-width:190px;font-size:12px;word-break:break-all';
+   if(/^image\//.test(f.type)){var m=document.createElement('img'),u=URL.createObjectURL(f);urls.push(u);m.src=u;m.alt=f.name;m.style.cssText='display:block;max-width:176px;max-height:140px;border-radius:6px';c.appendChild(m)}
+   c.appendChild(document.createTextNode(f.name+' ('+Math.ceil(f.size/1024)+' KB) '));
+   var x=document.createElement('button');x.type='button';x.textContent='Remove';x.onclick=function(){kept.splice(i,1);warn('');sync()};c.appendChild(x);box.appendChild(c)})}
+ function add(list){var bad='';Array.prototype.forEach.call(list,function(f){
+   var total=kept.reduce(function(a,b){return a+b.size},0),have=document.querySelectorAll('input[name=keep_att]:checked').length;
+   if(have+kept.length>=5)bad='Up to 5 files per e-mail.';
+   else if(f.size>2*1048576)bad=f.name+' is larger than 2 MB.';
+   else if(total+f.size>2500000)bad='Together the files would be larger than 2.5 MB.';
+   else kept.push(f)});sync();warn(bad)}
+ inp.addEventListener('change',function(){var picked=Array.prototype.slice.call(inp.files);add(picked)});
+ mediaBind(ed,add,warn,function(t){ed.focus();document.execCommand('insertText',false,t)});
+ window.mnHasFiles=function(){return kept.length>0||!!document.querySelector('input[name=keep_att]:checked')};
 })();
 </script>"""
 def _mn_badge(st):
@@ -14209,7 +14251,7 @@ def _mn_render(form=None, edit=None):
     att_map = {str(r.get("ID", "")): _mn_att_view(r) for r in rows(MN_SHEET) if _mn_att_list(r)}
     return page(MN_PAGE, title="Mail Notes", att_map=att_map, mail_ok=MAIL_READY, form=form, notices=notices, emps=emps, log=flt[:200], log_total=len(flt), counts=counts,
                 status=status, q=request.args.get("q", ""), today=today_local().isoformat(), tz=os.getenv("APP_TZ", "Asia/Kolkata"),
-                n_recipients=sum(1 for e in emps if e["email"]), template=MAIL_NOTE_HTML)
+                n_recipients=sum(1 for e in emps if e["email"]), template=MAIL_NOTE_HTML.replace("{{logo}}", _mail_logo()))
 @app.route("/admin/mail-notes")
 @need("admin")
 def admin_mail_notes():
@@ -14236,7 +14278,7 @@ def admin_mn_schedule():
     def bad(text): flash(text, "error"); return _mn_render(form)
     if not MAIL_READY: return bad("E-mail is not set up on the server (BREVO_API_KEY or SMTP_HOST).")
     if not form["subject"]: return bad("Enter the email subject.")
-    if not form["message"]: return bad("Enter the email message.")
+    if not form["message"] and not (f.getlist("keep_att") or any(x.filename for x in request.files.getlist("attach"))): return bad("Enter the email message, or add a picture.")
     if len(form["message"]) > _MN_RICH_MAX: return bad("The message is too long. Shorten it or remove some formatting.")
     cc_ok, cc_bad = _mn_parse_cc(form["cc"])
     if cc_bad: return bad("Invalid CC e-mail address: " + ", ".join(cc_bad[:5]) + ". Fix or remove it.")
@@ -14353,7 +14395,7 @@ def admin_mn_preview(mid):
 @need("admin")
 def admin_mn_template():
     _admin_only_mail()
-    return Response(MAIL_NOTE_HTML, mimetype="text/html")
+    return Response(MAIL_NOTE_HTML.replace("{{logo}}", _mail_logo()), mimetype="text/html")
 LOG_MISSED = """<div class="card" id="missed-entries" style="margin-top:22px"><h2>Missed Entries</h2>
 <p class="mut">Working days (weekly off / holidays excluded) with no productivity entry and no leave &middot; today is not included. Same data as Employee Info &rarr; Missed Entries, for all employees. The Employee filter above also applies here.</p>
 <form class="grid no-print" method="get" action="/admin/log#missed-entries">
@@ -15118,7 +15160,7 @@ def _nt_tabs(active):
     on, off = "background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;", "background:#eef0fb;color:#4f46e5;"
     return ('<div class="nt-tabs"><a href="/admin/notes" style="%s%s">Notes &amp; Messages</a><a href="/admin/celebrations-log" style="%s%s">&#127881; Celebrations</a></div>'
             % (base, on if active == "n" else off, base, on if active == "c" else off))
-NOTES_ADM = _nt_tabs("n") + r"""<style>
+NOTES_ADM = PASTE_JS + _nt_tabs("n") + r"""<style>
 .nt-f label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
 .nt-f input[type=text],.nt-f input[type=date],.nt-f select,.nt-f textarea{width:100%;box-sizing:border-box}
 .nt-f textarea{min-height:130px;resize:vertical;line-height:1.5}
@@ -15270,6 +15312,7 @@ NOTES_ADM = _nt_tabs("n") + r"""<style>
  var c1=document.getElementById('nt-clip'),c2=document.getElementById('nt-clip2');if(c1)c1.onclick=open;if(c2)c2.onclick=open;
  pick.onchange=function(){if(pick.files&&pick.files.length)add(pick.files)};
  form.addEventListener('submit',function(){sync()});
+ mediaBind(form,add,note,null);
 })();
 </script>"""
 NA_INDEX, NA_DATA = "Note Attachment Index", "Note Attachment Data"
@@ -15457,20 +15500,50 @@ def _nt_ticker_items(eid):
 def nt_marquee_html():
     data = json.dumps(_nt_ticker_items(session.get("emp_id", "")))
     return NT_MARQUEE.replace("__DATA__", data.replace("</", "<\\/"))
-MAILBOX = """<style>.mbx{white-space:pre-wrap;overflow-wrap:anywhere}.mbx-i{display:block;max-width:min(100%,520px);height:auto;border-radius:10px;margin:10px 0 4px}</style>
+MAILBOX = """<style>.mbx{white-space:pre-wrap;overflow-wrap:anywhere}.mbx-r{overflow-wrap:anywhere;line-height:1.6}.mbx-i{display:block;max-width:min(100%,520px);height:auto;border-radius:10px;margin:10px 0 4px}</style>
 <div class="head"><div><h1>Mailbox</h1><p class="mut">Messages from Admin</p></div></div>
 {% for n in items %}<div class="card"><h2>{% if not n.read %}&#128308; {% endif %}{{n.title or 'Message from Admin'}}</h2>
-<p class="mut">{{n.at|t12}}{% if n.pri!='Normal' %} &middot; <b>{{n.pri}}</b>{% endif %}</p><div class="mbx">{{n.message}}</div>
-{% for a in n.files %}{% if a.kind=='image' %}<a href="/employee/notes/file/{{a.id}}" target="_blank"><img class="mbx-i" loading="lazy" src="/employee/notes/file/{{a.id}}" alt="{{a.name}}"></a>{% endif %}
-<div><a href="/employee/notes/file/{{a.id}}?dl=1">&#128206; {{a.name}} ({{a.size}})</a></div>{% endfor %}</div>
+<p class="mut">{{n.at|t12}}{% if n.pri!='Normal' %} &middot; <b>{{n.pri}}</b>{% endif %}</p>{% if n.html is defined %}<div class="mbx-r">{{n.html|safe}}</div>{% else %}<div class="mbx">{{n.message}}</div>{% endif %}
+{% for a in n.files %}{% set u = a.url or '/employee/notes/file/' ~ a.id %}{% if a.kind=='image' %}<a href="{{u}}" target="_blank"><img class="mbx-i" src="{{u}}" alt="{{a.name}}"></a>{% endif %}
+<div><a href="{{u}}?dl=1">&#128206; {{a.name}}{% if a.size %} ({{a.size}}){% endif %}</a></div>{% endfor %}</div>
 {% else %}<div class="card">No messages yet.</div>{% endfor %}
 <script>fetch('/employee/messages/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:{{items|map(attribute='id')|list|tojson}}})})</script>"""
+def _mn_mine(eid):
+    """IDs of Mail Notes addressed to this employee (one log row per recipient)."""
+    return {str(r.get("Notice ID", "")) for r in rows(MN_LOG) if _key(r.get("Employee ID", "")) == _key(eid)}
+
+def _mn_mailbox(eid):
+    mine, out = _mn_mine(eid), []
+    for r in rows(MN_SHEET):
+        mid = str(r.get("ID", ""))
+        if mid not in mine or str(r.get("Status")) in ("Scheduled", "Cancelled"): continue
+        files = []
+        for a in _mn_att_list(r):
+            ext = a["name"].rsplit(".", 1)[-1].lower()
+            files.append(dict(id=a["id"], name=a["name"], size="%d KB" % max(1, a.get("size", 0) // 1024),
+                              kind="image" if ext in ("png", "jpg", "jpeg", "gif", "webp") else "file", url="/employee/mail-file/%s/%s" % (mid, a["id"])))
+        out.append(dict(id=mid, title=str(r.get("Subject", "")), at=str(r.get("Completed at") or r.get("Send at", "")), pri="Normal", read=True,
+                        html=_mn_body_html(r.get("Message", "")), files=files))
+    return out
+
+@app.route("/employee/mail-file/<mid>/<fid>")
+@need("employee")
+def employee_mail_file(mid, fid):
+    rec = _mn_get(mid, fresh=False)
+    if not rec or mid not in _mn_mine(session["emp_id"]) or str(rec.get("Status")) in ("Scheduled", "Cancelled"): abort(404)
+    if fid not in {a["id"] for a in _mn_att_list(rec)}: abort(404)
+    got = _mn_att_load(mid, {fid}).get(fid)
+    if not got: abort(404)
+    name, mime, data = got
+    r = Response(data, mimetype=mime if mime in _MN_IMG and request.args.get("dl") != "1" else "application/octet-stream")
+    r.headers["Content-Disposition"] = ("inline" if mime in _MN_IMG and request.args.get("dl") != "1" else "attachment") + "; filename*=UTF-8''" + urllib.parse.quote(name)
+    r.headers["X-Content-Type-Options"] = "nosniff"; r.headers["Cache-Control"] = "private, max-age=3600"
+    return r
+
 @app.route("/employee/messages")
 @need("employee")
 def employee_messages():
-    items, atts = nt_for(session["emp_id"]), _na_list()
-    for n in items: n["files"] = atts.get(n["id"], [])
-    return page(MAILBOX, title="Mailbox", items=items)
+    return redirect("/employee")  # Mailbox removed from the Employee panel
 @app.route("/employee/messages/read", methods=["POST"])
 @need("employee")
 def employee_messages_read():

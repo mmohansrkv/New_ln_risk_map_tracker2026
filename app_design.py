@@ -2821,8 +2821,8 @@ html body .app.emp3d table tbody tr:hover td{background:#f4f3ff}
 <a class="prof-out" href="/logout">Logout</a></div>
 </aside>
 <script>document.addEventListener('click',function(e){var cc=e.target.closest&&e.target.closest('details.cal');document.querySelectorAll('details.cal[open]').forEach(function(x){if(x!==cc)x.open=false});if(e.target.closest&&e.target.closest('.ng'))return;document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.cal[open]').forEach(function(x){x.open=false});if(e.key==='Escape')document.querySelectorAll('.ng.open').forEach(function(x){x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')})});</script>
-<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></main></div>
-{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div></div>{% endif %}
+<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}">{{m}}</p>{% endfor %}<div class="mbody">{{body|safe}}</div><div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></main></div>
+{% else %}<div class="lg"><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div><div class="blob b3" aria-hidden="true"></div>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{'err' if c=='error' else ''}}" style="{{'' if c=='error' else 'background:#fff'}}">{{m}}</p>{% endfor %}{{body|safe}}<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div></div>{% endif %}
 {% if att_json %}<script>window.ATT={{att_json|safe}};window.HOL={{hol_json|safe}};window.PRM={{prm_json|safe}};window.SRVTODAY="{{srv_today}}";{% if hol_only %}window.HOLONLY=true;{% endif %}</script>{% endif %}
 {% if session.role and not bare %}<script>
 (function(){var g=document.getElementById('cal_g');if(!g)return;var d=document.getElementById('cal');
@@ -5425,7 +5425,7 @@ def _lt_template(tid):
                  '<div class="sp3 tor" style="--s:110px;--k:#6ee7b7;right:8%;bottom:12%;--d:-3s"></div><div class="sp3" style="--s:54px;--k:#fcd34d;left:15%;bottom:14%;--d:-1s"></div>'
                  + _lt_cube(44, "left:30%", "top:7%", -2, 15, True) + c)
     tpl = ('<style>' + _LT_BASE + _LT_CSS[tid] + '</style><div class="ltw t-' + tid + '{{ \' adm\' if role==\'admin\' else \'\' }}">' + inner
-           + '<div class="ft">@2026_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
+           + '<div class="ft">@2027_Mobius365 | LN_Map_AI</div></div>' + _LT_TILT
            + '{% if not preview %}' + _LOGIN_WT + _LOGIN_MAIN + '{% endif %}')
     _LT_TPL[tid] = tpl
     return tpl
@@ -7805,7 +7805,7 @@ box-shadow:0 1px 0 #fff inset,0 30px 60px -16px #0009,0 0 0 1px #ffffff55,0 0 44
  <div class="wl-card"><h1>Welcome, {{session.name}}</h1>
  <p>{{ 'Syncing live data from the server' if session.role=='admin' else 'Securely connecting to the server' }}&hellip;</p>
  <div class="wl-bar"><i></i></div><div class="wl-st">{{ 'RECEIVING DATA' if session.role=='admin' else 'SENDING DATA' }}</div><div class="wl-st" style="margin-top:6px;font-weight:500"><span id="wl_msg">&nbsp;</span></div></div>
-<div class="site-foot" role="contentinfo">@2026_Mobius365 | LN_Map_AI</div>
+<div class="site-foot" role="contentinfo">@2027_Mobius365 | LN_Map_AI</div>
 </div>
 <script>
 (function(){
@@ -12506,7 +12506,7 @@ def _mail_shell(tone, title, preheader, inner, logo=None):
         '<tr><td height="14" style="height:14px;font-size:0;line-height:14px">&nbsp;</td></tr>'
         + inner +
         f'<tr><td style="padding:24px 30px 24px 30px;{_MB}"><div style="border-top:2px dashed #cfe8ea;padding-top:16px;font-size:15px;line-height:1.55;color:#173b45">Thanks,<br><b style="{F}">Productivity Tracker (LN_Map)</b></div></td></tr></table>'
-        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2026_Mobius365 | LN_Map_AI</p>'
+        f'<p style="{_MB}margin:16px 0 0 0;font-size:12px;color:#4f6b74">This is an automated email. Please do not reply to this email.<br>@2027_Mobius365 | LN_Map_AI</p>'
         '</td></tr></table></body></html>')
 def _html3d(nm, preheader, lead_html, middle_html, link, cta_text, tone="info"):
     import html as _h

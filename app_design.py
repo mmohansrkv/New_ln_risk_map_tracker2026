@@ -7020,6 +7020,12 @@ LP_LOG = """<div class="head"><div><h1>Leave &amp; Permission Log</h1>
 <label>To date (optional)<input type="date" name="d2"></label>
 <label>Holiday name<input name="name" placeholder="e.g. Diwali" required></label>
 <button class="primary">Mark as Holiday</button></form></div>
+<div class="card no-print"><h2>&#127881; Add Holidays from Google</h2><p class="mut">Type the holiday names, separated by commas. Dates are taken from Google's India holiday calendar. Check them after adding.</p>
+<form method="post" action="/admin/leave-permission/holiday/google" class="grid">
+<input type="hidden" name="next" value="{{here}}">
+<label>Year<input type="number" name="year" min="2020" max="2040" value="2027" required></label>
+<label>Holiday names<textarea name="names" rows="3" required>New Year, Pongal, Republic Day, Tamil New Year, May Day, Independence Day, Vinayaka Chaturthi, Gandhi Jayanti, Ayudha Pooja, Deepavali, Christmas</textarea></label>
+<button class="primary">Fetch and add</button></form></div>
 <div class="kpis">
 <div class="kpi"><span>Leave requests</span><b>{{n_leave}}</b></div>
 <div class="kpi"><span>Leave days</span><b>{{leave_days}}</b></div>
@@ -7162,6 +7168,63 @@ def admin_holiday_add():
         ws_of("Holidays").append_rows(new, value_input_option="RAW"); invalidate_cache("Holidays")
     flash(f"{len(new)} holiday date(s) marked as '{name}'." if new else "Those dates are already holidays.")
     return redirect(back)
+# ---- holiday dates from Google's public "Holidays in India" calendar ----
+GH_URL = os.getenv("HOLIDAY_ICS_URL", "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics")
+GH_MAJOR = ["New Year", "Pongal", "Republic Day", "Tamil New Year", "May Day", "Independence Day", "Vinayaka Chaturthi",
+            "Gandhi Jayanti", "Ayudha Pooja", "Deepavali", "Christmas"]
+GH_ALIAS = {"newyear": ["newyearsday"], "deepavali": ["diwali", "diwalideepavali"], "diwali": ["diwalideepavali", "deepavali"],
+            "vinayakachaturthi": ["ganeshchaturthi"], "gandhijayanti": ["mahatmagandhijayanti"], "ayudhapooja": ["mahanavami"],
+            "christmas": ["christmasday"], "mayday": ["labourday", "internationalworkersday"]}
+GH_FIXED = {"newyear": (1, 1), "republicday": (1, 26), "tamilnewyear": (4, 14), "mayday": (5, 1),
+            "independenceday": (8, 15), "gandhijayanti": (10, 2), "christmas": (12, 25)}
+
+def _gh_key(t): return re.sub(r"[^a-z]", "", re.sub(r"\(.*?\)", "", str(t).lower()))
+
+def _gh_events(text, year):
+    text = re.sub(r"\r?\n[ \t]", "", text)    # unfold long lines
+    out = []
+    for block in text.split("BEGIN:VEVENT")[1:]:
+        d = re.search(r"DTSTART[^:\n]*:(\d{8})", block); n = re.search(r"SUMMARY[^:\n]*:([^\r\n]*)", block)
+        if d and n and d.group(1)[:4] == str(year):
+            out.append((dt.datetime.strptime(d.group(1), "%Y%m%d").date(), _gh_key(n.group(1))))
+    return out
+
+def _gh_find(name, year, events):
+    k = _gh_key(name)
+    for want in [k] + GH_ALIAS.get(k, []):
+        hit = sorted({d for d, n in events if n == want})
+        if hit: return hit[0]
+    return dt.date(year, *GH_FIXED[k]) if k in GH_FIXED else None
+
+@app.route("/admin/leave-permission/holiday/google", methods=["POST"])
+@need("admin")
+def admin_holiday_google():
+    if not _same_origin(): abort(403)
+    nxt = request.form.get("next", "")
+    back = redirect(nxt if nxt.startswith("/admin/") else "/admin/leave-permission")
+    names = [n.strip()[:60] for n in re.split(r"[,\n]", request.form.get("names", "")) if n.strip()][:40]
+    year = request.form.get("year", "")
+    if not names or not (year.isdigit() and 2020 <= int(year) <= 2040):
+        flash("Enter the holiday names and a valid year.", "error"); return back
+    year = int(year)
+    try:
+        r = requests.get(GH_URL, timeout=15); r.raise_for_status()
+        r.encoding = "utf-8"; events = _gh_events(r.text, year)
+    except Exception as ex:
+        print("Google holiday fetch failed:", repr(ex))
+        flash("Could not reach Google Calendar. Try again, or use Mark a Holiday with the date.", "error"); return back
+    have, new, added, missing = holidays(), [], [], []
+    for name in names:
+        d = _gh_find(name, year, events)
+        if not d: missing.append(name)
+        elif str(d) not in have:
+            new.append([str(d), name]); have.add(str(d)); added.append(f"{name} ({d.strftime('%d %b')})")
+    if new:
+        ws_of("Holidays").append_rows(new, value_input_option="RAW"); invalidate_cache("Holidays")
+    flash(f"Added: {', '.join(added)}." if added else "No new holidays added.")
+    if missing: flash("Not found, add by date: " + ", ".join(missing), "error")
+    return back
+
 @app.route("/admin/leave-permission/holiday/delete", methods=["POST"])
 @need("admin")
 def admin_holiday_delete():
@@ -9307,15 +9370,19 @@ ADMIN_CAL_PAGE = """<style>
 .dc-w{border:2px dashed #1e1b4b}
 html body .dc-tag.dc-o.dc-o{background:#7c3aed;color:#fff!important}
 .dc-day summary{cursor:pointer}
+html body .cx.cx.cx.cx.cx.cx.cx .dc-day.hol{background:linear-gradient(180deg,#e11d48 0 9px,#fff1f2 9px);border:2px solid #fb7185;color:#9f1239;padding-top:13px}
+.dc-hol{display:block;margin-top:4px;padding:3px 6px;border-radius:6px;background:#e11d48;color:#fff!important;font-weight:700;font-size:12px;line-height:1.3}
+.dc-hlist{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.dc-hlist span{padding:4px 12px;border-radius:99px;background:#ffe4e6;color:#9f1239;font-weight:700}
+@media(max-width:560px){html body .cx .dc-day .dc-hol{height:6px;padding:0;font-size:0}}
 </style>
 <div class="cx"><div class="head"><h1>{{heading}} &middot; {{label}}</h1></div>
 <div class="dc-bar"><a href="?month={{prev}}">&lsaquo; Previous</a><a href="{{base}}">Today</a><a href="?month={{nxt}}">Next &rsaquo;</a>
 <span class="dc-tag dc-l">Leave: {{n.l}}</span><span class="dc-tag dc-p">Permission: {{n.p}}</span><span class="dc-tag dc-m">Missing entry: {{n.m}}</span><span class="dc-tag dc-e">Entry submitted</span><span class="dc-tag dc-o">Weekend OT: {{'%g' % ot}} hr</span><span class="dc-tag dc-w">Awaiting approval</span>{% if mine %}<span class="dc-tag">Present: <b>{{present}}</b> &middot; Absent: <b>{{absent}}</b></span>{% endif %}</div>
 <div class="dc-wrap"><div class="dc-grid">{% for w in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<div class="dc-h">{{w}}</div>{% endfor %}
 {% for i in range(lead) %}<div></div>{% endfor %}
-{% for c in cells %}<div class="dc-day{{' off' if c.off}}{{' today' if c.today}}" data-d="{{c.date}}" data-go="{{c.link}}" data-h="{{c.hol}}"{% if mine %} data-mine="1" data-gl="{{c.label}}" data-lv="{{c.leave}}" data-nd="{{c.no_daily}}" data-nl="{{c.no_leave}}"{% endif %} tabindex="0" role="button"><b>{{c.day}}</b> {{c.hol}}
+{% for c in cells %}<div class="dc-day{{' hol' if c.hol}}{{' off' if c.off}}{{' today' if c.today}}" data-d="{{c.date}}" data-go="{{c.link}}" data-h="{{c.hol}}"{% if mine %} data-mine="1" data-gl="{{c.label}}" data-lv="{{c.leave}}" data-nd="{{c.no_daily}}" data-nl="{{c.no_leave}}"{% endif %} tabindex="0" role="button"><b>{{c.day}}</b>{% if c.hol %}<span class="dc-hol">&#127881; {{c.hol}}</span>{% endif %}
 {% for k,t in [('l','Leave'),('p','Permission'),('m','Missing'),('e','Entry')] %}{% set L=c.a.get(k,[]) %}{% if L %}<span class="dc-tag dc-{{k}}{{' dc-w' if k in 'lp' and L|selectattr(2)|list}}"><b>{{t}}</b>{% if not mine %}: {{L|length}}{% elif k in 'lp' %} {{L[0][1]}}{% endif %}</span>{% endif %}{% endfor %}{% if c.a.get('o') %}<span class="dc-tag dc-o"><b>OT</b> {{'%g' % c.a['o']|sum(attribute=1)}}h</span>{% endif %}</div>{% endfor %}
-</div></div></div>""" + CX_JS
+</div></div>{% set hl=cells|selectattr('hol')|list %}{% if hl %}<div class="dc-hlist"><b>Holidays this month</b>{% for c in hl %}<span>{{c.day}} &middot; {{c.hol}}</span>{% endfor %}</div>{% endif %}</div>""" + CX_JS
 def _face(g):
     hair = {"f": '<path fill="#2b1b3f" d="M22 52C14 14 86 14 78 52L82 82H66L68 46C54 44 42 38 36 30C36 40 32 46 31 48L34 82H18Z"/>',
             "m": '<path fill="#1d2440" d="M30 44C24 18 52 14 66 22C76 24 74 36 71 46C68 34 62 31 54 33C44 35 38 32 35 34Z"/>'}.get(g, '<path fill="#33294f" d="M30 42C28 14 72 14 70 42C60 30 40 30 30 42Z"/>')

@@ -4576,7 +4576,7 @@ def page(body, title="Productivity Tracker", **ctx):
         except Exception as ex_:
             print("Employee Report menu check failed:", repr(ex_))
         try:
-            if mz_active(session.get("emp_id", "")): items.append(("/employee/mahizhchi", MZ_TITLE))
+            if mz_active(session.get("emp_id", "")): items.append(("/employee/mahizhchi", MZ_TITLE)); items.append(("/employee/pictures", PC_TITLE))
         except Exception as e:
             print("Mahizhchi menu check failed (are the Mahizhchi sheets created? restart the app once):", e)
         try:
@@ -4584,7 +4584,6 @@ def page(body, title="Productivity Tracker", **ctx):
         except Exception as e:
             print("Multiplayer Game menu check failed:", repr(e))
     if session.get("role") == "employee" and not any(h == "/employee/team" for h, _l in items): items.append(("/employee/team", "Meet The Team"))
-    if session.get("role") == "employee": items.append(("/employee/pictures", PC_TITLE))
     nav = [(h, l, p == h or (h != "/employee" and p.startswith(h + "/")), []) for h, l in items]
     if session.get("role") == "admin":
         view = request.args.get("view", "")
@@ -9192,7 +9191,7 @@ body .app .hub .hub-nav a{background:linear-gradient(150deg,#1b2160,#0a1030) pad
 body .app .hub .hub-nav a:hover{box-shadow:0 24px 40px -18px #22d3ee,inset 0 0 50px -12px var(--a)}
 body .app .hub .hub-nav svg{stroke:#67e8f9;filter:drop-shadow(0 0 6px #22d3ee)}
 body .app .hub #cal .cal-h,body .app .hub #cal .cal-today{background:linear-gradient(100deg,#111660,#6d28d9,#0e7490)!important}
-.app:has(.hub) aside :is(a[href="/employee"],a[href="/employee/daily"],a[href="/employee/leave"],a[href="/employee/profile"],a[href="/employee/productivity"],a[href="/employee/team"]){display:none!important}
+.app:has(.hub) aside :is(a[href="/employee"],a[href="/employee/daily"],a[href="/employee/leave"],a[href="/employee/profile"],a[href="/employee/productivity"],a[href="/employee/team"],a[href="/employee/mahizhchi"],a[href="/employee/pictures"]){display:none!important}
 </style>"""
 APPLIED_JS = """<style>
 body .app #cal .cal-g :is(.lv,.l,.sl){background:#fdba74!important}
@@ -9639,6 +9638,9 @@ def employee_hub():
              ("/employee/productivity", "Productivity Info", "Hours and score", "#1d4ed8", "#6d28d9", "M5 20v-7M12 20V4M19 20v-11"),
              ("/employee/team", "Meet The Team", "See your colleagues", "#047857", "#0369a1", "M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2 20c1-6 13-6 14 0M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6")]
     if hide_entry_pages(): tiles = []
+    if _pc_access(eid):
+        tiles += [("/employee/mahizhchi", MZ_TITLE, "Questions and games", "#be185d", "#7c3aed", "M12 21C5 16 3 12 3 8.500a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 3.500-2 7.500-9 12.500z"),
+                  ("/employee/pictures", PC_TITLE, "Guess the connection", "#c2410c", "#0e7490", "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9a1 1 0 1 0 0 .01")]
     return page(HOME_LOOK + EMP_HOME_LAYOUT + '<div class="ehx">' + HUB_PAGE + '<div class="ehx-cal">' + ADMIN_CAL_PAGE + '</div></div>', title="Home", tiles=tiles, **calendar_ctx(eid, "/employee"))
 PICKED_NOTE = """{% if picked != today %}<p class="flash" role="status">Filling the Daily Entry for <b>{{picked}}</b> (selected on the calendar).
 <a href="/employee/leave?date={{picked}}">Apply Leave &amp; Permission instead</a></p>{% endif %}"""
@@ -17024,6 +17026,11 @@ def _pc_norm(t):
     """Ignore case, spaces and punctuation (Tamil vowel signs are kept)."""
     return "".join(c for c in str(t or "").casefold() if _pc_ud.category(c)[0] in "LNM")
 
+def _pc_access(eid):
+    try: return mz_active(eid)
+    except Exception as ex:
+        print("Picture Connection access check failed:", repr(ex)); return False
+
 def _pc_puzzles(live=False):
     src = _fetch_rows(PC_SHEET) if live else rows(PC_SHEET)
     return [r for r in src if str(r.get("Puzzle ID", "")) and r.get("Status") != "Deleted"]
@@ -17039,7 +17046,7 @@ def _pc_count(r):
 @app.route("/pictures/img/<pid>/<int:n>")
 def pc_image(pid, n):
     role = session.get("role")
-    if role not in ("admin", "employee"): abort(403)
+    if role not in ("admin", "employee") or (role == "employee" and not _pc_access(session.get("emp_id", ""))): abort(403)
     pz = _pc_one(pid)
     if not pz or (role == "employee" and pz.get("Status") != "Active"): abort(404)
     data = _pc_images.get((pid, n))
@@ -17092,6 +17099,7 @@ Promise.all([].map.call(f.files,function(file,i){return createImageBitmap(file).
 @app.route("/employee/pictures")
 @need("employee")
 def employee_pictures():
+    if not _pc_access(session.get("emp_id", "")): return redirect("/employee")
     eid = _key(session.get("emp_id", ""))
     by_puzzle = {}
     for r in rows(PC_PLAYS): by_puzzle.setdefault(str(r["Puzzle ID"]), []).append(r)
@@ -17111,7 +17119,7 @@ def employee_pictures():
 @app.route("/employee/pictures/<pid>", methods=["POST"])
 @need("employee")
 def employee_pictures_guess(pid):
-    if not _same_origin(): abort(403)
+    if not _same_origin() or not _pc_access(session.get("emp_id", "")): abort(403)
     guess = request.form.get("guess", "").strip()[:80]
     pz = _pc_one(pid)
     if not pz or pz.get("Status") != "Active": abort(404)

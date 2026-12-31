@@ -1680,6 +1680,7 @@ def wts_write(emps):
 def wts_apply(keys):
     wts_write([e for e in rows("Employees") if _key(e["Employee ID"]) in keys])
     _set_setting(WTS_CFG_KEY, "Yes")
+import functools
 def need(role=None):
     def deco(f):
         @wraps(f)
@@ -3960,7 +3961,7 @@ NAVS = {
               ("/admin/email-controls", "Email Controls"), ("/admin/mail-notes", "Mail Notes"),
               ("/admin/notes", "Notes & Messages"), ("/admin/theme", "Theme & Layout")],
     "employee": [("/employee", "Home"), ("/employee/daily", "Daily entry"), ("/employee/leave", "Leave & Permission"),
-                 ("/employee/profile", "Personal details"), ("/employee/productivity", "Productivity Info")],
+                 ("/employee/profile", "Personal details"), ("/employee/productivity", "Productivity Info"), ("/employee/messages", "Mailbox")],
 }
 from functools import lru_cache
 @lru_cache(maxsize=128)
@@ -4443,7 +4444,7 @@ def page(body, title="Productivity Tracker", **ctx):
     try: lead_menu = session.get("role") == "employee" and team_log_access()
     except Exception: lead_menu = False
     if lead_menu:
-        items = [("/employee/team-logs", "Team Logs"), ("/employee/team-audit", "Audit Log"), ("/employee/people", "Employee Details"), ("/employee/profile", "Personal Details"), ("/employee/leave", "Leave & Permission")]
+        items = [("/employee/team-logs", "Team Logs"), ("/employee/team-audit", "Audit Log"), ("/employee/people", "Employee Details"), ("/employee/profile", "Personal Details"), ("/employee/leave", "Leave & Permission"), ("/employee/messages", "Mailbox")]
         if _rep_level(): items.insert(2, ("/employee/emp-report", "Employee Report")); items.insert(3, ("/employee/reports-log", "Reports Log"))
     elif session.get("role") == "employee":
         try:
@@ -9513,6 +9514,8 @@ def employee_hub():
              ("/employee/productivity", "Productivity Info", "Hours and score", "#1d4ed8", "#6d28d9", "M5 20v-7M12 20V4M19 20v-11"),
              ("/employee/team", "Meet The Team", "See your colleagues", "#047857", "#0369a1", "M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M2 20c1-6 13-6 14 0M16 5a3 3 0 0 1 0 6M18 14c3 1 4 3 4 6")]
     if hide_entry_pages(): tiles = []
+    new_ = nt_unread_count(eid)
+    tiles.append(("/employee/messages", "Mailbox", "%d new" % new_ if new_ else "Admin messages", "#4338ca", "#7c3aed", "M3 6h18v12H3zM3 7l9 7 9-7"))
     return page(HOME_LOOK + EMP_HOME_LAYOUT + '<div class="ehx">' + HUB_PAGE + '<div class="ehx-cal">' + ADMIN_CAL_PAGE + '</div></div>', title="Home", tiles=tiles, **calendar_ctx(eid, "/employee"))
 PICKED_NOTE = """{% if picked != today %}<p class="flash" role="status">Filling the Daily Entry for <b>{{picked}}</b> (selected on the calendar).
 <a href="/employee/leave?date={{picked}}">Apply Leave &amp; Permission instead</a></p>{% endif %}"""
@@ -13737,9 +13740,9 @@ def _mn_body_html(text):
     if str(text).startswith(_MN_MARK): return _mn_clean(str(text)[len(_MN_MARK):])
     paras = [p.strip() for p in re.split(r"\n\s*\n", str(text).replace("\r\n", "\n")) if p.strip()]
     return "".join('<p style="margin:0 0 14px 0;">' + _h.escape(p).replace("\n", "<br>") + "</p>" for p in paras)
-def mail_note_html(subject, message):
+def mail_note_html(subject, message, imgs=()):
     import html as _h
-    vals = {"subject": _h.escape(str(subject)), "message": _mn_body_html(message), "logo": _mail_logo()}
+    vals = {"subject": _h.escape(str(subject)), "message": _mn_body_html(message) + "".join('<p><img src="%s" alt="%s" style="max-width:100%%;height:auto"></p>' % (u, _h.escape(n)) for u, n in imgs), "logo": _mail_logo()}
     return re.sub(r"\{\{(\w+)\}\}", lambda m: vals.get(m.group(1), m.group(0)), MAIL_NOTE_HTML)
 _MN_CC_MAX = 20
 def _mn_parse_cc(raw):
@@ -13802,6 +13805,21 @@ def _mn_att_load(mid, only=None):
         if r[0] != str(mid) or (only and r[1] not in only): continue
         parts.setdefault(r[1], dict(name=r[2], mime=r[3], ch={}))["ch"][int(r[5] or 0)] = r[6]
     return {fid: (p["name"], p["mime"], base64.b64decode("".join(p["ch"][k] for k in sorted(p["ch"])))) for fid, p in parts.items()}
+_MN_IMG = ("image/png", "image/jpeg", "image/gif", "image/webp")
+def _public_url():
+    return (os.environ.get("PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or _setting("public_url")).rstrip("/")
+def _mn_sig(mid, fid):
+    return hmac.new(str(app.secret_key).encode(), ("mnimg|%s|%s" % (mid, fid)).encode(), "sha256").hexdigest()[:32]
+@functools.lru_cache(maxsize=12)
+def _mn_img(mid, fid):
+    got = _mn_att_load(mid, {fid}).get(fid)
+    if not got or got[1] not in _MN_IMG: abort(404)
+    return got
+@app.route("/mail-img/<mid>/<fid>/<sig>")
+def mail_note_image(mid, fid, sig):
+    if not hmac.compare_digest(sig.encode(), _mn_sig(mid, fid).encode()): abort(404)
+    name, mime, data = _mn_img(mid, fid)
+    return Response(data, mimetype=mime, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400"})
 def mail_note_message(emp, rec, atts=None):
     msg = EmailMessage()
     msg["Subject"] = re.sub(r"[\r\n]+", " ", str(rec["Subject"])).strip()
@@ -13809,8 +13827,17 @@ def mail_note_message(emp, rec, atts=None):
     _cc = _mn_cc_list(rec, emp["email"])
     if _cc: msg["Cc"] = ", ".join(_cc)
     msg.set_content(f"{_mn_plain(rec['Message'])}\n\nThis is an automated email. Please do not reply to this email.\n\nThanks,\nProductivity Tracker (LN_Map)")
-    msg.add_alternative(mail_note_html(rec["Subject"], rec["Message"]), subtype="html")
+    pics = [(a["id"], x) for a, x in zip(_mn_att_list(rec), atts or []) if x[1] in _MN_IMG]
+    # SMTP embeds pictures in the mail; Brevo cannot, so they load from a signed link on this site
+    base = _public_url() if BREVO_API_KEY else ""
+    imgs = [("%s/mail-img/%s/%s/%s" % (base, rec["ID"], f, _mn_sig(rec["ID"], f)) if base else "cid:" + f, x[0])
+            for f, x in pics if base or not BREVO_API_KEY]
+    msg.add_alternative(mail_note_html(rec["Subject"], rec["Message"], imgs), subtype="html")
+    embedded = [] if BREVO_API_KEY else pics
+    for f, (name, mime, data) in embedded:
+        msg.get_payload()[-1].add_related(data, "image", mime.split("/")[1], cid="<%s>" % f, filename=name, disposition="inline")
     for name, mime, data in (atts or []):
+        if any(x[2] is data for _f, x in embedded): continue
         mt, st = (mime.split("/", 1) + ["octet-stream"])[:2]
         msg.add_attachment(data, maintype=mt, subtype=st, filename=name)
     return msg
@@ -14195,6 +14222,11 @@ def admin_maintenance_email_old(): return redirect("/admin/mail-notes")
 @need("admin")
 def admin_mn_schedule():
     _admin_only_mail()
+    try:
+        root = request.url_root.rstrip("/")
+        if "localhost" not in root and "127.0.0.1" not in root: root = root.replace("http://", "https://")
+        if BREVO_API_KEY and root != _setting("public_url"): _set_setting("public_url", root)
+    except Exception as ex: print("public url not saved:", repr(ex))
     f = request.form
     form = dict(atts=[], mid=(f.get("mid") or "").strip(), subject=re.sub(r"[\r\n]+", " ", f.get("subject", "")).strip()[:150],
                 message=_mn_posted_message(f),
@@ -14315,7 +14347,8 @@ def admin_mn_preview(mid):
     _admin_only_mail()
     rec = _mn_get(mid, fresh=False)
     if not rec: abort(404)
-    return Response(mail_note_html(rec["Subject"], rec["Message"]), mimetype="text/html")
+    imgs = [("/admin/mail-notes/%s/file/%s" % (mid, a["id"]), a["name"]) for a in _mn_att_list(rec) if a["name"].lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp"))]
+    return Response(mail_note_html(rec["Subject"], rec["Message"], imgs), mimetype="text/html")
 @app.route("/admin/mail-notes/template")
 @need("admin")
 def admin_mn_template():
@@ -15130,11 +15163,11 @@ NOTES_ADM = _nt_tabs("n") + r"""<style>
 .nt-det .rd{color:#047857}.nt-det .un{color:#b91c1c}
 </style>
 <div class="card nt-f"><h2>{{ 'Edit note / message' if f.id else 'Send a note / message to employees' }}</h2>
-<p class="mut">Notes and messages scroll as a marquee (left to right) at the top of the employees' Daily Entry page, only between the Display and Stop times. You decide exactly who can view each one.</p>
+<p class="mut">Notes and messages scroll as a marquee (left to right) at the top of the employees' Daily Entry page and appear with images and GIFs in their Mailbox, only between the Display and Stop times. You decide exactly who can view each one.</p>
 <form method="post" action="/admin/notes/save" id="nt-form" enctype="multipart/form-data">
 <input type="hidden" name="id" value="{{f.id}}">
 <label>Title <span class="mut">(optional)</span><input type="text" name="title" maxlength="120" value="{{f.title}}" placeholder="e.g. Holiday notice / Target update"></label>
-<label>Message<span class="nt-ta"><textarea name="message" id="nt-msg" maxlength="5000" required placeholder="Type a short note or a longer message...">{{f.message}}</textarea><button type="button" class="nt-clipi" id="nt-clip" title="Attach files (images, PDF, Word, Excel ...)" aria-label="Attach files">&#128206;</button></span></label>
+<label>Message<span class="nt-ta"><textarea name="message" id="nt-msg" maxlength="5000" placeholder="Type a short note or a longer message...">{{f.message}}</textarea><button type="button" class="nt-clipi" id="nt-clip" title="Attach files (images, PDF, Word, Excel ...)" aria-label="Attach files">&#128206;</button></span></label>
 <div class="nt-att"><div class="nt-attbar"><button type="button" class="back sm" id="nt-clip2">&#128206; Attach files</button><span class="mut">Images, PDF, Word, Excel and other files &middot; up to 6 files, 3 MB each &middot; images preview below before you send</span></div>
 <input type="file" id="nt-pick" multiple hidden><input type="file" name="files" id="nt-real" multiple hidden>
 {% if f.atts %}<div class="nt-thumbs">{% for a in f.atts %}<label class="nt-th ex" title="Tick to remove this file when you save"><span class="nt-ic">{{a.ic}}</span><span class="nt-nm">{{a.name}}</span><small>{{a.size}}</small><span class="nt-rm"><input type="checkbox" name="rm_att" value="{{a.id}}"> remove</span></label>{% endfor %}</div>{% endif %}
@@ -15302,14 +15335,18 @@ def _na_load(aid):
     recs = _with_retry(ws.get_values, "A%d:C%d" % (min(hit), max(hit)))
     pieces = sorted(((int(float(r[1])), r[2] if len(r) > 2 else "") for r in recs if r and r[0] == aid), key=lambda x: x[0])
     return base64.b64decode("".join(p for _, p in pieces))
+@functools.lru_cache(maxsize=12)
+def _na_cached(aid):
+    data = _na_load(aid)
+    if data is None: abort(404)
+    return data
 def _na_serve(aid, role):
     meta = next((r for r in rows(NA_INDEX) if str(r.get("Attachment ID", "")).strip() == aid and str(r.get("Status", "")).strip() != "Deleted"), None)
     if not meta: abort(404)
     if role == "employee":
         note = next((n for n in rows(NT_SHEET) if str(n.get("Note ID", "")).strip() == str(meta.get("Note ID", "")).strip()), None)
         if not note or not _nt_visible(note, session.get("emp_id", "")): abort(404)
-    data = _na_load(aid)
-    if data is None: abort(404)
+    data = _na_cached(aid)
     is_img = str(meta.get("Kind", "")).strip() == "image" and bool(_gc_img_mime(data))
     inline = is_img and request.args.get("dl") != "1"
     resp = send_file(io.BytesIO(data), mimetype=(_gc_img_mime(data) if is_img else "application/octet-stream"), as_attachment=not inline, download_name=_gc_clean_name(meta.get("Name", "file")))
@@ -15420,9 +15457,20 @@ def _nt_ticker_items(eid):
 def nt_marquee_html():
     data = json.dumps(_nt_ticker_items(session.get("emp_id", "")))
     return NT_MARQUEE.replace("__DATA__", data.replace("</", "<\\/"))
+MAILBOX = """<style>.mbx{white-space:pre-wrap;overflow-wrap:anywhere}.mbx-i{display:block;max-width:min(100%,520px);height:auto;border-radius:10px;margin:10px 0 4px}</style>
+<div class="head"><div><h1>Mailbox</h1><p class="mut">Messages from Admin</p></div></div>
+{% for n in items %}<div class="card"><h2>{% if not n.read %}&#128308; {% endif %}{{n.title or 'Message from Admin'}}</h2>
+<p class="mut">{{n.at|t12}}{% if n.pri!='Normal' %} &middot; <b>{{n.pri}}</b>{% endif %}</p><div class="mbx">{{n.message}}</div>
+{% for a in n.files %}{% if a.kind=='image' %}<a href="/employee/notes/file/{{a.id}}" target="_blank"><img class="mbx-i" loading="lazy" src="/employee/notes/file/{{a.id}}" alt="{{a.name}}"></a>{% endif %}
+<div><a href="/employee/notes/file/{{a.id}}?dl=1">&#128206; {{a.name}} ({{a.size}})</a></div>{% endfor %}</div>
+{% else %}<div class="card">No messages yet.</div>{% endfor %}
+<script>fetch('/employee/messages/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:{{items|map(attribute='id')|list|tojson}}})})</script>"""
 @app.route("/employee/messages")
 @need("employee")
-def employee_messages(): return redirect("/employee")
+def employee_messages():
+    items, atts = nt_for(session["emp_id"]), _na_list()
+    for n in items: n["files"] = atts.get(n["id"], [])
+    return page(MAILBOX, title="Mailbox", items=items)
 @app.route("/employee/messages/read", methods=["POST"])
 @need("employee")
 def employee_messages_read():
@@ -15478,8 +15526,8 @@ def admin_notes_save():
     fm = request.form; nid = fm.get("id", "").strip()
     title = _nt_clean(fm.get("title"), 120); msg = _nt_clean(fm.get("message"), 5000)
     back = "/admin/notes" + (("?edit=" + nid) if nid else "")
-    if not msg:
-        flash("Please type the note / message.", "error"); return redirect(back)
+    if not msg and not any(f_.filename for f_ in request.files.getlist("files")) and not (nid and _na_list(nid)):
+        flash("Type a message or attach an image / GIF.", "error"); return redirect(back)
     k = fm.get("kind", "auto"); kind = "Message" if k == "long" else ("Note" if k == "short" else ("Note" if len(msg) <= 200 and msg.count("\n") < 2 else "Message"))
     pri = fm.get("priority", "Normal"); pri = pri if pri in NT_PRI else "Normal"
     sel = fm.get("audience") == "selected"; valid = {e["key"]: e["id"] for e in _nt_emps()}
